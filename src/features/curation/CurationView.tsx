@@ -13,6 +13,45 @@ import {
   updateCuration,
 } from "../../lib/curations";
 import { Cover } from "../cover/Cover";
+import type { CoverKind } from "../../types";
+
+// Default sleeve for a freshly designed curation cover.
+const DEFAULT_CURATION_COVER = {
+  kind: "type" as CoverKind,
+  a: "#2a1f14",
+  b: "#ece3d4",
+  accent: "#a8794a",
+};
+
+const CURATION_COVER_KINDS: { id: CoverKind; label: string }[] = [
+  { id: "type", label: "타이포" },
+  { id: "split", label: "스플릿" },
+  { id: "stripe", label: "스트라이프" },
+  { id: "minimal", label: "미니멀" },
+  { id: "wave", label: "웨이브" },
+  { id: "block", label: "블록" },
+  { id: "geo", label: "지오메트릭" },
+  { id: "circle-text", label: "원형" },
+  { id: "grid", label: "그리드" },
+  { id: "minimal-dark", label: "미니멀 다크" },
+];
+
+// Adapt a curation's designed cover into the LP shape the Cover engine expects.
+function coverLP(cur: Curation): LP {
+  return {
+    id: cur.id,
+    title: cur.title,
+    artist: "",
+    year: 0,
+    reissue: "—",
+    label: "",
+    genre: [],
+    spineColor: "#3b2418",
+    spineInk: "#e8d9b8",
+    cover: cur.cover ?? DEFAULT_CURATION_COVER,
+    tracks: [],
+  };
+}
 
 export function CurationView({
   lps,
@@ -35,16 +74,25 @@ export function CurationView({
 
   // ── Curation detail ────────────────────────────────────────────────────────
   if (open) {
-    const items = open.lpIds.map((id) => lpById.get(id)).filter((x): x is LP => !!x);
+    const items = open.lpIds
+      .map((id) => lpById.get(id))
+      .filter((x): x is LP => !!x);
     return (
       <div className="cur-detail">
         <button className="cur-back" onClick={() => setOpenId(null)}>
           ← 큐레이션
         </button>
         <div className="cur-detail-head">
+          {open.cover && (
+            <div className="cur-detail-cover">
+              <Cover lp={coverLP(open)} size={120} />
+            </div>
+          )}
           <div>
             <h2 className="cur-detail-title">{open.title}</h2>
-            {open.description && <p className="cur-detail-desc">{open.description}</p>}
+            {open.description && (
+              <p className="cur-detail-desc">{open.description}</p>
+            )}
             <div className="cur-detail-count tabular">{items.length}장</div>
           </div>
           <div className="cur-detail-actions">
@@ -81,10 +129,17 @@ export function CurationView({
             {items.map((lp, i) => (
               <li key={lp.id} className="cur-row">
                 <span className="cur-row-n tabular">{i + 1}</span>
-                <button className="cur-row-cover" onClick={() => onOpenDetail(lp)} aria-label={lp.title}>
+                <button
+                  className="cur-row-cover"
+                  onClick={() => onOpenDetail(lp)}
+                  aria-label={lp.title}
+                >
                   <Cover lp={lp} size={48} />
                 </button>
-                <button className="cur-row-text" onClick={() => onOpenDetail(lp)}>
+                <button
+                  className="cur-row-text"
+                  onClick={() => onOpenDetail(lp)}
+                >
                   <span className="cur-row-title">{lp.title}</span>
                   <span className="cur-row-artist">{lp.artist}</span>
                 </button>
@@ -176,22 +231,38 @@ export function CurationView({
               .filter((x): x is LP => !!x)
               .slice(0, 3);
             return (
-              <button key={c.id} className="cur-card" onClick={() => setOpenId(c.id)}>
-                <div className="cur-card-covers" data-n={covers.length}>
-                  {covers.length === 0 ? (
-                    <div className="cur-card-empty" />
-                  ) : (
-                    covers.map((lp, i) => (
-                      <div key={lp.id} className="cur-card-cover" style={{ zIndex: 3 - i }}>
-                        <Cover lp={lp} size={96} />
-                      </div>
-                    ))
-                  )}
-                </div>
+              <button
+                key={c.id}
+                className="cur-card"
+                onClick={() => setOpenId(c.id)}
+              >
+                {c.cover ? (
+                  <div className="cur-card-designed">
+                    <Cover lp={coverLP(c)} size={120} />
+                  </div>
+                ) : (
+                  <div className="cur-card-covers" data-n={covers.length}>
+                    {covers.length === 0 ? (
+                      <div className="cur-card-empty" />
+                    ) : (
+                      covers.map((lp, i) => (
+                        <div
+                          key={lp.id}
+                          className="cur-card-cover"
+                          style={{ zIndex: 3 - i }}
+                        >
+                          <Cover lp={lp} size={96} />
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
                 <div className="cur-card-title">{c.title}</div>
                 <div className="cur-card-meta">
                   <span className="tabular">{c.lpIds.length}</span>장
-                  {c.description && <span className="cur-card-desc"> · {c.description}</span>}
+                  {c.description && (
+                    <span className="cur-card-desc"> · {c.description}</span>
+                  )}
                 </div>
               </button>
             );
@@ -225,36 +296,91 @@ function CurationEditor({
 }: {
   lps: LP[];
   curation?: Curation;
-  onSave: (patch: { title: string; description: string; lpIds: string[] }) => void;
+  onSave: (patch: {
+    title: string;
+    description: string;
+    lpIds: string[];
+    cover?: Curation["cover"];
+  }) => void;
   onCancel: () => void;
 }) {
   const [title, setTitle] = React.useState(curation?.title ?? "");
-  const [description, setDescription] = React.useState(curation?.description ?? "");
-  const [selected, setSelected] = React.useState<string[]>(curation?.lpIds ?? []);
+  const [description, setDescription] = React.useState(
+    curation?.description ?? "",
+  );
+  const [selected, setSelected] = React.useState<string[]>(
+    curation?.lpIds ?? [],
+  );
+  const [useCover, setUseCover] = React.useState(!!curation?.cover);
+  const [cover, setCover] = React.useState(
+    curation?.cover ?? DEFAULT_CURATION_COVER,
+  );
 
   const toggle = (id: string) =>
-    setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+    setSelected((s) =>
+      s.includes(id) ? s.filter((x) => x !== id) : [...s, id],
+    );
+  const setCoverField = (k: "kind" | "a" | "b" | "accent", v: string) =>
+    setCover((c) => ({ ...c, [k]: v }));
+
+  const previewLP: LP = {
+    id: "cur-preview",
+    title: title.trim() || "큐레이션",
+    artist: "",
+    year: 0,
+    reissue: "—",
+    label: "",
+    genre: [],
+    spineColor: "#3b2418",
+    spineInk: "#e8d9b8",
+    cover,
+    tracks: [],
+  };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({ title: title.trim() || "제목 없는 큐레이션", description: description.trim(), lpIds: selected });
+    onSave({
+      title: title.trim() || "제목 없는 큐레이션",
+      description: description.trim(),
+      lpIds: selected,
+      cover: useCover ? cover : undefined,
+    });
   };
 
   return (
     <div className="form-modal" onClick={onCancel}>
-      <form className="form-inner cur-editor" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+      <form
+        className="form-inner cur-editor"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={submit}
+      >
         <header className="form-head">
           <h2>{curation ? "큐레이션 편집" : "새 큐레이션"}</h2>
-          <button type="button" className="form-x" onClick={onCancel} aria-label="닫기">
+          <button
+            type="button"
+            className="form-x"
+            onClick={onCancel}
+            aria-label="닫기"
+          >
             <svg width="20" height="20" viewBox="0 0 20 20">
-              <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <path
+                d="M5 5l10 10M15 5L5 15"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
             </svg>
           </button>
         </header>
         <div className="form-body cur-editor-body">
           <label className="field">
             <span>제목</span>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="비 오는 날 듣는" autoFocus />
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="비 오는 날 듣는"
+              autoFocus
+            />
           </label>
           <label className="field">
             <span>설명</span>
@@ -265,6 +391,69 @@ function CurationEditor({
               rows={2}
             />
           </label>
+          <div className="field-section">
+            <div className="cur-cover-head">
+              <h3>표지 디자인</h3>
+              <label className="cur-cover-toggle">
+                <input
+                  type="checkbox"
+                  checked={useCover}
+                  onChange={(e) => setUseCover(e.target.checked)}
+                />
+                직접 디자인
+              </label>
+            </div>
+            {useCover && (
+              <div className="cur-cover-editor">
+                <div className="cur-cover-preview">
+                  <Cover lp={previewLP} size={150} />
+                </div>
+                <div className="cur-cover-controls">
+                  <div className="cover-kinds">
+                    {CURATION_COVER_KINDS.map((k) => (
+                      <button
+                        type="button"
+                        key={k.id}
+                        className={`cover-kind ${cover.kind === k.id ? "is-on" : ""}`}
+                        onClick={() => setCoverField("kind", k.id)}
+                      >
+                        {k.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="field-row">
+                    <label className="field">
+                      <span>배경</span>
+                      <input
+                        type="color"
+                        value={cover.a}
+                        onChange={(e) => setCoverField("a", e.target.value)}
+                      />
+                    </label>
+                    <label className="field">
+                      <span>대비</span>
+                      <input
+                        type="color"
+                        value={cover.b}
+                        onChange={(e) => setCoverField("b", e.target.value)}
+                      />
+                    </label>
+                    <label className="field">
+                      <span>강조</span>
+                      <input
+                        type="color"
+                        value={cover.accent}
+                        onChange={(e) =>
+                          setCoverField("accent", e.target.value)
+                        }
+                      />
+                    </label>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="field-section">
             <h3>
               LP 선택 <span className="tabular">{selected.length}</span>장
@@ -313,12 +502,25 @@ function LpPicker({
   const pool = lps.filter((lp) => !excludeIds.has(lp.id));
   return (
     <div className="form-modal" onClick={onClose}>
-      <div className="form-inner cur-editor" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="form-inner cur-editor"
+        onClick={(e) => e.stopPropagation()}
+      >
         <header className="form-head">
           <h2>LP 추가</h2>
-          <button type="button" className="form-x" onClick={onClose} aria-label="닫기">
+          <button
+            type="button"
+            className="form-x"
+            onClick={onClose}
+            aria-label="닫기"
+          >
             <svg width="20" height="20" viewBox="0 0 20 20">
-              <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <path
+                d="M5 5l10 10M15 5L5 15"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
             </svg>
           </button>
         </header>

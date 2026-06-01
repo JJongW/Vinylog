@@ -33,7 +33,7 @@ Vite + React 18 + TypeScript, **feature-based** layout. Entry: `index.html` → 
 
 - `src/types.ts` — the domain model. `LP` is central (`cover.kind` ∈ 11 generated layouts, `tracks`, `spineColor/Ink`, plus optional Discogs fields: `discogsId`, `coverImage`, `thumb`, `formats`, `edition`, `country`, `vinylColor`); also `JournalEntry`, `Curation`, `Palette`, `Edition`.
 - `src/data/lps.ts` — `SAMPLE_LPS: LP[]`, **now empty**; the collection is built from Discogs / manual add.
-- `src/theme/palettes.ts` — `PALETTES` (walnut / oak / midnight) and `TYPE_SETS`. Each palette is a wood/paper/ink token set.
+- `src/theme/palettes.ts` — `PALETTES` (6 wood tones, oak→midnight, via `PALETTE_ORDER`) and `TYPE_SETS`. The active theme is a profile setting (`localStorage["lp-theme"]`), chosen in `ProfileModal`, applied as CSS vars on `.app`.
 - `src/lib/journal.ts` — listening journal (plays, ratings, memories), mood derivation, deterministic `todaysPick`, `greeting`. Persists under `lp-journal-v1`.
 - `src/lib/discogs.ts` — Discogs client (calls the `/api/discogs` proxy): `searchReleases`, `getRelease`, and the `release → LP` mapping incl. `deriveEdition`, `detectVinylColor` (word-boundary match on format text → colored-vinyl hue), and a deterministic generated-cover fallback.
 - `src/lib/coverart.ts` — Cover Art Archive fallback: maps a Discogs release → MusicBrainz MBID (via `/api/musicbrainz`) → CAA `front-500` URL. Used only when a release has no Discogs cover.
@@ -45,7 +45,7 @@ Vite + React 18 + TypeScript, **feature-based** layout. Entry: `index.html` → 
 
 **State & data flow:** `App.tsx` owns the `lps` array (mirrored to `localStorage["lp-collection"]`), filters/sort, the selected/edited LP, the current `view` (책장/큐레이션/탐색 — switched in the header nav, no router), and modals. Children are presentational. The journal and curations are *separate* `localStorage` stores accessed directly through their libs; after a write, a component bumps a tick (e.g. `journalTick`) to force a re-render. 탐색 adds via `addToCollection(lp)`; the detail view shows "내 컬렉션에 추가" for releases not yet in the collection (dedup by `lp.id`, e.g. `dg-<discogsId>`).
 
-**localStorage keys:** `lp-collection` (LPs), `lp-journal-v1` (per-LP journal), `lp-curations-v1` (curations), `lp-username`.
+**localStorage keys:** `lp-collection` (LPs), `lp-journal-v1` (per-LP journal), `lp-curations-v1` (curations; each may carry a designed `cover`), `lp-username`, `lp-theme` (wood palette).
 
 **The signature interaction** lives in `features/detail/Detail.tsx`: a 3-step `phase` state machine drives the slide-out — sleeve + cover slide out at phase ≥ 1 (700ms), the vinyl follows and starts spinning at phase ≥ 2 (1.1s). Closing reverses it. Timing is in CSS (`global.css`) plus the `setTimeout`s in the effect; keep them in sync if you touch either.
 

@@ -1,23 +1,29 @@
-// Profile editor — edit the display name shown on the shelf, the greeting, and
-// the header avatar (the avatar letter is the name's first character).
+// Profile editor — edit the display name and the wood theme. The display name
+// drives the shelf title, greeting, and avatar letter; the theme repaints the
+// whole app (persisted to localStorage by App).
 
 import React from "react";
+import type { PaletteId } from "../../types";
+import { PALETTES, PALETTE_ORDER } from "../../theme/palettes";
 
 export function ProfileModal({
   name,
+  theme,
   onSave,
   onClose,
 }: {
   name: string;
-  onSave: (name: string) => void;
+  theme: PaletteId;
+  onSave: (name: string, theme: PaletteId) => void;
   onClose: () => void;
 }) {
   const [draft, setDraft] = React.useState(name);
+  const [pick, setPick] = React.useState<PaletteId>(theme);
   const initial = (draft.trim()[0] || "나").toUpperCase();
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave(draft.trim() || "나");
+    onSave(draft.trim() || "나", pick);
   };
 
   return (
@@ -32,7 +38,11 @@ export function ProfileModal({
           </button>
         </header>
         <div className="form-body profile-body">
-          <div className="profile-avatar" aria-hidden>
+          <div
+            className="profile-avatar"
+            aria-hidden
+            style={{ background: PALETTES[pick].wood1, color: PALETTES[pick].paper }}
+          >
             {initial}
           </div>
           <label className="field">
@@ -45,7 +55,34 @@ export function ProfileModal({
               autoFocus
             />
           </label>
-          <p className="profile-hint">책장 제목과 인사, 아바타에 사용됩니다.</p>
+
+          <div className="field-section">
+            <h3>나무 테마</h3>
+            <div className="theme-grid">
+              {PALETTE_ORDER.map((id) => {
+                const p = PALETTES[id];
+                return (
+                  <button
+                    type="button"
+                    key={id}
+                    className={`theme-swatch ${pick === id ? "is-on" : ""}`}
+                    onClick={() => setPick(id)}
+                    title={p.name}
+                    aria-pressed={pick === id}
+                    style={{ background: p.bg }}
+                  >
+                    <span className="theme-swatch-wood" style={{ background: p.wood1 }} />
+                    <span className="theme-swatch-ink" style={{ background: p.ink }} />
+                    <span className="theme-swatch-name" style={{ color: p.ink }}>
+                      {p.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <p className="profile-hint">이름은 책장 제목·인사·아바타에, 테마는 앱 전체 색에 적용됩니다.</p>
         </div>
         <footer className="form-foot">
           <button type="button" className="btn-ghost" onClick={onClose}>

@@ -1,7 +1,7 @@
 // User-made curations (playlists), persisted in localStorage under CURATIONS_KEY.
 // Mirrors the journal lib's pattern: plain functions over a localStorage store.
 
-import type { Curation } from "../types";
+import type { Cover, Curation } from "../types";
 
 const CURATIONS_KEY = "lp-curations-v1";
 
@@ -34,6 +34,7 @@ export function createCuration(input: {
   title: string;
   description?: string;
   lpIds?: string[];
+  cover?: Cover;
 }): Curation {
   const cur: Curation = {
     id: `cur-${Date.now()}-${Math.floor(seededRandom())}`,
@@ -41,6 +42,7 @@ export function createCuration(input: {
     description: input.description?.trim() || "",
     lpIds: input.lpIds ? [...new Set(input.lpIds)] : [],
     createdAt: new Date().toISOString(),
+    ...(input.cover ? { cover: input.cover } : {}),
   };
   write([cur, ...read()]);
   return cur;
@@ -48,7 +50,7 @@ export function createCuration(input: {
 
 export function updateCuration(
   id: string,
-  patch: Partial<Pick<Curation, "title" | "description" | "lpIds">>,
+  patch: Partial<Pick<Curation, "title" | "description" | "lpIds" | "cover">>,
 ): void {
   write(read().map((c) => (c.id === id ? { ...c, ...patch } : c)));
 }
@@ -60,13 +62,19 @@ export function deleteCuration(id: string): void {
 export function addLpToCuration(id: string, lpId: string): void {
   write(
     read().map((c) =>
-      c.id === id && !c.lpIds.includes(lpId) ? { ...c, lpIds: [...c.lpIds, lpId] } : c,
+      c.id === id && !c.lpIds.includes(lpId)
+        ? { ...c, lpIds: [...c.lpIds, lpId] }
+        : c,
     ),
   );
 }
 
 export function removeLpFromCuration(id: string, lpId: string): void {
-  write(read().map((c) => (c.id === id ? { ...c, lpIds: c.lpIds.filter((x) => x !== lpId) } : c)));
+  write(
+    read().map((c) =>
+      c.id === id ? { ...c, lpIds: c.lpIds.filter((x) => x !== lpId) } : c,
+    ),
+  );
 }
 
 /** Move an LP one slot up (dir=-1) or down (dir=+1) within a curation. */
