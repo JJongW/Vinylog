@@ -18,6 +18,18 @@ import { Shelf } from "./features/shelf/Shelf";
 import { Detail } from "./features/detail/Detail";
 import { LPForm } from "./features/form/LPForm";
 import { HeroCard, CollectionHead } from "./features/hero/Hero";
+import { ExploreView } from "./features/explore/ExploreView";
+import { CurationView } from "./features/curation/CurationView";
+import { AddToCurationModal } from "./features/curation/AddToCurationModal";
+import { ProfileModal } from "./features/profile/ProfileModal";
+
+type View = "shelf" | "curation" | "explore";
+
+const NAV: { id: View; label: string }[] = [
+  { id: "shelf", label: "책장" },
+  { id: "curation", label: "큐레이션" },
+  { id: "explore", label: "탐색" },
+];
 
 type Tweaks = {
   palette: string;
@@ -44,7 +56,17 @@ export default function App() {
   const [lps, setLps] = React.useState<LP[]>(() => {
     try {
       const saved = localStorage.getItem("lp-collection");
-      if (saved) return JSON.parse(saved) as LP[];
+      if (saved) {
+        const parsed = JSON.parse(saved) as LP[];
+        // One-time cleanup: older builds seeded 24 mock LPs (ids lp-1 … lp-24).
+        // Drop them on load; anything the user actually added (dg-* or
+        // lp-<timestamp>) is kept.
+        const cleaned = parsed.filter((lp) => !/^lp-\d{1,2}$/.test(lp.id));
+        if (cleaned.length !== parsed.length) {
+          localStorage.setItem("lp-collection", JSON.stringify(cleaned));
+        }
+        return cleaned;
+      }
     } catch {
       /* ignore */
     }
@@ -66,14 +88,28 @@ export default function App() {
   const [sort, setSort] = React.useState("added");
   const [selectedLp, setSelectedLp] = React.useState<LP | null>(null);
   const [formMode, setFormMode] = React.useState<FormMode>(null);
+  const [view, setView] = React.useState<View>("shelf");
+  const [addToCurationLp, setAddToCurationLp] = React.useState<LP | null>(null);
   const [journalTick, setJournalTick] = React.useState(0); // bump to re-render when journal changes
-  const [userName] = React.useState(() => {
+  const [profileOpen, setProfileOpen] = React.useState(false);
+  const [userName, setUserName] = React.useState(() => {
     try {
       return localStorage.getItem("lp-username") || "정민";
     } catch {
       return "정민";
     }
   });
+
+  const saveProfile = (name: string) => {
+    const n = name.trim() || "나";
+    setUserName(n);
+    try {
+      localStorage.setItem("lp-username", n);
+    } catch {
+      /* ignore */
+    }
+    setProfileOpen(false);
+  };
 
   const allGenres = React.useMemo(() => {
     const set = new Set<string>();
@@ -126,6 +162,15 @@ export default function App() {
     setSelectedLp(lp);
   };
 
+  const collectionIds = React.useMemo(
+    () => new Set(lps.map((l) => l.id)),
+    [lps],
+  );
+  const inCollection = !!selectedLp && collectionIds.has(selectedLp.id);
+
+  const addToCollection = (lp: LP) =>
+    setLps((prev) => (prev.some((p) => p.id === lp.id) ? prev : [lp, ...prev]));
+
   // Apply CSS vars to the root from palette only — typography is unified Pretendard.
   const themeVars = {
     "--bg": palette.bg,
@@ -151,9 +196,18 @@ export default function App() {
         </div>
 
         <nav className="hdr-nav">
-          <a className="is-active">책장</a>
-          <a>큐레이션</a>
-          <a>탐색</a>
+          {NAV.map((n) => (
+            <a
+              key={n.id}
+              className={view === n.id ? "is-active" : ""}
+              onClick={() => {
+                setView(n.id);
+                setSelectedLp(null);
+              }}
+            >
+              {n.label}
+            </a>
+          ))}
         </nav>
 
         <div className="hdr-actions">
@@ -163,139 +217,170 @@ export default function App() {
           >
             ＋ 추가
           </button>
-          <div className="hdr-avatar" title="이정민">
-            정
-          </div>
+          <button
+            className="hdr-avatar"
+            title={`${userName} · 프로필 수정`}
+            aria-label="프로필 수정"
+            onClick={() => setProfileOpen(true)}
+          >
+            {(userName.trim()[0] || "나").toUpperCase()}
+          </button>
         </div>
       </header>
 
-      <div className="toolbar">
-        <div className="toolbar-search">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 14 14"
-            fill="none"
-            style={{ flex: "none" }}
-          >
-            <circle
-              cx="6"
-              cy="6"
-              r="4"
-              stroke="currentColor"
-              strokeWidth="1.2"
-            />
-            <path
-              d="M9 9l3.5 3.5"
-              stroke="currentColor"
-              strokeWidth="1.2"
-              strokeLinecap="round"
-            />
-          </svg>
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="제목, 아티스트, 레이블 검색…"
-          />
-          {query && (
-            <button
-              onClick={() => setQuery("")}
-              className="clear-search"
-              aria-label="지우기"
+      {view === "shelf" && (
+        <div className="toolbar">
+          <div className="toolbar-search">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 14 14"
+              fill="none"
+              style={{ flex: "none" }}
             >
-              ×
-            </button>
-          )}
-        </div>
+              <circle
+                cx="6"
+                cy="6"
+                r="4"
+                stroke="currentColor"
+                strokeWidth="1.2"
+              />
+              <path
+                d="M9 9l3.5 3.5"
+                stroke="currentColor"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+              />
+            </svg>
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="제목, 아티스트, 레이블 검색…"
+            />
+            {query && (
+              <button
+                onClick={() => setQuery("")}
+                className="clear-search"
+                aria-label="지우기"
+              >
+                ×
+              </button>
+            )}
+          </div>
 
-        <div className="toolbar-filters">
-          <Select
-            label="장르"
-            value={genreFilter}
-            onChange={setGenreFilter}
-            options={allGenres.map((g) => ({
-              value: g,
-              label: g === "all" ? "전체 장르" : g,
-            }))}
-          />
-          <Select
-            label="무드"
-            value={moodFilter}
-            onChange={setMoodFilter}
-            options={[
-              { value: "all", label: "전체 무드" },
-              ...ALL_MOODS.map((m) => ({ value: m, label: m })),
-            ]}
-          />
-          <Select
-            label="레이블"
-            value={labelFilter}
-            onChange={setLabelFilter}
-            options={allLabels.map((l) => ({
-              value: l,
-              label: l === "all" ? "전체 레이블" : l,
-            }))}
-          />
-          <Select
-            label="정렬"
-            value={sort}
-            onChange={setSort}
-            options={[
-              { value: "added", label: "추가된 순" },
-              { value: "title", label: "제목순" },
-              { value: "artist", label: "아티스트순" },
-              { value: "year", label: "오래된 순" },
-              { value: "year-desc", label: "최신순" },
-            ]}
-          />
-        </div>
+          <div className="toolbar-filters">
+            <Select
+              label="장르"
+              value={genreFilter}
+              onChange={setGenreFilter}
+              options={allGenres.map((g) => ({
+                value: g,
+                label: g === "all" ? "전체 장르" : g,
+              }))}
+            />
+            <Select
+              label="무드"
+              value={moodFilter}
+              onChange={setMoodFilter}
+              options={[
+                { value: "all", label: "전체 무드" },
+                ...ALL_MOODS.map((m) => ({ value: m, label: m })),
+              ]}
+            />
+            <Select
+              label="레이블"
+              value={labelFilter}
+              onChange={setLabelFilter}
+              options={allLabels.map((l) => ({
+                value: l,
+                label: l === "all" ? "전체 레이블" : l,
+              }))}
+            />
+            <Select
+              label="정렬"
+              value={sort}
+              onChange={setSort}
+              options={[
+                { value: "added", label: "추가된 순" },
+                { value: "title", label: "제목순" },
+                { value: "artist", label: "아티스트순" },
+                { value: "year", label: "오래된 순" },
+                { value: "year-desc", label: "최신순" },
+              ]}
+            />
+          </div>
 
-        <div className="toolbar-count">
-          <strong>{filteredLps.length}</strong>
-          <span>장 · 총 {lps.length}장 보관 중</span>
+          <div className="toolbar-count">
+            <strong>{filteredLps.length}</strong>
+            <span>장 · 총 {lps.length}장 보관 중</span>
+          </div>
         </div>
-      </div>
+      )}
 
       <main className="main">
-        <HeroCard
-          key={journalTick}
-          lps={lps}
-          userName={userName}
-          onPick={(lp) => setSelectedLp(lp)}
-        />
-
-        <div className="shelf-section">
-          <CollectionHead
-            name={`${userName}의 책장`}
-            count={lps.length}
-            shown={filteredLps.length}
-            filterLabel={moodFilter !== "all" ? moodFilter : null}
+        {view === "explore" && (
+          <ExploreView
+            collectionIds={collectionIds}
+            onOpenDetail={(lp) => setSelectedLp(lp)}
+            onAddToCollection={(lp) => addToCollection(lp)}
           />
-
-          {filteredLps.length === 0 ? (
-            <div className="empty">
-              <p>검색 결과가 없습니다.</p>
-              <button
-                className="btn-ghost"
-                onClick={() => {
-                  setQuery("");
-                  setGenreFilter("all");
-                  setLabelFilter("all");
-                  setMoodFilter("all");
-                }}
-              >
-                필터 초기화
-              </button>
-            </div>
-          ) : (
-            <Shelf
-              lps={filteredLps}
-              columns={t.columns}
+        )}
+        {view === "curation" && (
+          <CurationView lps={lps} onOpenDetail={(lp) => setSelectedLp(lp)} />
+        )}
+        {view === "shelf" && (
+          <>
+            <HeroCard
+              key={journalTick}
+              lps={lps}
+              userName={userName}
               onPick={(lp) => setSelectedLp(lp)}
-              selectedId={selectedLp?.id}
             />
-          )}
-        </div>
+
+            <div className="shelf-section">
+              <CollectionHead
+                name={`${userName}의 책장`}
+                count={lps.length}
+                shown={filteredLps.length}
+                filterLabel={moodFilter !== "all" ? moodFilter : null}
+              />
+
+              {lps.length === 0 ? (
+                <div className="empty">
+                  <p>아직 책장이 비어 있어요.</p>
+                  <button
+                    className="btn-primary"
+                    onClick={() => setView("explore")}
+                  >
+                    탐색에서 LP 찾기
+                  </button>
+                </div>
+              ) : filteredLps.length === 0 ? (
+                <div className="empty">
+                  <p>검색 결과가 없습니다.</p>
+                  <button
+                    className="btn-ghost"
+                    onClick={() => {
+                      setQuery("");
+                      setGenreFilter("all");
+                      setLabelFilter("all");
+                      setMoodFilter("all");
+                    }}
+                  >
+                    필터 초기화
+                  </button>
+                </div>
+              ) : (
+                <Shelf
+                  lps={filteredLps}
+                  columns={t.columns}
+                  onPick={(lp) => setSelectedLp(lp)}
+                  selectedId={selectedLp?.id}
+                />
+              )}
+            </div>
+          </>
+        )}
       </main>
 
       <footer className="ftr">
@@ -307,11 +392,40 @@ export default function App() {
           lp={selectedLp}
           vinylSpeed={t.vinylSpeed}
           onClose={() => setSelectedLp(null)}
-          onEdit={() => {
-            setFormMode({ mode: "edit", lp: selectedLp });
-            setSelectedLp(null);
-          }}
+          onEdit={
+            inCollection
+              ? () => {
+                  setFormMode({ mode: "edit", lp: selectedLp });
+                  setSelectedLp(null);
+                }
+              : undefined
+          }
           onJournalUpdate={() => setJournalTick((n) => n + 1)}
+          onAddToCuration={
+            inCollection ? () => setAddToCurationLp(selectedLp) : undefined
+          }
+          onAddToCollection={
+            inCollection
+              ? undefined
+              : () => {
+                  addToCollection(selectedLp);
+                }
+          }
+        />
+      )}
+
+      {addToCurationLp && (
+        <AddToCurationModal
+          lp={addToCurationLp}
+          onClose={() => setAddToCurationLp(null)}
+        />
+      )}
+
+      {profileOpen && (
+        <ProfileModal
+          name={userName}
+          onSave={saveProfile}
+          onClose={() => setProfileOpen(false)}
         />
       )}
 
@@ -368,11 +482,11 @@ export default function App() {
 
         <TweakSection label="기타" />
         <TweakButton
-          label="컬렉션 초기화"
+          label="컬렉션 비우기"
           onClick={() => {
             if (
               confirm(
-                "샘플 컬렉션으로 되돌리시겠습니까? 추가/편집한 내용이 사라집니다.",
+                "컬렉션을 비우시겠습니까? 추가/편집한 내용이 모두 사라집니다.",
               )
             ) {
               try {
@@ -380,7 +494,7 @@ export default function App() {
               } catch {
                 /* ignore */
               }
-              setLps(SAMPLE_LPS);
+              setLps([]);
             }
           }}
         />

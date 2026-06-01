@@ -46,7 +46,24 @@ export interface LP {
   note?: string;
   /** optional explicit moods; otherwise derived from genre + title */
   moods?: string[];
+
+  // ── Discogs-sourced fields (optional; seed LPs use the generated cover) ──
+  /** Discogs release id, if imported from Discogs */
+  discogsId?: number;
+  /** real cover-art URL (rendered as an <img> when present, else generated art) */
+  coverImage?: string;
+  /** small cover thumbnail URL */
+  thumb?: string;
+  /** raw Discogs format descriptions, e.g. ["Vinyl","LP","Album","Limited Edition"] */
+  formats?: string[];
+  /** derived pressing classification */
+  edition?: Edition;
+  /** release country */
+  country?: string;
 }
+
+/** Pressing classification derived from Discogs format descriptions. */
+export type Edition = "standard" | "limited" | "reissue" | "repress" | "promo";
 
 /** Per-LP listening journal entry, persisted in localStorage. */
 export interface JournalEntry {
@@ -79,4 +96,14 @@ export interface TypeSet {
   serif: string;
   sans: string;
   mono: string;
+}
+
+/** A user-made collection / playlist of LPs, persisted in localStorage. */
+export interface Curation {
+  id: string;
+  title: string;
+  description: string;
+  /** ordered list of LP ids */
+  lpIds: string[];
+  createdAt: string;
 }

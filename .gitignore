@@ -2,8 +2,14 @@ node_modules
 dist
 dist-ssr
 .vite
+.vercel
 *.local
 .DS_Store
+
+# Secrets / env
+.env
+.env.*
+!.env.example
 
 # Editor / tooling
 .vscode/*

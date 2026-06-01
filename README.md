@@ -2,6 +2,8 @@
 
 **Vinylog** is a quiet, editorial web service for LP collectors. The product centers on a wooden bookshelf where physical records sit as thin spines, and a single click slides the cover and vinyl out of the sleeve. The aesthetic is restrained and tactile — warm wood, paper, ink — designed to make the artwork the loudest thing on screen.
 
+Records are sourced from **Discogs**: in 탐색 (Explore) you search the Discogs catalog and pull real releases — actual cover art, tracklists, and pressing details (한정반/재발매 …) — into your collection. The collection starts empty and is yours to build.
+
 ## What the brand stands for
 - **Tactile over decorative** — the shelf and the vinyl carry the warmth; the interface stays out of the way
 - **Editorial, not SaaS** — typographic hierarchy and meta separators do the work that gradients and pills would do elsewhere
@@ -19,7 +21,7 @@
 - ✗ "정민님, 퇴근길 저녁, 위로가 되는 한 장." (over-prescribed)
 - ✗ "총 재생 시간 1,234분 · 3개 레이블" (data slop in chrome)
 
-**Don't say:** "큐레이션", "MAU", "활성 사용자", "AI 추천" — anything that sounds like a product manager wrote it. Keep copy at the noun-and-verb level.
+**Don't say:** "MAU", "활성 사용자", "AI 추천" — anything that sounds like a product manager wrote it. Keep copy at the noun-and-verb level. ("큐레이션" is now a first-class surface — see Surfaces — so the word is fine as a nav/feature label, just not as marketing fluff.)
 
 **Emoji:** never. Unicode dots (·) and arrows (→) only.
 
@@ -36,6 +38,11 @@
 - Wood lives only inside the shelf frame — never used as a chrome background
 - Accent (`--wood-1`) reserved for active link underlines and hover ink, never for fill
 - Saturations stay low (oklch chroma ≤ 0.06)
+
+**Cover artwork:**
+- Records imported from Discogs render their **real cover image** (the `Cover` component shows the image when an LP has `coverImage`).
+- LPs without art fall back to the **generated** layouts (`cover.kind` + palette colors) — same engine the seed records used. This keeps a brand-consistent look when no scan exists.
+- Pressing edition (한정반/재발매/리프레스/프로모) is shown as a hairline `EditionBadge`, derived from Discogs format descriptions; standard pressings show no badge.
 
 **Layout:**
 - Wide, generous padding — 28–40px horizontal at desktop
@@ -62,6 +69,12 @@
 - pulsing dots, glow, or shimmer
 - "Today, you might enjoy…" recommendation copy
 
+## Surfaces
+Three views, switched in the header nav (no router — a `view` state in `App`):
+- **책장 (Shelf)** — the wooden bookshelf of your collection, with search / genre / mood / label filters and "오늘의 한 장".
+- **큐레이션 (Curation)** — user-made playlists of LPs: create with a title + description, add/remove members, reorder (↑↓), delete. Persisted in `localStorage`.
+- **탐색 (Explore)** — search the Discogs catalog, preview a release, and add it to your collection. The same Discogs search is embedded in the add/edit form ("Discogs에서 가져오기") to auto-fill every field.
+
 ## Iconography
 We don't use an icon set. The handful of inline SVGs (search glass, close X, dropdown chevron) are drawn inline at 10–14px with `stroke-width: 1.2–1.5`. If you need anything else, draw it inline at the same weight — never reach for Lucide / Heroicons / Material.
 
@@ -69,9 +82,12 @@ The Vinylog wordmark is the only branded mark.
 
 ## Source files
 The product is a Vite + React + TypeScript app (see `CLAUDE.md` for commands and architecture).
-- `src/` — feature-based modules: `features/{cover,vinyl,shelf,detail,form,hero}`, `theme/palettes`, `lib/journal`, `data/lps`, `App.tsx`, `main.tsx`
-- `src/styles/global.css` — the full stylesheet (wood shelf, vinyl, modal, slide-out)
-- `src/components/tweaks/` — palette / column / speed controls (dev-only panel)
+- `src/features/` — one folder per surface: `cover`, `vinyl`, `shelf`, `detail`, `form`, `hero`, `explore` (Discogs), `curation`
+- `src/lib/` — `journal` (listening log), `discogs` (API client + LP mapping), `curations` (CRUD)
+- `src/theme/palettes`, `src/data/lps` (empty seed), `src/components/` (`Select`, `EditionBadge`, dev-only `tweaks/`), `App.tsx`, `main.tsx`
+- `src/styles/global.css` — the full stylesheet (wood shelf, vinyl, modal, slide-out, explore/curation)
+- `api/discogs/[...path].ts` — Vercel serverless proxy for Discogs (token/key injected server-side); mirrored by the dev proxy in `vite.config.ts`
+- `.env.example` — Discogs credential template (copy to `.env.local`, git-ignored)
 - `colors_and_type.css` — tokens reference (CSS vars)
 - `preview/` — design-system cards
 - `SKILL.md` — agent skill manifest

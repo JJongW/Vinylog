@@ -3,6 +3,7 @@
 import React from "react";
 import type { CoverKind, LP, Track } from "../../types";
 import { Cover } from "../cover/Cover";
+import { DiscogsImportField } from "./DiscogsImportField";
 
 // During editing, `year` is held as a string (raw input) and parsed to a number
 // on submit, so the draft is a relaxed version of LP.
@@ -30,7 +31,12 @@ export function LPForm({
           genre: ["Jazz"],
           spineColor: "#3b2418",
           spineInk: "#e8d9b8",
-          cover: { kind: "type", a: "#e4d8b8", b: "#2a2018", accent: "#a8794a" },
+          cover: {
+            kind: "type",
+            a: "#e4d8b8",
+            b: "#2a2018",
+            accent: "#a8794a",
+          },
           tracks: [{ n: "A1", title: "", len: "" }],
           note: "",
         },
@@ -114,18 +120,34 @@ export function LPForm({
   const toggleGenre = (g: string) => {
     setForm((f) => ({
       ...f,
-      genre: f.genre.includes(g) ? f.genre.filter((x) => x !== g) : [...f.genre, g],
+      genre: f.genre.includes(g)
+        ? f.genre.filter((x) => x !== g)
+        : [...f.genre, g],
     }));
   };
 
   return (
     <div className="form-modal" onClick={onCancel}>
-      <form className="form-inner" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+      <form
+        className="form-inner"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={submit}
+      >
         <header className="form-head">
           <h2>{lp ? "LP 편집" : "새 LP 등록"}</h2>
-          <button type="button" className="form-x" onClick={onCancel} aria-label="닫기">
+          <button
+            type="button"
+            className="form-x"
+            onClick={onCancel}
+            aria-label="닫기"
+          >
             <svg width="20" height="20" viewBox="0 0 20 20">
-              <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <path
+                d="M5 5l10 10M15 5L5 15"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
             </svg>
           </button>
         </header>
@@ -148,6 +170,8 @@ export function LPForm({
           </div>
 
           <div className="form-fields">
+            <DiscogsImportField onImport={(lp) => setForm(lp)} />
+
             <div className="field-section">
               <h3>기본 정보</h3>
               <label className={`field ${errors.title ? "has-err" : ""}`}>
@@ -231,25 +255,40 @@ export function LPForm({
               <div className="field-row">
                 <label className="field">
                   <span>배경색</span>
-                  <ColorInput value={form.cover.a} onChange={(v) => updateCover("a", v)} />
+                  <ColorInput
+                    value={form.cover.a}
+                    onChange={(v) => updateCover("a", v)}
+                  />
                 </label>
                 <label className="field">
                   <span>대비색</span>
-                  <ColorInput value={form.cover.b} onChange={(v) => updateCover("b", v)} />
+                  <ColorInput
+                    value={form.cover.b}
+                    onChange={(v) => updateCover("b", v)}
+                  />
                 </label>
                 <label className="field">
                   <span>강조색</span>
-                  <ColorInput value={form.cover.accent} onChange={(v) => updateCover("accent", v)} />
+                  <ColorInput
+                    value={form.cover.accent}
+                    onChange={(v) => updateCover("accent", v)}
+                  />
                 </label>
               </div>
               <div className="field-row">
                 <label className="field">
                   <span>책등 색</span>
-                  <ColorInput value={form.spineColor} onChange={(v) => update("spineColor", v)} />
+                  <ColorInput
+                    value={form.spineColor}
+                    onChange={(v) => update("spineColor", v)}
+                  />
                 </label>
                 <label className="field">
                   <span>책등 글자색</span>
-                  <ColorInput value={form.spineInk} onChange={(v) => update("spineInk", v)} />
+                  <ColorInput
+                    value={form.spineInk}
+                    onChange={(v) => update("spineInk", v)}
+                  />
                 </label>
               </div>
             </div>
@@ -277,7 +316,12 @@ export function LPForm({
                       onChange={(e) => updateTrack(i, "len", e.target.value)}
                       placeholder="0:00"
                     />
-                    <button type="button" className="t-x" onClick={() => removeTrack(i)} aria-label="삭제">
+                    <button
+                      type="button"
+                      className="t-x"
+                      onClick={() => removeTrack(i)}
+                      aria-label="삭제"
+                    >
                       −
                     </button>
                   </div>
@@ -315,11 +359,25 @@ export function LPForm({
   );
 }
 
-function ColorInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+function ColorInput({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+}) {
   return (
     <div className="color-input">
-      <input type="color" value={value} onChange={(e) => onChange(e.target.value)} />
-      <input type="text" value={value} onChange={(e) => onChange(e.target.value)} />
+      <input
+        type="color"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
     </div>
   );
 }
