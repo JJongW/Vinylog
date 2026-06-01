@@ -2,7 +2,8 @@
 
 import React from "react";
 import type { LP } from "../../types";
-import { greeting, todaysPick } from "../../lib/journal";
+import { getEntry, greeting, todaysPick } from "../../lib/journal";
+import { observe, recall } from "../../lib/companion";
 import { Cover } from "../cover/Cover";
 
 export function HeroCard({
@@ -29,6 +30,9 @@ export function HeroCard({
 
   if (!pick) return null;
 
+  const entry = getEntry(pick.id);
+  const trace = observe(pick, entry, lps) || recall(pick, entry);
+
   return (
     <section className="hero">
       <div className="hero-meta">
@@ -49,6 +53,7 @@ export function HeroCard({
             <span className="hero-dot">·</span>
             <span className="tabular">{pick.year}</span>
           </div>
+          {trace && <div className="hero-trace">{trace}</div>}
           <button className="hero-cta" onClick={() => onPick(pick)}>
             꺼내보기 →
           </button>

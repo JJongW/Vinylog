@@ -4,6 +4,7 @@ import React from "react";
 import type { CoverKind, LP, Track } from "../../types";
 import { Cover } from "../cover/Cover";
 import { DiscogsImportField } from "./DiscogsImportField";
+import { getEntry } from "../../lib/journal";
 
 // During editing, `year` is held as a string (raw input) and parsed to a number
 // on submit, so the draft is a relaxed version of LP.
@@ -15,9 +16,12 @@ export function LPForm({
   onCancel,
 }: {
   lp: LP | null;
-  onSave: (lp: LP) => void;
+  onSave: (lp: LP, extras?: { reason?: string }) => void;
   onCancel: () => void;
 }) {
+  const [reason, setReason] = React.useState(() =>
+    lp ? getEntry(lp.id).reason || "" : "",
+  );
   const [form, setForm] = React.useState<LPDraft>(() =>
     lp
       ? { ...lp }
@@ -81,11 +85,14 @@ export function LPForm({
       setErrors(errs);
       return;
     }
-    onSave({
-      ...form,
-      year: parseInt(String(form.year)),
-      tracks: form.tracks.filter((t) => t.title.trim()),
-    });
+    onSave(
+      {
+        ...form,
+        year: parseInt(String(form.year)),
+        tracks: form.tracks.filter((t) => t.title.trim()),
+      },
+      { reason: reason.trim() },
+    );
   };
 
   const COVER_KINDS: { id: CoverKind; label: string }[] = [
@@ -340,6 +347,18 @@ export function LPForm({
                   onChange={(e) => update("note", e.target.value)}
                   placeholder="이 LP에 대한 개인적인 메모..."
                   rows={3}
+                />
+              </label>
+            </div>
+
+            <div className="field-section">
+              <h3>왜 골랐어요? (선택)</h3>
+              <label className="field">
+                <input
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="고른 이유 한 줄 — 나중에 다시 마주칠 거예요"
+                  maxLength={80}
                 />
               </label>
             </div>

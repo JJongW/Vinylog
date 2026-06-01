@@ -4,7 +4,7 @@ import React from "react";
 import type { LP, PaletteId } from "./types";
 import { PALETTES } from "./theme/palettes";
 import { SAMPLE_LPS } from "./data/lps";
-import { ALL_MOODS, deriveMoods } from "./lib/journal";
+import { ALL_MOODS, deriveMoods, getEntry, updateEntry } from "./lib/journal";
 import { useTweaks } from "./hooks/useTweaks";
 import { Select } from "./components/Select";
 import {
@@ -148,7 +148,7 @@ export default function App() {
     return out;
   }, [lps, query, genreFilter, labelFilter, moodFilter, sort]);
 
-  const handleSave = (lp: LP) => {
+  const handleSave = (lp: LP, extras?: { reason?: string }) => {
     setLps((prev) => {
       const idx = prev.findIndex((p) => p.id === lp.id);
       if (idx >= 0) {
@@ -158,6 +158,15 @@ export default function App() {
       }
       return [lp, ...prev];
     });
+    // Persist the "왜 골랐는지" trace + stamp addedAt on first add.
+    const existing = getEntry(lp.id);
+    const patch: Parameters<typeof updateEntry>[1] = {};
+    if (extras?.reason) patch.reason = extras.reason;
+    if (!existing.addedAt) patch.addedAt = new Date().toISOString();
+    if (Object.keys(patch).length) {
+      updateEntry(lp.id, patch);
+      setJournalTick((n) => n + 1);
+    }
     setFormMode(null);
     setSelectedLp(lp);
   };
@@ -168,8 +177,11 @@ export default function App() {
   );
   const inCollection = !!selectedLp && collectionIds.has(selectedLp.id);
 
-  const addToCollection = (lp: LP) =>
+  const addToCollection = (lp: LP) => {
     setLps((prev) => (prev.some((p) => p.id === lp.id) ? prev : [lp, ...prev]));
+    if (!getEntry(lp.id).addedAt)
+      updateEntry(lp.id, { addedAt: new Date().toISOString() });
+  };
 
   // Apply CSS vars to the root from palette only — typography is unified Pretendard.
   const themeVars = {

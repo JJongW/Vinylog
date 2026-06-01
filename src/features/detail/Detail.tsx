@@ -13,6 +13,7 @@ import {
 import { Cover } from "../cover/Cover";
 import { Vinyl } from "../vinyl/Vinyl";
 import { EditionBadge } from "../../components/EditionBadge";
+import { recall } from "../../lib/companion";
 
 type Tab = "info" | "tracks" | "memory";
 
@@ -154,6 +155,10 @@ export function Detail({
             </div>
             <h1 className="detail-title">{lp.title}</h1>
             <div className="detail-artist">{lp.artist}</div>
+            {(() => {
+              const line = recall(lp, entry);
+              return line ? <div className="detail-recall">{line}</div> : null;
+            })()}
             <div className="detail-moods">
               {moods.map((m) => (
                 <span key={m} className="mood-pill">

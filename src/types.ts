@@ -75,6 +75,10 @@ export interface JournalEntry {
   acquiredAt: string;
   acquiredWhere: string;
   rating?: number;
+  /** "왜 골랐는지" — a one-line reason captured (optionally) at add time */
+  reason?: string;
+  /** when this LP was added to the collection (ISO); enables "1년 전 오늘" */
+  addedAt?: string;
 }
 
 export interface Palette {

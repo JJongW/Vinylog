@@ -2,15 +2,32 @@
 
 import React from "react";
 import type { LP } from "../../types";
+import { getEntry } from "../../lib/journal";
+import { recall } from "../../lib/companion";
 
-function Spine({ lp, onClick, isSelected }: { lp: LP; onClick: () => void; isSelected: boolean }) {
+function Spine({
+  lp,
+  onClick,
+  isSelected,
+  onHover,
+}: {
+  lp: LP;
+  onClick: () => void;
+  isSelected: boolean;
+  onHover: (lp: LP | null) => void;
+}) {
   // Real LPs are ~5-6mm thick. Render as thin spines: 7-12px with subtle variation per LP.
-  const seed = (lp.id.charCodeAt(lp.id.length - 1) || 0) + (lp.id.charCodeAt(0) || 0);
+  const seed =
+    (lp.id.charCodeAt(lp.id.length - 1) || 0) + (lp.id.charCodeAt(0) || 0);
   const width = 7 + (seed % 6); // 7 – 12px
   return (
     <button
       className={`spine ${isSelected ? "is-selected" : ""}`}
       onClick={onClick}
+      onMouseEnter={() => onHover(lp)}
+      onMouseLeave={() => onHover(null)}
+      onFocus={() => onHover(lp)}
+      onBlur={() => onHover(null)}
       style={
         {
           width: `${width}px`,
@@ -48,13 +65,18 @@ function ShelfFiller({ lastLp, firstLp }: { lastLp: LP; firstLp: LP }) {
           background: `linear-gradient(90deg, rgba(0,0,0,.32) 0%, ${lastLp.spineColor} 20%, ${lastLp.spineColor} 80%, rgba(0,0,0,.32) 100%)`,
         }}
       >
-        <span className="leaner-cap" style={{ background: lastLp.cover.accent }} />
+        <span
+          className="leaner-cap"
+          style={{ background: lastLp.cover.accent }}
+        />
       </div>
       <div className="shelf-stack">
         <div className="stack-lp" style={{ background: firstLp.spineColor }} />
         <div
           className="stack-lp"
-          style={{ background: `color-mix(in oklab, ${lastLp.spineColor} 80%, black)` }}
+          style={{
+            background: `color-mix(in oklab, ${lastLp.spineColor} 80%, black)`,
+          }}
         />
         <div className="stack-lp" style={{ background: lastLp.cover.accent }} />
       </div>
@@ -73,6 +95,8 @@ export function Shelf({
   columns?: number;
   selectedId?: string;
 }) {
+  const [focused, setFocused] = React.useState<LP | null>(null);
+
   // Render the shelf as multiple wooden compartments separated by vertical dividers
   // (matching the cabinet aesthetic). LPs fill cells from left; partial cells get a
   // leaner + horizontal stack at the end; empty cells show only wood.
@@ -93,41 +117,62 @@ export function Shelf({
     rows.push(Array.from({ length: cellsPerRow }, () => []));
   }
 
+  const caption = focused ? recall(focused, getEntry(focused.id)) : undefined;
+
   return (
-    <div className="shelf-frame">
-      <div className="shelf-top" />
-      <div className="shelf-body">
-        {rows.map((cells, ri) => (
-          <div key={ri} className="shelf-row">
-            <div className="shelf-bg" />
-            <div className="shelf-cells">
-              {cells.map((cellLps, ci) => (
-                <React.Fragment key={ci}>
-                  <div className="shelf-cell">
-                    <div className="shelf-cell-bg" />
-                    <div className="shelf-cell-lps">
-                      {cellLps.map((lp) => (
-                        <Spine
-                          key={lp.id}
-                          lp={lp}
-                          onClick={() => onPick(lp)}
-                          isSelected={selectedId === lp.id}
-                        />
-                      ))}
-                      {cellLps.length > 0 && cellLps.length < LPS_PER_CELL && (
-                        <ShelfFiller lastLp={cellLps[cellLps.length - 1]} firstLp={cellLps[0]} />
-                      )}
+    <div className="shelf-wrap">
+      <div className="shelf-frame">
+        <div className="shelf-top" />
+        <div className="shelf-body">
+          {rows.map((cells, ri) => (
+            <div key={ri} className="shelf-row">
+              <div className="shelf-bg" />
+              <div className="shelf-cells">
+                {cells.map((cellLps, ci) => (
+                  <React.Fragment key={ci}>
+                    <div className="shelf-cell">
+                      <div className="shelf-cell-bg" />
+                      <div className="shelf-cell-lps">
+                        {cellLps.map((lp) => (
+                          <Spine
+                            key={lp.id}
+                            lp={lp}
+                            onClick={() => onPick(lp)}
+                            isSelected={selectedId === lp.id}
+                            onHover={setFocused}
+                          />
+                        ))}
+                        {cellLps.length > 0 &&
+                          cellLps.length < LPS_PER_CELL && (
+                            <ShelfFiller
+                              lastLp={cellLps[cellLps.length - 1]}
+                              firstLp={cellLps[0]}
+                            />
+                          )}
+                      </div>
                     </div>
-                  </div>
-                  {ci < cells.length - 1 && <div className="shelf-divider" aria-hidden />}
-                </React.Fragment>
-              ))}
+                    {ci < cells.length - 1 && (
+                      <div className="shelf-divider" aria-hidden />
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
+              <div className="shelf-plank" />
             </div>
-            <div className="shelf-plank" />
-          </div>
-        ))}
+          ))}
+        </div>
+        <div className="shelf-base" />
       </div>
-      <div className="shelf-base" />
+      <div className="shelf-caption" aria-live="polite">
+        {focused && (
+          <>
+            <span className="shelf-caption-name">
+              {focused.title} · {focused.artist}
+            </span>
+            {caption && <span className="shelf-caption-trace">{caption}</span>}
+          </>
+        )}
+      </div>
     </div>
   );
 }
