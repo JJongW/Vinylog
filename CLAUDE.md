@@ -31,11 +31,12 @@ There is no test runner or linter configured. A formatter (Prettier-style) runs 
 
 Vite + React 18 + TypeScript, **feature-based** layout. Entry: `index.html` → `src/main.tsx` (mounts `<App>` in StrictMode, imports `styles/global.css`) → `src/App.tsx`.
 
-- `src/types.ts` — the domain model. `LP` is central (`cover.kind` ∈ 11 generated layouts, `tracks`, `spineColor/Ink`, plus optional Discogs fields: `discogsId`, `coverImage`, `thumb`, `formats`, `edition`, `country`); also `JournalEntry`, `Curation`, `Palette`, `Edition`.
+- `src/types.ts` — the domain model. `LP` is central (`cover.kind` ∈ 11 generated layouts, `tracks`, `spineColor/Ink`, plus optional Discogs fields: `discogsId`, `coverImage`, `thumb`, `formats`, `edition`, `country`, `vinylColor`); also `JournalEntry`, `Curation`, `Palette`, `Edition`.
 - `src/data/lps.ts` — `SAMPLE_LPS: LP[]`, **now empty**; the collection is built from Discogs / manual add.
 - `src/theme/palettes.ts` — `PALETTES` (walnut / oak / midnight) and `TYPE_SETS`. Each palette is a wood/paper/ink token set.
 - `src/lib/journal.ts` — listening journal (plays, ratings, memories), mood derivation, deterministic `todaysPick`, `greeting`. Persists under `lp-journal-v1`.
-- `src/lib/discogs.ts` — Discogs client (calls the `/api/discogs` proxy): `searchReleases`, `getRelease`, and the `release → LP` mapping incl. `deriveEdition` and a deterministic generated-cover fallback.
+- `src/lib/discogs.ts` — Discogs client (calls the `/api/discogs` proxy): `searchReleases`, `getRelease`, and the `release → LP` mapping incl. `deriveEdition`, `detectVinylColor` (word-boundary match on format text → colored-vinyl hue), and a deterministic generated-cover fallback.
+- `src/lib/coverart.ts` — Cover Art Archive fallback: maps a Discogs release → MusicBrainz MBID (via `/api/musicbrainz`) → CAA `front-500` URL. Used only when a release has no Discogs cover.
 - `src/lib/curations.ts` — curation CRUD over `localStorage["lp-curations-v1"]` (create/update/delete, add/remove/reorder members).
 - `src/hooks/useTweaks.ts` — live settings store; `setTweak` also posts to the prototyping host via `postMessage` (a harmless no-op standalone).
 - `src/components/` — shared UI: `Select`, `EditionBadge`, and the dev-only `tweaks/TweaksPanel` control kit.
@@ -48,9 +49,11 @@ Vite + React 18 + TypeScript, **feature-based** layout. Entry: `index.html` → 
 
 **The signature interaction** lives in `features/detail/Detail.tsx`: a 3-step `phase` state machine drives the slide-out — sleeve + cover slide out at phase ≥ 1 (700ms), the vinyl follows and starts spinning at phase ≥ 2 (1.1s). Closing reverses it. Timing is in CSS (`global.css`) plus the `setTimeout`s in the effect; keep them in sync if you touch either.
 
-**Theming:** the active `PALETTES[...]` entry is spread into CSS custom properties (`--bg`, `--wood-1`, `--shelf-h`, …) on the `.app` root in `App.tsx`. Components never hardcode theme colors — they read these vars in `global.css`. Cover artwork (`features/cover`) is the exception: `Cover` renders the LP's real `coverImage` as an `<img>` when present, otherwise it draws the generated layout from the LP's `cover` object (kind + literal colors).
+**Theming:** the active `PALETTES[...]` entry is spread into CSS custom properties (`--bg`, `--wood-1`, `--shelf-h`, …) on the `.app` root in `App.tsx`. Components never hardcode theme colors — they read these vars in `global.css`.
 
-**Discogs proxy:** the browser cannot call Discogs directly (no CORS) and the credential must stay server-side, so all calls go through `/api/discogs/*`. `vite.config.ts` proxies it in dev; `api/discogs/[...path].ts` (Vercel, outside `tsconfig`'s `include`) does it in prod. Both inject the credential + a unique `User-Agent`. The client (`lib/discogs.ts`) only ever knows the relative path.
+**Cover & vinyl rendering:** `Cover` shows `lp.coverImage` as an `<img>` when present, with an `onError` fallback to the generated layout (kind + literal colors). The cover image itself is resolved as a fallback chain — Discogs art → Cover Art Archive (via `lib/coverart`) → generated — assembled in `ExploreView.withFullRelease` (1 MusicBrainz lookup per open/add, to respect its ~1 req/sec limit). `Vinyl` tints the disc to `lp.vinylColor` (parsed colored-vinyl hue) via `color-mix`, defaulting to black.
+
+**API proxies:** the browser can't call Discogs (no CORS) or MusicBrainz (needs a server-set `User-Agent`, and the Discogs credential must stay server-side), so both go through `/api/discogs/*` and `/api/musicbrainz/*`. `vite.config.ts` proxies them in dev; the `api/{discogs,musicbrainz}/[...path].ts` Vercel functions (outside `tsconfig`'s `include`) do it in prod. Cover Art Archive images are loaded directly as `<img>` (no proxy needed). Clients only ever know the relative `/api/...` path.
 
 ## Design system (this is the product's spine — read before building UI)
 

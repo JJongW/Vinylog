@@ -12,7 +12,7 @@ Read `README.md` first for full content tone + visual foundations. Then:
 4. **Borders, not boxes**. Hairlines (`.5px solid var(--rule)`) separate sections. Reach for cards (`background: var(--paper)` + border) only inside modals.
 5. **Wood is sacred**. The wood gradient only appears inside the shelf frame component. Don't bring it into chrome.
 6. **Animation budget**. The cover/vinyl slide-out is the only "wow". Hover lifts 10px max, no parallax, no scroll-triggered anything.
-7. **Covers & editions**. Records imported from Discogs show their **real cover art** (`Cover` renders `lp.coverImage` when set; otherwise it draws a generated layout — that's the fallback, not the default anymore). Show pressing edition with the hairline `EditionBadge` (한정반/재발매 …), never a filled pill.
+7. **Covers, editions & vinyl**. Real cover art first: Discogs image → Cover Art Archive (via MusicBrainz, `lib/coverart`) → generated layout (the fallback, not the default). `Cover` handles all three incl. `onError`. Show pressing edition with the hairline `EditionBadge` (한정반/재발매 …), never a filled pill. Colored vinyl is real — `Vinyl` tints the disc to `lp.vinylColor`; don't hardcode black.
 8. **Component reference**: the live components in `src/features/` are now canonical — lift markup from there (`shelf`, `detail`, `explore`, `curation`, …). The `preview/` cards remain handy for tokens/spacing.
 9. **Korean copy guidance**: plainspoken, no emoji, no "님" greeting, no marketing exclamation marks. Numbers tabular. Use mid-dot `·` for inline separators, `→` for forward actions. "큐레이션" / "탐색" are real surfaces — use them as labels, not as marketing copy.
 
