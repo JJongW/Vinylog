@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); font-family: var(--font); padding: 24px 32px; color: var(--ink); }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .wood {
+    height: 92px;
+    border-radius: 2px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.18);
+    position: relative;
+    overflow: hidden;
+  }
+  .wood::after {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(89deg,
+        rgba(0,0,0,.08) 0,
+        rgba(0,0,0,.08) 1.5px,
+        transparent 1.5px,
+        transparent 5px);
+  }
+  .wood-walnut {
+    background: linear-gradient(180deg, #a8794a 0%, #7a4a2a 30%, #7a4a2a 70%, #4a2a1a 100%);
+  }
+  .wood-oak {
+    background: linear-gradient(180deg, #e4b888 0%, #c89464 30%, #c89464 70%, #8a5a3a 100%);
+  }
+  .wood-midnight {
+    background: linear-gradient(180deg, #7a4a2a 0%, #5a3a24 30%, #5a3a24 70%, #2a1810 100%);
+  }
+  .caption { font: 500 11.5px/1.3 var(--font); color: var(--ink); margin-top: 10px; }
+  .caption-meta { font: 400 11px/1.3 var(--font); color: var(--ink-soft); margin-top: 2px; }
+  .note { font: 400 12px/1.5 var(--font); color: var(--ink-soft); margin-top: 18px; }
+</style></head>
+<body data-palette="walnut">
+  <div class="row">
+    <div>
+      <div class="wood wood-walnut"></div>
+      <div class="caption">Walnut</div>
+      <div class="caption-meta">기본 — 따뜻하고 짙은 호두색</div>
+    </div>
+    <div>
+      <div class="wood wood-oak"></div>
+      <div class="caption">Oak</div>
+      <div class="caption-meta">밝고 노란 결</div>
+    </div>
+    <div>
+      <div class="wood wood-midnight"></div>
+      <div class="caption">Midnight</div>
+      <div class="caption-meta">어두운 톤, 그림자 깊음</div>
+    </div>
+  </div>
+  <div class="note">우드 그라데이션은 책장 프레임 내부에서만 사용. 일반 UI 배경에는 절대 깔지 않음.</div>
+</body></html>
