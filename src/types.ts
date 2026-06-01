@@ -60,6 +60,8 @@ export interface LP {
   edition?: Edition;
   /** release country */
   country?: string;
+  /** colored-vinyl hue (hex) parsed from Discogs format text; absent = black vinyl */
+  vinylColor?: string;
 }
 
 /** Pressing classification derived from Discogs format descriptions. */

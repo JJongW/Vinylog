@@ -9,6 +9,12 @@ export function Cover({ lp, size = 360 }: { lp: LP; size?: number }) {
   const fontSize = size / 18;
   const titleSize = size / 11;
 
+  // Real cover image (Discogs or Cover Art Archive). If it fails to load
+  // (e.g. CAA 404), fall back to the generated artwork.
+  const [imgFailed, setImgFailed] = React.useState(false);
+  React.useEffect(() => setImgFailed(false), [lp.coverImage]);
+  const showImage = !!lp.coverImage && !imgFailed;
+
   const wrap: React.CSSProperties = {
     width: size,
     height: size,
@@ -626,11 +632,12 @@ export function Cover({ lp, size = 360 }: { lp: LP; size?: number }) {
 
   return (
     <div className="cover" style={wrap}>
-      {lp.coverImage ? (
+      {showImage ? (
         <img
           src={lp.coverImage}
           alt={`${lp.title} 표지`}
           loading="lazy"
+          onError={() => setImgFailed(true)}
           style={{
             width: "100%",
             height: "100%",

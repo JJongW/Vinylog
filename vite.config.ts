@@ -32,6 +32,18 @@ export default defineConfig(({ mode }) => {
             });
           },
         },
+        // MusicBrainz lookup (Discogs release → MBID) for Cover Art Archive
+        // fallback. No auth; just the required unique User-Agent.
+        "/api/musicbrainz": {
+          target: "https://musicbrainz.org",
+          changeOrigin: true,
+          rewrite: (p) => p.replace(/^\/api\/musicbrainz/, ""),
+          configure: (proxy) => {
+            proxy.on("proxyReq", (proxyReq) => {
+              proxyReq.setHeader("User-Agent", UA);
+            });
+          },
+        },
       },
     },
   };

@@ -39,10 +39,14 @@ Records are sourced from **Discogs**: in 탐색 (Explore) you search the Discogs
 - Accent (`--wood-1`) reserved for active link underlines and hover ink, never for fill
 - Saturations stay low (oklch chroma ≤ 0.06)
 
-**Cover artwork:**
-- Records imported from Discogs render their **real cover image** (the `Cover` component shows the image when an LP has `coverImage`).
-- LPs without art fall back to the **generated** layouts (`cover.kind` + palette colors) — same engine the seed records used. This keeps a brand-consistent look when no scan exists.
-- Pressing edition (한정반/재발매/리프레스/프로모) is shown as a hairline `EditionBadge`, derived from Discogs format descriptions; standard pressings show no badge.
+**Cover artwork — a three-step fallback:**
+1. The release's **real cover image** from Discogs (`Cover` shows it when an LP has `coverImage`).
+2. If Discogs has none, the **Cover Art Archive** front cover, found by mapping the Discogs release → MusicBrainz MBID (looked up on demand when a release is opened or added).
+3. If neither exists, the **generated** layout (`cover.kind` + palette colors) — the same engine the seed records used. A failed image (`onError`) also falls through to this.
+
+**Pressing & vinyl:**
+- Edition (한정반/재발매/리프레스/프로모) shows as a hairline `EditionBadge`, derived from Discogs format descriptions; standard pressings show no badge.
+- **Colored vinyl** is rendered for real: the spinning disc is tinted to the pressing's color (purple, blue, clear …) parsed from the Discogs format text. Plain black is the default.
 
 **Layout:**
 - Wide, generous padding — 28–40px horizontal at desktop
@@ -83,10 +87,10 @@ The Vinylog wordmark is the only branded mark.
 ## Source files
 The product is a Vite + React + TypeScript app (see `CLAUDE.md` for commands and architecture).
 - `src/features/` — one folder per surface: `cover`, `vinyl`, `shelf`, `detail`, `form`, `hero`, `explore` (Discogs), `curation`
-- `src/lib/` — `journal` (listening log), `discogs` (API client + LP mapping), `curations` (CRUD)
+- `src/lib/` — `journal` (listening log), `discogs` (API client + LP mapping + edition/color parsing), `coverart` (MusicBrainz → Cover Art Archive fallback), `curations` (CRUD)
 - `src/theme/palettes`, `src/data/lps` (empty seed), `src/components/` (`Select`, `EditionBadge`, dev-only `tweaks/`), `App.tsx`, `main.tsx`
 - `src/styles/global.css` — the full stylesheet (wood shelf, vinyl, modal, slide-out, explore/curation)
-- `api/discogs/[...path].ts` — Vercel serverless proxy for Discogs (token/key injected server-side); mirrored by the dev proxy in `vite.config.ts`
+- `api/discogs/[...path].ts`, `api/musicbrainz/[...path].ts` — Vercel serverless proxies (Discogs token/key injected server-side; MusicBrainz adds the required User-Agent); both mirrored by the dev proxy in `vite.config.ts`
 - `.env.example` — Discogs credential template (copy to `.env.local`, git-ignored)
 - `colors_and_type.css` — tokens reference (CSS vars)
 - `preview/` — design-system cards

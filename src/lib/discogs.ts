@@ -82,7 +82,10 @@ export class DiscogsError extends Error {
   }
 }
 
-async function get<T>(path: string, params?: Record<string, string | number | undefined>): Promise<T> {
+async function get<T>(
+  path: string,
+  params?: Record<string, string | number | undefined>,
+): Promise<T> {
   const usp = new URLSearchParams();
   if (params) {
     for (const [k, v] of Object.entries(params)) {
@@ -102,9 +105,15 @@ async function get<T>(path: string, params?: Record<string, string | number | un
       /* ignore */
     }
     if (res.status === 401)
-      throw new DiscogsError("Discogs 토큰이 없거나 잘못되었습니다. .env.local의 DISCOGS_TOKEN을 확인하세요.", 401);
+      throw new DiscogsError(
+        "Discogs 토큰이 없거나 잘못되었습니다. .env.local의 DISCOGS_TOKEN을 확인하세요.",
+        401,
+      );
     if (res.status === 429)
-      throw new DiscogsError("Discogs 요청이 너무 많습니다 (분당 한도 초과). 잠시 후 다시 시도하세요.", 429);
+      throw new DiscogsError(
+        "Discogs 요청이 너무 많습니다 (분당 한도 초과). 잠시 후 다시 시도하세요.",
+        429,
+      );
     throw new DiscogsError(detail, res.status);
   }
   return res.json() as Promise<T>;
@@ -118,7 +127,10 @@ export interface SearchOptions {
 }
 
 /** Search vinyl releases by free-text query. */
-export function searchReleases(query: string, opts: SearchOptions = {}): Promise<DiscogsSearchResponse> {
+export function searchReleases(
+  query: string,
+  opts: SearchOptions = {},
+): Promise<DiscogsSearchResponse> {
   return get<DiscogsSearchResponse>("/database/search", {
     q: query,
     type: "release",
@@ -138,7 +150,10 @@ export function getRelease(id: number): Promise<DiscogsRelease> {
 function splitTitle(combined: string): { artist: string; title: string } {
   const idx = combined.indexOf(" - ");
   if (idx === -1) return { artist: "", title: combined.trim() };
-  return { artist: combined.slice(0, idx).trim(), title: combined.slice(idx + 3).trim() };
+  return {
+    artist: combined.slice(0, idx).trim(),
+    title: combined.slice(idx + 3).trim(),
+  };
 }
 
 /** Derive a pressing classification from format descriptions. */
@@ -147,7 +162,8 @@ export function deriveEdition(descriptions: string[]): Edition {
   if (d.some((x) => x.includes("limited"))) return "limited";
   if (d.some((x) => x.includes("promo"))) return "promo";
   if (d.some((x) => x.includes("repress"))) return "repress";
-  if (d.some((x) => x.includes("reissue") || x.includes("re-issue"))) return "reissue";
+  if (d.some((x) => x.includes("reissue") || x.includes("re-issue")))
+    return "reissue";
   return "standard";
 }
 
@@ -158,6 +174,38 @@ export const EDITION_LABEL: Record<Edition, string> = {
   repress: "리프레스",
   promo: "프로모",
 };
+
+// Colored-vinyl detection. Discogs puts the color in a format's `text`
+// (e.g. "Purple", "Clear", "Red Translucent") or sometimes its descriptions.
+// Saturated hues take priority over clear/white so "Clear Purple" → purple.
+const VINYL_COLORS: [string[], string][] = [
+  [["purple", "violet"], "#6a3a8a"],
+  [["red", "ruby"], "#b23030"],
+  [["blue", "cyan"], "#2f4f9e"],
+  [["green", "olive"], "#2e7d52"],
+  [["yellow"], "#d9b63b"],
+  [["orange"], "#d2742a"],
+  [["pink", "magenta"], "#d0689a"],
+  [["gold"], "#c8a24a"],
+  [["brown", "coke bottle"], "#6a4a30"],
+  [["silver", "grey", "gray"], "#b6bbc0"],
+  [["cream", "bone", "beige"], "#e3d8c2"],
+  [["white"], "#ece7dd"],
+  [["clear", "transparent"], "#d6dde0"],
+];
+
+/** Find a colored-vinyl hue from format tokens; undefined ⇒ standard black. */
+export function detectVinylColor(
+  tokens: (string | undefined)[],
+): string | undefined {
+  const hay = tokens.filter(Boolean).join(" ").toLowerCase();
+  if (!hay) return undefined;
+  // Word-boundary match so "red" doesn't fire on "remastered"/"numbered", etc.
+  for (const [words, hex] of VINYL_COLORS) {
+    if (words.some((w) => new RegExp(`\\b${w}\\b`).test(hay))) return hex;
+  }
+  return undefined;
+}
 
 // Deterministic generated-cover colors for releases without usable art, so the
 // fallback still matches the shelf aesthetic instead of a blank box.
@@ -186,15 +234,31 @@ function seedNum(s: string): number {
 
 /** Map a full Discogs release into our LP shape. */
 export function releaseToLP(r: DiscogsRelease): LP {
-  const artist = r.artists?.map((a) => a.name).join(", ").replace(/\s*\(\d+\)$/, "") || "Unknown";
+  const artist =
+    r.artists
+      ?.map((a) => a.name)
+      .join(", ")
+      .replace(/\s*\(\d+\)$/, "") || "Unknown";
   const label = r.labels?.[0]?.name || "";
-  const formatDescriptions = (r.formats || []).flatMap((f) => [f.name, ...(f.descriptions || [])]);
+  const formatDescriptions = (r.formats || []).flatMap((f) => [
+    f.name,
+    ...(f.descriptions || []),
+  ]);
   const edition = deriveEdition(formatDescriptions);
-  const primaryImg = r.images?.find((i) => i.type === "primary") || r.images?.[0];
+  const vinylColor = detectVinylColor([
+    ...formatDescriptions,
+    ...(r.formats || []).map((f) => f.text),
+  ]);
+  const primaryImg =
+    r.images?.find((i) => i.type === "primary") || r.images?.[0];
 
   const tracks: Track[] = (r.tracklist || [])
     .filter((t) => t.title)
-    .map((t) => ({ n: t.position || "", title: t.title, len: t.duration || "" }));
+    .map((t) => ({
+      n: t.position || "",
+      title: t.title,
+      len: t.duration || "",
+    }));
 
   const seed = seedNum(String(r.id));
   const pal = PALETTE_SEEDS[seed % PALETTE_SEEDS.length];
@@ -216,6 +280,7 @@ export function releaseToLP(r: DiscogsRelease): LP {
     formats: formatDescriptions,
     edition,
     country: r.country,
+    vinylColor,
     tracks,
     note: r.notes,
   };
@@ -225,6 +290,7 @@ export function releaseToLP(r: DiscogsRelease): LP {
 export function searchResultToPartialLP(s: DiscogsSearchResult): LP {
   const { artist, title } = splitTitle(s.title);
   const edition = deriveEdition(s.format || []);
+  const vinylColor = detectVinylColor(s.format || []);
   const seed = seedNum(String(s.id));
   const pal = PALETTE_SEEDS[seed % PALETTE_SEEDS.length];
   return {
@@ -244,6 +310,7 @@ export function searchResultToPartialLP(s: DiscogsSearchResult): LP {
     formats: s.format || [],
     edition,
     country: s.country,
+    vinylColor,
     tracks: [],
   };
 }

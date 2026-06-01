@@ -12,6 +12,7 @@ import {
 } from "../../lib/discogs";
 import { Cover } from "../cover/Cover";
 import { EditionBadge } from "../../components/EditionBadge";
+import { fallbackCoverImage } from "../../lib/coverart";
 
 type Status = "idle" | "loading" | "done" | "error";
 
@@ -96,12 +97,18 @@ export function ExploreView({
   };
 
   // Fetch the full release (tracklist, primary art) then hand the LP to App.
+  // When Discogs has no cover, try the Cover Art Archive (via MusicBrainz).
   const withFullRelease = async (lp: LP, then: (full: LP) => void) => {
     if (!lp.discogsId) return then(lp);
     setBusyId(lp.id);
     try {
       const release = await getRelease(lp.discogsId);
-      then(releaseToLP(release));
+      let full = releaseToLP(release);
+      if (!full.coverImage && full.discogsId) {
+        const caa = await fallbackCoverImage(full.discogsId);
+        if (caa) full = { ...full, coverImage: caa };
+      }
+      then(full);
     } catch {
       then(lp); // fall back to the partial record
     } finally {
