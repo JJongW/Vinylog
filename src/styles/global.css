@@ -1481,3 +1481,370 @@
       .form-preview { position: relative; }
       .toolbar { grid-template-columns: 1fr; gap: 12px; }
     }
+
+    /* ═══════════════════════════════════════════════ Edition badge */
+    .edition-badge {
+      font-family: var(--font);
+      font-size: 9.5px;
+      letter-spacing: .12em;
+      color: var(--ink-soft);
+      padding: 3px 7px;
+      border: .5px solid var(--rule);
+      border-radius: 2px;
+      white-space: nowrap;
+      align-self: center;
+    }
+    .edition-limited {
+      color: var(--wood-1);
+      border-color: color-mix(in oklab, var(--wood-1) 45%, var(--rule));
+    }
+
+    /* ═══════════════════════════════════════════════ 탐색 (Explore / Discogs) */
+    .explore { display: flex; flex-direction: column; gap: 22px; }
+    .explore-head { display: flex; flex-direction: column; gap: 4px; }
+    .explore-title {
+      margin: 0;
+      font: 700 28px/1.1 var(--font);
+      letter-spacing: -0.028em;
+      color: var(--ink);
+    }
+    .explore-sub { margin: 0; font-size: 13.5px; color: var(--ink-soft); }
+
+    .explore-search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: .5px solid var(--rule);
+      border-radius: 2px;
+      padding: 8px 10px 8px 14px;
+      background: var(--paper);
+      color: var(--ink-soft);
+      max-width: 720px;
+    }
+    .explore-search:focus-within { border-color: var(--wood-1); }
+    .explore-search input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      outline: none;
+      font: 400 15px/1.3 var(--font);
+      color: var(--ink);
+      min-width: 0;
+    }
+    .explore-search .btn-primary { margin-left: 0; }
+
+    .explore-msg { color: var(--ink-soft); font-size: 13.5px; padding: 8px 0; }
+    .explore-hint { color: var(--ink-soft); }
+    .explore-err { color: #b4452e; }
+
+    .dg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 28px 22px;
+    }
+    .dg-card { display: flex; flex-direction: column; gap: 9px; }
+    .dg-cover {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      position: relative;
+      display: block;
+      line-height: 0;
+      transition: transform .15s cubic-bezier(.2,.7,.2,1);
+    }
+    .dg-cover:hover { transform: translateY(-3px); }
+    .dg-cover .cover { width: 100% !important; height: auto !important; aspect-ratio: 1; }
+    .dg-cover .edition-badge {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      background: color-mix(in oklab, var(--paper) 88%, transparent);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+    .dg-meta { display: flex; flex-direction: column; gap: 2px; }
+    .dg-title {
+      font: 600 14px/1.25 var(--font);
+      letter-spacing: -0.012em;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .dg-artist { font-size: 12.5px; color: var(--ink-soft); }
+    .dg-sub { font-size: 11.5px; color: var(--ink-soft); display: flex; gap: 5px; }
+    .dg-sub .tabular { font-variant-numeric: tabular-nums; }
+    .dg-dot { opacity: .5; }
+    .dg-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dg-add {
+      appearance: none;
+      margin-top: 2px;
+      border: .5px solid var(--rule);
+      background: transparent;
+      color: var(--ink);
+      border-radius: 2px;
+      padding: 6px 0;
+      font-size: 12px;
+      letter-spacing: -0.01em;
+      transition: background .15s, color .15s;
+    }
+    .dg-add:hover:not(:disabled) { background: var(--wood-1); color: var(--paper); border-color: var(--wood-1); }
+    .dg-add:disabled { color: var(--ink-soft); opacity: .6; }
+
+    /* ═══════════════════════════════════════════════ 큐레이션 (Curation) */
+    .cur-list-view, .cur-detail { display: flex; flex-direction: column; gap: 22px; }
+
+    .cur-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 28px 24px;
+    }
+    .cur-card {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .cur-card-covers {
+      position: relative;
+      height: 104px;
+      display: flex;
+      align-items: flex-end;
+      padding-left: 12px;
+    }
+    .cur-card-cover {
+      position: relative;
+      margin-left: -28px;
+      box-shadow: 0 4px 14px rgba(0,0,0,.18);
+      transition: transform .15s cubic-bezier(.2,.7,.2,1);
+    }
+    .cur-card-cover:first-child { margin-left: 0; }
+    .cur-card:hover .cur-card-cover { transform: translateY(-3px); }
+    .cur-card-empty {
+      width: 96px;
+      height: 96px;
+      border: .5px dashed var(--rule);
+      border-radius: 2px;
+    }
+    .cur-card-title {
+      font: 600 16px/1.25 var(--font);
+      letter-spacing: -0.016em;
+      color: var(--ink);
+    }
+    .cur-card-meta { font-size: 12.5px; color: var(--ink-soft); }
+    .cur-card-meta .tabular { font-variant-numeric: tabular-nums; }
+    .cur-card-desc { opacity: .8; }
+
+    .cur-back {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 13px;
+      padding: 0;
+      align-self: flex-start;
+    }
+    .cur-back:hover { color: var(--ink); }
+    .cur-detail-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: .5px solid var(--rule);
+      padding-bottom: 18px;
+    }
+    .cur-detail-title { margin: 0; font: 700 30px/1.08 var(--font); letter-spacing: -0.03em; }
+    .cur-detail-desc { margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); }
+    .cur-detail-count { margin-top: 10px; font-size: 12.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+    .cur-detail-actions { display: flex; gap: 8px; flex: none; }
+
+    .cur-tracklist { list-style: none; margin: 0; padding: 0; }
+    .cur-row {
+      display: grid;
+      grid-template-columns: 28px 48px 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 0;
+      border-bottom: .5px solid var(--rule);
+    }
+    .cur-row-n { color: var(--ink-soft); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .cur-row-cover, .cur-row-text {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+    }
+    .cur-row-cover { line-height: 0; }
+    .cur-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .cur-row-title { font: 500 15px/1.3 var(--font); color: var(--ink); letter-spacing: -0.012em; }
+    .cur-row-artist { font-size: 12.5px; color: var(--ink-soft); }
+    .cur-row-ctl { display: flex; gap: 4px; }
+    .cur-row-ctl button {
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border: .5px solid var(--rule);
+      background: transparent;
+      color: var(--ink-soft);
+      border-radius: 2px;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .cur-row-ctl button:hover:not(:disabled) { color: var(--ink); background: var(--bg); }
+    .cur-row-ctl button:disabled { opacity: .35; }
+
+    /* Curation editor / picker modals reuse .form-modal + .form-inner */
+    .cur-editor-body { display: flex; flex-direction: column; gap: 18px; }
+    .cur-pick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      gap: 10px;
+    }
+    .cur-pick {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      line-height: 0;
+      position: relative;
+      border-radius: 2px;
+      opacity: .55;
+      transition: opacity .15s, transform .15s;
+      box-shadow: 0 0 0 .5px var(--rule);
+    }
+    .cur-pick:hover { opacity: .85; }
+    .cur-pick.is-on { opacity: 1; box-shadow: 0 0 0 2px var(--wood-1); }
+    .cur-pick.is-on::after {
+      content: "✓";
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      font-size: 11px;
+      color: var(--paper);
+      background: var(--wood-1);
+      width: 16px;
+      height: 16px;
+      border-radius: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .cur-add-modal .form-inner, .cur-add-modal { }
+    .cur-add-lp { margin: 0 0 16px; font-size: 14px; color: var(--ink-soft); }
+    .cur-add-lp strong { color: var(--ink); }
+    .cur-add-list { list-style: none; margin: 0 0 16px; padding: 0; }
+    .cur-add-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: .5px solid var(--rule);
+    }
+    .cur-add-name { font-size: 14px; color: var(--ink); }
+    .cur-add-count { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+    .cur-add-toggle {
+      appearance: none;
+      border: .5px solid var(--rule);
+      background: transparent;
+      color: var(--ink);
+      border-radius: 2px;
+      padding: 6px 12px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .cur-add-toggle.is-on { background: var(--wood-1); color: var(--paper); border-color: var(--wood-1); }
+    .cur-add-new { display: flex; gap: 8px; }
+    .cur-add-new input {
+      flex: 1;
+      border: .5px solid var(--rule);
+      border-radius: 2px;
+      background: var(--paper);
+      padding: 8px 10px;
+      font: 400 14px var(--font);
+      color: var(--ink);
+      outline: none;
+    }
+    .cur-add-new input:focus { border-color: var(--wood-1); }
+
+    /* ═══════════════════════════════════════════════ Discogs import (in form) */
+    .dg-import { background: var(--bg); border-radius: 3px; padding: 4px 12px 12px; }
+    .dg-import-toggle {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .dg-import-toggle h3 { margin: 0; }
+    .dg-import-chev { color: var(--ink-soft); font-size: 15px; }
+    .dg-import-search { display: flex; gap: 8px; margin-bottom: 10px; }
+    .dg-import-search input {
+      flex: 1;
+      border: .5px solid var(--rule);
+      border-radius: 2px;
+      background: var(--paper);
+      padding: 8px 10px;
+      font: 400 14px var(--font);
+      color: var(--ink);
+      outline: none;
+    }
+    .dg-import-search input:focus { border-color: var(--wood-1); }
+    .dg-import-err { margin: 0 0 10px; font-size: 12.5px; color: #b4452e; }
+    .dg-import-results { list-style: none; margin: 0; padding: 0; }
+    .dg-import-row {
+      appearance: none;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      border: 0;
+      border-bottom: .5px solid var(--rule);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .dg-import-row:hover:not(:disabled) { background: color-mix(in oklab, var(--paper) 60%, transparent); }
+    .dg-import-row:disabled { opacity: .5; }
+    .dg-import-thumb {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 2px;
+      flex: none;
+      box-shadow: 0 0 0 .5px var(--rule);
+    }
+    .dg-import-thumb-empty { background: var(--bg); }
+    .dg-import-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+    .dg-import-title {
+      font: 600 14px/1.25 var(--font);
+      letter-spacing: -0.012em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .dg-import-meta {
+      font-size: 12px;
+      color: var(--ink-soft);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .dg-import-pick { font-size: 12px; color: var(--wood-1); flex: none; }

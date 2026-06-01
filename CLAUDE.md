@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Vinylog is a quiet, editorial web app for LP collectors: a wooden bookshelf of record spines where clicking a spine slides the cover and vinyl out of the sleeve. Single-page React app, client-only (no backend) — all state lives in `localStorage`.
+Vinylog is a quiet, editorial web app for LP collectors: a wooden bookshelf of record spines where clicking a spine slides the cover and vinyl out of the sleeve. React SPA whose state lives in `localStorage`, plus a thin serverless proxy for the Discogs API. Records are pulled from Discogs (탐색) with real cover art + pressing/edition info; the collection starts empty.
 
 ## Commands
 
@@ -25,26 +25,32 @@ tmux kill-session -t vlog             # stop
 
 There is no test runner or linter configured. A formatter (Prettier-style) runs automatically on file save via a hook.
 
+**Discogs credentials:** 탐색 (Explore) and the form's Discogs import need a Discogs credential, read **server-side only** (never bundled). Copy `.env.example` → `.env.local` and set either `DISCOGS_TOKEN` (personal token) or `DISCOGS_CONSUMER_KEY` + `DISCOGS_CONSUMER_SECRET` (app). `.env*` is git-ignored. The plain `vite` dev server proxies `/api/discogs/*` via `vite.config.ts`; in production the Vercel function `api/discogs/[...path].ts` does the same. Without a credential, search returns 401 (the client surfaces a friendly message). **Never read, print, or commit `.env.local`.**
+
 ## Architecture
 
 Vite + React 18 + TypeScript, **feature-based** layout. Entry: `index.html` → `src/main.tsx` (mounts `<App>` in StrictMode, imports `styles/global.css`) → `src/App.tsx`.
 
-- `src/types.ts` — the domain model. `LP` is central (`cover.kind` ∈ 11 layouts, `tracks`, `spineColor/Ink`); also `JournalEntry`, `Palette`, `PaletteId`.
-- `src/data/lps.ts` — `SAMPLE_LPS: LP[]`, the seed collection (typed; converted from the prototype's `window.SAMPLE_LPS`).
+- `src/types.ts` — the domain model. `LP` is central (`cover.kind` ∈ 11 generated layouts, `tracks`, `spineColor/Ink`, plus optional Discogs fields: `discogsId`, `coverImage`, `thumb`, `formats`, `edition`, `country`); also `JournalEntry`, `Curation`, `Palette`, `Edition`.
+- `src/data/lps.ts` — `SAMPLE_LPS: LP[]`, **now empty**; the collection is built from Discogs / manual add.
 - `src/theme/palettes.ts` — `PALETTES` (walnut / oak / midnight) and `TYPE_SETS`. Each palette is a wood/paper/ink token set.
-- `src/lib/journal.ts` — pure functions for the listening journal (plays, ratings, memories), mood derivation from genre+title heuristics, deterministic `todaysPick`, time-of-day `greeting`. Persists under `lp-journal-v1`.
+- `src/lib/journal.ts` — listening journal (plays, ratings, memories), mood derivation, deterministic `todaysPick`, `greeting`. Persists under `lp-journal-v1`.
+- `src/lib/discogs.ts` — Discogs client (calls the `/api/discogs` proxy): `searchReleases`, `getRelease`, and the `release → LP` mapping incl. `deriveEdition` and a deterministic generated-cover fallback.
+- `src/lib/curations.ts` — curation CRUD over `localStorage["lp-curations-v1"]` (create/update/delete, add/remove/reorder members).
 - `src/hooks/useTweaks.ts` — live settings store; `setTweak` also posts to the prototyping host via `postMessage` (a harmless no-op standalone).
-- `src/components/` — shared UI: `Select`, and the dev-only `tweaks/TweaksPanel` control kit.
-- `src/features/{cover,vinyl,shelf,detail,form,hero}/` — one folder per surface.
-- `src/styles/global.css` — the entire stylesheet (one file, ~1500 lines, lifted from the prototype). Class-based; not CSS modules.
+- `src/components/` — shared UI: `Select`, `EditionBadge`, and the dev-only `tweaks/TweaksPanel` control kit.
+- `src/features/{cover,vinyl,shelf,detail,form,hero,explore,curation}/` — one folder per surface. `explore` = Discogs search; `curation` = playlist CRUD + the "add to curation" modal.
+- `src/styles/global.css` — the entire stylesheet (one file). Class-based; not CSS modules.
 
-**State & data flow:** `App.tsx` owns everything — the `lps` array (seeded from `SAMPLE_LPS`, mirrored to `localStorage["lp-collection"]` on every change), search/genre/label/mood filters, sort, and the selected/edited LP. Children are presentational and receive props + callbacks. The journal is a *separate* store read/written directly by `Detail`/`Hero` through `lib/journal`; after a journal write, components call `onJournalUpdate` → `App` bumps `journalTick` to force a re-render (the journal is not React state).
+**State & data flow:** `App.tsx` owns the `lps` array (mirrored to `localStorage["lp-collection"]`), filters/sort, the selected/edited LP, the current `view` (책장/큐레이션/탐색 — switched in the header nav, no router), and modals. Children are presentational. The journal and curations are *separate* `localStorage` stores accessed directly through their libs; after a write, a component bumps a tick (e.g. `journalTick`) to force a re-render. 탐색 adds via `addToCollection(lp)`; the detail view shows "내 컬렉션에 추가" for releases not yet in the collection (dedup by `lp.id`, e.g. `dg-<discogsId>`).
 
-**localStorage keys:** `lp-collection` (the user's LPs), `lp-journal-v1` (per-LP journal), `lp-username`.
+**localStorage keys:** `lp-collection` (LPs), `lp-journal-v1` (per-LP journal), `lp-curations-v1` (curations), `lp-username`.
 
 **The signature interaction** lives in `features/detail/Detail.tsx`: a 3-step `phase` state machine drives the slide-out — sleeve + cover slide out at phase ≥ 1 (700ms), the vinyl follows and starts spinning at phase ≥ 2 (1.1s). Closing reverses it. Timing is in CSS (`global.css`) plus the `setTimeout`s in the effect; keep them in sync if you touch either.
 
-**Theming:** the active `PALETTES[...]` entry is spread into CSS custom properties (`--bg`, `--wood-1`, `--shelf-h`, …) on the `.app` root in `App.tsx`. Components never hardcode theme colors — they read these vars in `global.css`. Cover artwork (`features/cover`) is the exception: it takes literal colors from each LP's `cover` object.
+**Theming:** the active `PALETTES[...]` entry is spread into CSS custom properties (`--bg`, `--wood-1`, `--shelf-h`, …) on the `.app` root in `App.tsx`. Components never hardcode theme colors — they read these vars in `global.css`. Cover artwork (`features/cover`) is the exception: `Cover` renders the LP's real `coverImage` as an `<img>` when present, otherwise it draws the generated layout from the LP's `cover` object (kind + literal colors).
+
+**Discogs proxy:** the browser cannot call Discogs directly (no CORS) and the credential must stay server-side, so all calls go through `/api/discogs/*`. `vite.config.ts` proxies it in dev; `api/discogs/[...path].ts` (Vercel, outside `tsconfig`'s `include`) does it in prod. Both inject the credential + a unique `User-Agent`. The client (`lib/discogs.ts`) only ever knows the relative path.
 
 ## Design system (this is the product's spine — read before building UI)
 
@@ -55,8 +61,9 @@ Vite + React 18 + TypeScript, **feature-based** layout. Entry: `index.html` → 
 - **Wood is sacred:** the wood gradient appears only inside the shelf frame, never as page chrome.
 - **Korean copy:** plainspoken, no emoji, no marketing tone, mid-dot `·` for separators and `→` for forward actions.
 - **Icons:** no icon library — the few inline SVGs are hand-drawn at 10–14px, `stroke-width: 1.2–1.5`.
+- **Covers:** real Discogs art is now shown when available (this supersedes the prototype's "generated/abstract only" stance); the generated layouts remain the fallback. Edition badges are hairline outlines, never filled (한정반 gets the wood accent).
 
-When adding an LP cover layout, extend `CoverKind` in `types.ts`, add a `case` in `Cover.tsx`, and register it in `LPForm`'s `COVER_KINDS`.
+When adding a *generated* cover layout, extend `CoverKind` in `types.ts`, add a `case` in `Cover.tsx`, and register it in `LPForm`'s `COVER_KINDS`.
 
 ## Legacy
 

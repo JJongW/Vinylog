@@ -12,7 +12,8 @@ Read `README.md` first for full content tone + visual foundations. Then:
 4. **Borders, not boxes**. Hairlines (`.5px solid var(--rule)`) separate sections. Reach for cards (`background: var(--paper)` + border) only inside modals.
 5. **Wood is sacred**. The wood gradient only appears inside the shelf frame component. Don't bring it into chrome.
 6. **Animation budget**. The cover/vinyl slide-out is the only "wow". Hover lifts 10px max, no parallax, no scroll-triggered anything.
-7. **Component reference**: see the cards in `preview/` — `spine.html`, `cover.html`, `vinyl.html`, `hero.html`, `journal-strip.html`, `button.html`, `select.html`, `tabs-chips.html`, `collection-head.html`. Lift markup directly, don't paraphrase from memory.
-8. **Korean copy guidance**: plainspoken, no emoji, no "님" greeting, no marketing exclamation marks. Numbers tabular. Use mid-dot `·` for inline separators, `→` for forward actions.
+7. **Covers & editions**. Records imported from Discogs show their **real cover art** (`Cover` renders `lp.coverImage` when set; otherwise it draws a generated layout — that's the fallback, not the default anymore). Show pressing edition with the hairline `EditionBadge` (한정반/재발매 …), never a filled pill.
+8. **Component reference**: the live components in `src/features/` are now canonical — lift markup from there (`shelf`, `detail`, `explore`, `curation`, …). The `preview/` cards remain handy for tokens/spacing.
+9. **Korean copy guidance**: plainspoken, no emoji, no "님" greeting, no marketing exclamation marks. Numbers tabular. Use mid-dot `·` for inline separators, `→` for forward actions. "큐레이션" / "탐색" are real surfaces — use them as labels, not as marketing copy.
 
-If invoked without a brief: ask the user what surface they want (settings screen / shared collection page / email / curation flow / etc), then build it as a single HTML file in the project root using the tokens.
+This is a Vite + React + TypeScript app (see `CLAUDE.md`). If invoked without a brief: ask which surface (책장 / 큐레이션 / 탐색 / settings / shared page / email …), then build it as a React component under `src/features/` using the tokens and existing components — not as a standalone HTML file.

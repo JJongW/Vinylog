@@ -3,9 +3,16 @@
 
 import React from "react";
 import type { JournalEntry, LP } from "../../types";
-import { deriveMoods, getEntry, recordPlay, relativeTime, updateEntry } from "../../lib/journal";
+import {
+  deriveMoods,
+  getEntry,
+  recordPlay,
+  relativeTime,
+  updateEntry,
+} from "../../lib/journal";
 import { Cover } from "../cover/Cover";
 import { Vinyl } from "../vinyl/Vinyl";
+import { EditionBadge } from "../../components/EditionBadge";
 
 type Tab = "info" | "tracks" | "memory";
 
@@ -15,12 +22,17 @@ export function Detail({
   vinylSpeed = 6,
   onEdit,
   onJournalUpdate,
+  onAddToCollection,
+  onAddToCuration,
 }: {
   lp: LP | null;
   onClose: () => void;
   vinylSpeed?: number;
   onEdit?: () => void;
   onJournalUpdate?: () => void;
+  /** present only for releases not yet in the collection (e.g. from 탐색) */
+  onAddToCollection?: () => void;
+  onAddToCuration?: () => void;
 }) {
   const [open, setOpen] = React.useState(false);
   const [phase, setPhase] = React.useState(0);
@@ -29,7 +41,10 @@ export function Detail({
     lp ? getEntry(lp.id) : null,
   );
   const [memoryDraft, setMemoryDraft] = React.useState("");
-  const [acquiredDraft, setAcquiredDraft] = React.useState({ at: "", where: "" });
+  const [acquiredDraft, setAcquiredDraft] = React.useState({
+    at: "",
+    where: "",
+  });
   const [editingMemory, setEditingMemory] = React.useState(false);
 
   React.useEffect(() => {
@@ -40,7 +55,10 @@ export function Detail({
       const e = getEntry(lp.id);
       setEntry(e);
       setMemoryDraft(e.memory || lp.note || "");
-      setAcquiredDraft({ at: e.acquiredAt || "", where: e.acquiredWhere || "" });
+      setAcquiredDraft({
+        at: e.acquiredAt || "",
+        where: e.acquiredWhere || "",
+      });
       setEditingMemory(false);
       const t1 = setTimeout(() => setPhase(1), 30);
       const t2 = setTimeout(() => setPhase(2), 700);
@@ -89,9 +107,18 @@ export function Detail({
   return (
     <div className={`detail ${open ? "is-open" : ""}`} onClick={handleClose}>
       <div className="detail-inner" onClick={(e) => e.stopPropagation()}>
-        <button className="detail-close" onClick={handleClose} aria-label="닫기">
+        <button
+          className="detail-close"
+          onClick={handleClose}
+          aria-label="닫기"
+        >
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <path
+              d="M5 5l10 10M15 5L5 15"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
           </svg>
         </button>
 
@@ -103,7 +130,12 @@ export function Detail({
             </div>
           </div>
           <div className={`vinyl-slot ${phase >= 2 ? "is-out" : ""}`}>
-            <Vinyl lp={lp} size={360} spinning={phase >= 2} speedSec={vinylSpeed} />
+            <Vinyl
+              lp={lp}
+              size={360}
+              spinning={phase >= 2}
+              speedSec={vinylSpeed}
+            />
           </div>
           <div className={`cover-slot ${phase >= 1 ? "is-out" : ""}`}>
             <Cover lp={lp} size={360} />
@@ -118,6 +150,7 @@ export function Detail({
                   {g}
                 </span>
               ))}
+              <EditionBadge edition={lp.edition} />
             </div>
             <h1 className="detail-title">{lp.title}</h1>
             <div className="detail-artist">{lp.artist}</div>
@@ -134,26 +167,43 @@ export function Detail({
             <div className="journal-stat">
               <span className="journal-stat-label">마지막으로</span>
               <span className="journal-stat-value">
-                {entry?.lastPlayed ? relativeTime(entry.lastPlayed) : "처음이에요"}
+                {entry?.lastPlayed
+                  ? relativeTime(entry.lastPlayed)
+                  : "처음이에요"}
               </span>
             </div>
             <div className="journal-stat">
               <span className="journal-stat-label">꺼낸 횟수</span>
-              <span className="journal-stat-value tabular">{entry?.plays || 0}번</span>
+              <span className="journal-stat-value tabular">
+                {entry?.plays || 0}번
+              </span>
             </div>
-            <button className="journal-play" onClick={handlePlay} title="이번 청취 기록하기">
+            <button
+              className="journal-play"
+              onClick={handlePlay}
+              title="이번 청취 기록하기"
+            >
               지금 꺼내기
             </button>
           </div>
 
           <div className="detail-tabs">
-            <button className={tab === "info" ? "is-active" : ""} onClick={() => setTab("info")}>
+            <button
+              className={tab === "info" ? "is-active" : ""}
+              onClick={() => setTab("info")}
+            >
               정보
             </button>
-            <button className={tab === "tracks" ? "is-active" : ""} onClick={() => setTab("tracks")}>
+            <button
+              className={tab === "tracks" ? "is-active" : ""}
+              onClick={() => setTab("tracks")}
+            >
               셋리스트
             </button>
-            <button className={tab === "memory" ? "is-active" : ""} onClick={() => setTab("memory")}>
+            <button
+              className={tab === "memory" ? "is-active" : ""}
+              onClick={() => setTab("memory")}
+            >
               기억
             </button>
           </div>
@@ -185,6 +235,18 @@ export function Detail({
                   <dt>총 재생</dt>
                   <dd>약 {Math.floor(totalSec / 60)}분</dd>
                 </div>
+                {lp.formats && lp.formats.length > 0 && (
+                  <div>
+                    <dt>프레싱</dt>
+                    <dd>{lp.formats.join(" · ")}</dd>
+                  </div>
+                )}
+                {lp.country && (
+                  <div>
+                    <dt>발매국</dt>
+                    <dd>{lp.country}</dd>
+                  </div>
+                )}
               </dl>
             )}
             {tab === "tracks" && (
@@ -216,8 +278,16 @@ export function Detail({
                       rows={4}
                     />
                   ) : (
-                    <p className="memory-display" onClick={() => setEditingMemory(true)} tabIndex={0}>
-                      {memoryDraft || <span className="memory-empty">기억을 더하려면 클릭하세요</span>}
+                    <p
+                      className="memory-display"
+                      onClick={() => setEditingMemory(true)}
+                      tabIndex={0}
+                    >
+                      {memoryDraft || (
+                        <span className="memory-empty">
+                          기억을 더하려면 클릭하세요
+                        </span>
+                      )}
                     </p>
                   )}
                 </div>
@@ -228,7 +298,9 @@ export function Detail({
                     <input
                       className="memory-input"
                       value={acquiredDraft.at}
-                      onChange={(e) => setAcquiredDraft((p) => ({ ...p, at: e.target.value }))}
+                      onChange={(e) =>
+                        setAcquiredDraft((p) => ({ ...p, at: e.target.value }))
+                      }
                       onBlur={saveJournal}
                       placeholder="2024년 봄"
                     />
@@ -238,7 +310,12 @@ export function Detail({
                     <input
                       className="memory-input"
                       value={acquiredDraft.where}
-                      onChange={(e) => setAcquiredDraft((p) => ({ ...p, where: e.target.value }))}
+                      onChange={(e) =>
+                        setAcquiredDraft((p) => ({
+                          ...p,
+                          where: e.target.value,
+                        }))
+                      }
                       onBlur={saveJournal}
                       placeholder="동교동 김밥레코드"
                     />
@@ -268,11 +345,23 @@ export function Detail({
           </div>
 
           <div className="detail-actions">
-            <button className="btn-ghost" onClick={onEdit}>
-              편집
-            </button>
-            <button className="btn-ghost">큐레이션 추가</button>
-            <button className="btn-primary">공유</button>
+            {onEdit && (
+              <button className="btn-ghost" onClick={onEdit}>
+                편집
+              </button>
+            )}
+            {onAddToCuration && (
+              <button className="btn-ghost" onClick={onAddToCuration}>
+                큐레이션 추가
+              </button>
+            )}
+            {onAddToCollection ? (
+              <button className="btn-primary" onClick={onAddToCollection}>
+                내 컬렉션에 추가
+              </button>
+            ) : (
+              <button className="btn-primary">공유</button>
+            )}
           </div>
         </div>
       </div>

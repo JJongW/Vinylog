@@ -111,7 +111,9 @@ export function Cover({ lp, size = 360 }: { lp: LP; size?: number }) {
               >
                 {lp.title}
               </div>
-              <div style={{ color: c.b, fontSize: fontSize, opacity: 0.8 }}>{lp.artist}</div>
+              <div style={{ color: c.b, fontSize: fontSize, opacity: 0.8 }}>
+                {lp.artist}
+              </div>
             </div>
           </>
         );
@@ -154,7 +156,12 @@ export function Cover({ lp, size = 360 }: { lp: LP; size?: number }) {
               {lp.title}
             </div>
             <div
-              style={{ color: c.b, fontSize: fontSize, opacity: 0.7, fontFamily: "var(--font)" }}
+              style={{
+                color: c.b,
+                fontSize: fontSize,
+                opacity: 0.7,
+                fontFamily: "var(--font)",
+              }}
             >
               {lp.artist}
             </div>
@@ -272,7 +279,11 @@ export function Cover({ lp, size = 360 }: { lp: LP; size?: number }) {
               >
                 {lp.title}
               </div>
-              <div style={{ color: c.b, fontSize: fontSize * 0.85, opacity: 0.7 }}>{lp.artist}</div>
+              <div
+                style={{ color: c.b, fontSize: fontSize * 0.85, opacity: 0.7 }}
+              >
+                {lp.artist}
+              </div>
             </div>
           </>
         );
@@ -339,10 +350,24 @@ export function Cover({ lp, size = 360 }: { lp: LP; size?: number }) {
         return (
           <>
             <div
-              style={{ position: "absolute", left: 0, top: 0, width: "50%", height: "100%", background: c.a }}
+              style={{
+                position: "absolute",
+                left: 0,
+                top: 0,
+                width: "50%",
+                height: "100%",
+                background: c.a,
+              }}
             />
             <div
-              style={{ position: "absolute", right: 0, top: 0, width: "50%", height: "60%", background: c.b }}
+              style={{
+                position: "absolute",
+                right: 0,
+                top: 0,
+                width: "50%",
+                height: "60%",
+                background: c.b,
+              }}
             />
             <div
               style={{
@@ -390,10 +415,19 @@ export function Cover({ lp, size = 360 }: { lp: LP; size?: number }) {
       case "geo":
         return (
           <>
-            <svg width={size} height={size} viewBox="0 0 100 100" style={{ position: "absolute", inset: 0 }}>
+            <svg
+              width={size}
+              height={size}
+              viewBox="0 0 100 100"
+              style={{ position: "absolute", inset: 0 }}
+            >
               <circle cx="30" cy="30" r="22" fill={c.b} />
               <rect x="50" y="10" width="40" height="40" fill={c.accent} />
-              <polygon points="20,60 50,95 80,60" fill={c.accent} opacity="0.7" />
+              <polygon
+                points="20,60 50,95 80,60"
+                fill={c.accent}
+                opacity="0.7"
+              />
               <circle cx="78" cy="78" r="14" fill={c.b} />
             </svg>
             <div
@@ -484,7 +518,8 @@ export function Cover({ lp, size = 360 }: { lp: LP; size?: number }) {
                 <div
                   key={i}
                   style={{
-                    background: i % 5 === 0 ? c.accent : i % 3 === 0 ? c.b : c.a,
+                    background:
+                      i % 5 === 0 ? c.accent : i % 3 === 0 ? c.b : c.a,
                     opacity: i % 7 === 0 ? 0.4 : 1,
                     border: `1px solid ${c.b}33`,
                   }}
@@ -505,7 +540,8 @@ export function Cover({ lp, size = 360 }: { lp: LP; size?: number }) {
                 letterSpacing: "-0.02em",
               }}
             >
-              {lp.title} · <span style={{ opacity: 0.6, fontWeight: 400 }}>{lp.artist}</span>
+              {lp.title} ·{" "}
+              <span style={{ opacity: 0.6, fontWeight: 400 }}>{lp.artist}</span>
             </div>
           </>
         );
@@ -590,7 +626,21 @@ export function Cover({ lp, size = 360 }: { lp: LP; size?: number }) {
 
   return (
     <div className="cover" style={wrap}>
-      {renderInner()}
+      {lp.coverImage ? (
+        <img
+          src={lp.coverImage}
+          alt={`${lp.title} 표지`}
+          loading="lazy"
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            display: "block",
+          }}
+        />
+      ) : (
+        renderInner()
+      )}
       {/* Subtle gloss + edge wear */}
       <div
         style={{
