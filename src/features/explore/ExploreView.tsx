@@ -29,27 +29,69 @@ export function ExploreView({
   const [error, setError] = React.useState("");
   const [results, setResults] = React.useState<LP[]>([]);
   const [busyId, setBusyId] = React.useState<string | null>(null);
+  const [page, setPage] = React.useState(1);
+  const [pages, setPages] = React.useState(1);
+  const [total, setTotal] = React.useState(0);
+  const [loadingMore, setLoadingMore] = React.useState(false);
+  const lastQuery = React.useRef("");
+
+  const PER_PAGE = 30; // Discogs results per page (20–40 range)
+
+  const toLPs = (res: Awaited<ReturnType<typeof searchReleases>>) =>
+    res.results
+      .filter((r) => r.type === "release")
+      .map(searchResultToPartialLP);
 
   const runSearch = async (e?: React.FormEvent) => {
     e?.preventDefault();
     const q = query.trim();
     if (!q) return;
+    lastQuery.current = q;
     setStatus("loading");
     setError("");
     try {
-      const res = await searchReleases(q);
-      setResults(
-        res.results
-          .filter((r) => r.type === "release")
-          .map(searchResultToPartialLP)
-          // de-dupe by release id
-          .filter((lp, i, arr) => arr.findIndex((x) => x.id === lp.id) === i),
+      const res = await searchReleases(q, { page: 1, perPage: PER_PAGE });
+      // de-dupe by release id
+      const lps = toLPs(res).filter(
+        (lp, i, arr) => arr.findIndex((x) => x.id === lp.id) === i,
       );
+      setResults(lps);
+      setPage(res.pagination.page);
+      setPages(res.pagination.pages);
+      setTotal(res.pagination.items);
       setStatus("done");
     } catch (err) {
-      setError(err instanceof DiscogsError ? err.message : "검색에 실패했습니다. 잠시 후 다시 시도하세요.");
+      setError(
+        err instanceof DiscogsError
+          ? err.message
+          : "검색에 실패했습니다. 잠시 후 다시 시도하세요.",
+      );
       setStatus("error");
       setResults([]);
+    }
+  };
+
+  const loadMore = async () => {
+    if (loadingMore || page >= pages) return;
+    setLoadingMore(true);
+    try {
+      const res = await searchReleases(lastQuery.current, {
+        page: page + 1,
+        perPage: PER_PAGE,
+      });
+      const more = toLPs(res);
+      setResults((prev) => {
+        const seen = new Set(prev.map((x) => x.id));
+        return [...prev, ...more.filter((lp) => !seen.has(lp.id))];
+      });
+      setPage(res.pagination.page);
+      setPages(res.pagination.pages);
+    } catch (err) {
+      setError(
+        err instanceof DiscogsError ? err.message : "더 불러오지 못했습니다.",
+      );
+    } finally {
+      setLoadingMore(false);
     }
   };
 
@@ -71,13 +113,20 @@ export function ExploreView({
     <div className="explore">
       <div className="explore-head">
         <h2 className="explore-title">탐색</h2>
-        <p className="explore-sub">Discogs에서 음반을 찾아 컬렉션에 더하세요.</p>
+        <p className="explore-sub">
+          Discogs에서 음반을 찾아 컬렉션에 더하세요.
+        </p>
       </div>
 
       <form className="explore-search" onSubmit={runSearch}>
         <svg width="15" height="15" viewBox="0 0 14 14" fill="none">
           <circle cx="6" cy="6" r="4" stroke="currentColor" strokeWidth="1.2" />
-          <path d="M9 9l3.5 3.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+          <path
+            d="M9 9l3.5 3.5"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
         </svg>
         <input
           value={query}
@@ -85,12 +134,18 @@ export function ExploreView({
           placeholder="아티스트, 앨범, 레이블… (예: Bill Evans Waltz for Debby)"
           autoFocus
         />
-        <button type="submit" className="btn-primary" disabled={status === "loading"}>
+        <button
+          type="submit"
+          className="btn-primary"
+          disabled={status === "loading"}
+        >
           {status === "loading" ? "검색 중…" : "검색"}
         </button>
       </form>
 
-      {status === "error" && <div className="explore-msg explore-err">{error}</div>}
+      {status === "error" && (
+        <div className="explore-msg explore-err">{error}</div>
+      )}
 
       {status === "done" && results.length === 0 && (
         <div className="explore-msg">검색 결과가 없습니다.</div>
@@ -98,7 +153,8 @@ export function ExploreView({
 
       {status === "idle" && (
         <div className="explore-msg explore-hint">
-          듣고 싶은 음반을 검색해 보세요. 한정반·재발매 같은 프레싱 정보도 함께 가져옵니다.
+          듣고 싶은 음반을 검색해 보세요. 한정반·재발매 같은 프레싱 정보도 함께
+          가져옵니다.
         </div>
       )}
 
@@ -136,12 +192,40 @@ export function ExploreView({
                 disabled={added || busy}
                 onClick={() => withFullRelease(lp, onAddToCollection)}
               >
-                {added ? "컬렉션에 있음" : busy ? "가져오는 중…" : "＋ 내 컬렉션에"}
+                {added
+                  ? "컬렉션에 있음"
+                  : busy
+                    ? "가져오는 중…"
+                    : "＋ 내 컬렉션에"}
               </button>
             </div>
           );
         })}
       </div>
+
+      {status === "done" && results.length > 0 && (
+        <div className="dg-more">
+          <span className="dg-more-count">
+            <span className="tabular">{results.length}</span>
+            {total > results.length && (
+              <>
+                {" "}
+                / 총 <span className="tabular">{total.toLocaleString()}</span>
+              </>
+            )}
+            개
+          </span>
+          {page < pages && (
+            <button
+              className="btn-ghost"
+              onClick={loadMore}
+              disabled={loadingMore}
+            >
+              {loadingMore ? "불러오는 중…" : "더 보기"}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

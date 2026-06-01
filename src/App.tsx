@@ -21,6 +21,7 @@ import { HeroCard, CollectionHead } from "./features/hero/Hero";
 import { ExploreView } from "./features/explore/ExploreView";
 import { CurationView } from "./features/curation/CurationView";
 import { AddToCurationModal } from "./features/curation/AddToCurationModal";
+import { ProfileModal } from "./features/profile/ProfileModal";
 
 type View = "shelf" | "curation" | "explore";
 
@@ -55,7 +56,17 @@ export default function App() {
   const [lps, setLps] = React.useState<LP[]>(() => {
     try {
       const saved = localStorage.getItem("lp-collection");
-      if (saved) return JSON.parse(saved) as LP[];
+      if (saved) {
+        const parsed = JSON.parse(saved) as LP[];
+        // One-time cleanup: older builds seeded 24 mock LPs (ids lp-1 … lp-24).
+        // Drop them on load; anything the user actually added (dg-* or
+        // lp-<timestamp>) is kept.
+        const cleaned = parsed.filter((lp) => !/^lp-\d{1,2}$/.test(lp.id));
+        if (cleaned.length !== parsed.length) {
+          localStorage.setItem("lp-collection", JSON.stringify(cleaned));
+        }
+        return cleaned;
+      }
     } catch {
       /* ignore */
     }
@@ -80,13 +91,25 @@ export default function App() {
   const [view, setView] = React.useState<View>("shelf");
   const [addToCurationLp, setAddToCurationLp] = React.useState<LP | null>(null);
   const [journalTick, setJournalTick] = React.useState(0); // bump to re-render when journal changes
-  const [userName] = React.useState(() => {
+  const [profileOpen, setProfileOpen] = React.useState(false);
+  const [userName, setUserName] = React.useState(() => {
     try {
       return localStorage.getItem("lp-username") || "정민";
     } catch {
       return "정민";
     }
   });
+
+  const saveProfile = (name: string) => {
+    const n = name.trim() || "나";
+    setUserName(n);
+    try {
+      localStorage.setItem("lp-username", n);
+    } catch {
+      /* ignore */
+    }
+    setProfileOpen(false);
+  };
 
   const allGenres = React.useMemo(() => {
     const set = new Set<string>();
@@ -194,9 +217,14 @@ export default function App() {
           >
             ＋ 추가
           </button>
-          <div className="hdr-avatar" title="이정민">
-            정
-          </div>
+          <button
+            className="hdr-avatar"
+            title={`${userName} · 프로필 수정`}
+            aria-label="프로필 수정"
+            onClick={() => setProfileOpen(true)}
+          >
+            {(userName.trim()[0] || "나").toUpperCase()}
+          </button>
         </div>
       </header>
 
@@ -390,6 +418,14 @@ export default function App() {
         <AddToCurationModal
           lp={addToCurationLp}
           onClose={() => setAddToCurationLp(null)}
+        />
+      )}
+
+      {profileOpen && (
+        <ProfileModal
+          name={userName}
+          onSave={saveProfile}
+          onClose={() => setProfileOpen(false)}
         />
       )}
 

@@ -1848,3 +1848,54 @@
       white-space: nowrap;
     }
     .dg-import-pick { font-size: 12px; color: var(--wood-1); flex: none; }
+
+    /* ═══════════════════════════════════════════════ Profile */
+    button.hdr-avatar {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      transition: transform .12s cubic-bezier(.2,.7,.2,1), box-shadow .12s;
+    }
+    button.hdr-avatar:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    }
+    .profile-modal {
+      display: block;
+      width: min(420px, 100%);
+    }
+    .profile-body {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .profile-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--wood-1);
+      color: var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: 600 26px/1 var(--font);
+      align-self: center;
+    }
+    .profile-hint {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    /* ═══════════════════════════════════════════════ Explore — load more */
+    .dg-more {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 0 8px;
+    }
+    .dg-more-count { font-size: 12.5px; color: var(--ink-soft); }
+    .dg-more-count .tabular { font-variant-numeric: tabular-nums; color: var(--ink); }
