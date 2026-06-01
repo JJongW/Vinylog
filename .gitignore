@@ -11,6 +11,11 @@ dist-ssr
 .env.*
 !.env.example
 
+# Installed agent skills (managed by `npx skills`, not part of the app)
+.agents/
+skills-lock.json
+.claude/skills/
+
 # Editor / tooling
 .vscode/*
 !.vscode/extensions.json
