@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font); padding: 28px 32px; }
+  .header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; }
+  .header h2 { margin: 0; font: 700 17px/1 var(--font); letter-spacing: -0.018em; }
+  .header .pill {
+    font: 500 10.5px/1 var(--font); color: var(--ink-soft);
+    padding: 3px 8px; background: var(--paper);
+    border: .5px solid var(--rule); border-radius: 2px;
+  }
+  .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .sw { display: flex; flex-direction: column; border: .5px solid var(--rule); }
+  .sw-fill { height: 64px; border-bottom: .5px solid var(--rule); }
+  .sw-meta { padding: 8px 10px; display: flex; flex-direction: column; gap: 1px; background: var(--paper); }
+  .sw-name { font: 500 11px/1.2 var(--font); color: var(--ink); letter-spacing: -0.005em; }
+  .sw-hex { font: 400 10px/1.2 var(--font); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+</style></head>
+<body data-palette="oak">
+  <div class="header">
+    <h2>Oak Cream</h2>
+    <span class="pill">밝은 톤 · 가벼운 분위기</span>
+  </div>
+  <div class="swatches">
+    <div class="sw"><div class="sw-fill" style="background:#f5ecd9"></div><div class="sw-meta"><div class="sw-name">bg</div><div class="sw-hex">#F5ECD9</div></div></div>
+    <div class="sw"><div class="sw-fill" style="background:#faf3e3"></div><div class="sw-meta"><div class="sw-name">paper</div><div class="sw-hex">#FAF3E3</div></div></div>
+    <div class="sw"><div class="sw-fill" style="background:#3a2818"></div><div class="sw-meta"><div class="sw-name">ink</div><div class="sw-hex">#3A2818</div></div></div>
+    <div class="sw"><div class="sw-fill" style="background:#7a6a54"></div><div class="sw-meta"><div class="sw-name">ink-soft</div><div class="sw-hex">#7A6A54</div></div></div>
+    <div class="sw"><div class="sw-fill" style="background:#a8794a"></div><div class="sw-meta"><div class="sw-name">accent</div><div class="sw-hex">#A8794A</div></div></div>
+    <div class="sw"><div class="sw-fill" style="background:#e4b888"></div><div class="sw-meta"><div class="sw-name">wood-high</div><div class="sw-hex">#E4B888</div></div></div>
+    <div class="sw"><div class="sw-fill" style="background:#c89464"></div><div class="sw-meta"><div class="sw-name">wood-1</div><div class="sw-hex">#C89464</div></div></div>
+    <div class="sw"><div class="sw-fill" style="background:#8a5a3a"></div><div class="sw-meta"><div class="sw-name">wood-2</div><div class="sw-hex">#8A5A3A</div></div></div>
+    <div class="sw"><div class="sw-fill" style="background:#5a3a24"></div><div class="sw-meta"><div class="sw-name">wood-low</div><div class="sw-hex">#5A3A24</div></div></div>
+    <div class="sw"><div class="sw-fill" style="background:rgba(58,40,24,.12)"></div><div class="sw-meta"><div class="sw-name">rule</div><div class="sw-hex">12% ink</div></div></div>
+  </div>
+</body></html>

@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font); padding: 28px 32px; }
+  .header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; }
+  .header h2 { margin: 0; font: 700 17px/1 var(--font); letter-spacing: -0.018em; color: var(--ink); }
+  .header .pill {
+    font: 500 10.5px/1 var(--font); color: var(--ink-soft);
+    padding: 3px 8px; background: var(--paper);
+    border: .5px solid var(--rule); border-radius: 2px;
+  }
+  .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .sw { display: flex; flex-direction: column; border: .5px solid var(--rule); }
+  .sw-fill { height: 64px; border-bottom: .5px solid var(--rule); }
+  .sw-meta { padding: 8px 10px; display: flex; flex-direction: column; gap: 1px; background: var(--paper); }
+  .sw-name { font: 500 11px/1.2 var(--font); color: var(--ink); letter-spacing: -0.005em; }
+  .sw-hex { font: 400 10px/1.2 var(--font); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+</style></head>
+<body data-palette="midnight">
+  <div class="header">
+    <h2>Midnight Listening</h2>
+    <span class="pill">다크 톤 · 깊은 밤</span>
+  </div>
+  <div class="swatches">
+    <div class="sw"><div class="sw-fill" style="background:#1a1410"></div><div class="sw-meta"><div class="sw-name">bg</div><div class="sw-hex">#1A1410</div></div></div>
+    <div class="sw"><div class="sw-fill" style="background:#241c14"></div><div class="sw-meta"><div class="sw-name">paper</div><div class="sw-hex">#241C14</div></div></div>
+    <div class="sw"><div class="sw-fill" style="background:#e4d4b8"></div><div class="sw-meta"><div class="sw-name">ink</div><div class="sw-hex">#E4D4B8</div></div></div>
+    <div class="sw"><div class="sw-fill" style="background:#a8927a"></div><div class="sw-meta"><div class="sw-name">ink-soft</div><div class="sw-hex">#A8927A</div></div></div>
+    <div class="sw"><div class="sw-fill" style="background:#c89464"></div><div class="sw-meta"><div class="sw-name">accent</div><div class="sw-hex">#C89464</div></div></div>
+    <div class="sw"><div class="sw-fill" style="background:#7a4a2a"></div><div class="sw-meta"><div class="sw-name">wood-high</div><div class="sw-hex">#7A4A2A</div></div></div>
+    <div class="sw"><div class="sw-fill" style="background:#5a3a24"></div><div class="sw-meta"><div class="sw-name">wood-1</div><div class="sw-hex">#5A3A24</div></div></div>
+    <div class="sw"><div class="sw-fill" style="background:#2a1810"></div><div class="sw-meta"><div class="sw-name">wood-2</div><div class="sw-hex">#2A1810</div></div></div>
+    <div class="sw"><div class="sw-fill" style="background:#0a0604"></div><div class="sw-meta"><div class="sw-name">wood-low</div><div class="sw-hex">#0A0604</div></div></div>
+    <div class="sw"><div class="sw-fill" style="background:rgba(228,212,184,.12)"></div><div class="sw-meta"><div class="sw-name">rule</div><div class="sw-hex">12% ink</div></div></div>
+  </div>
+</body></html>

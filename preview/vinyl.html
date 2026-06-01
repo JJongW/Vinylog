@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); font-family: var(--font); padding: 24px 32px; color: var(--ink); }
+  .stage {
+    display: flex; gap: 32px; align-items: center;
+  }
+  .vinyl {
+    width: 220px; height: 220px;
+    position: relative;
+    filter: drop-shadow(0 16px 26px rgba(0,0,0,.4));
+  }
+  .disc { position: absolute; inset: 0; border-radius: 50%; animation: spin 6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .base { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #050505 60%, #000 100%); }
+  .grooves {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.04) 0, rgba(255,255,255,.04) 1px, rgba(0,0,0,.6) 1px, rgba(0,0,0,.6) 2.2px);
+    mask: radial-gradient(circle at 50% 50%, transparent 22%, black 22%, black 100%);
+    -webkit-mask: radial-gradient(circle at 50% 50%, transparent 22%, black 22%, black 100%);
+  }
+  .label-vinyl {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+    width: 38%; height: 38%; border-radius: 50%;
+    background: #c89464; color: #1a100a;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.3);
+  }
+  .label-content { text-align: center; padding: 6px; }
+  .label-title { font: 600 8px/1.1 "Instrument Serif", serif; font-style: italic; letter-spacing: -0.01em; }
+  .label-artist { font: 500 5.5px/1.2 var(--font); letter-spacing: 0; opacity: 0.7; margin-top: 2px; }
+  .hole { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 5px; height: 5px; border-radius: 50%; background: #060606; }
+  .sheen {
+    position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(ellipse 70% 22% at 30% 22%, rgba(255,255,255,.14) 0%, transparent 70%);
+    mix-blend-mode: screen;
+  }
+  .info { font: 400 12px/1.6 var(--font); color: var(--ink-soft); max-width: 280px; }
+  .info strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; font-size: 13px; letter-spacing: -0.012em; }
+</style></head>
+<body data-palette="walnut">
+  <div class="stage">
+    <div class="vinyl">
+      <div class="disc">
+        <div class="base"></div>
+        <div class="grooves"></div>
+        <div class="label-vinyl">
+          <div class="label-content">
+            <div class="label-title">Köln, Live</div>
+            <div class="label-artist">ERIK JANSSEN</div>
+          </div>
+        </div>
+        <div class="hole"></div>
+      </div>
+      <div class="sheen"></div>
+    </div>
+    <div class="info">
+      <strong>Vinyl record</strong>
+      검은 디스크 위 그루브 + 라벨 + 광택. 회전 1바퀴 기본 6초 (cubic-bezier linear). 라벨은 LP 강조색을 따라가며 글자는 자동 명/암 판정.
+    </div>
+  </div>
+</body></html>

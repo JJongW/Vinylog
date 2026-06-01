@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); font-family: var(--font); padding: 28px 32px; color: var(--ink); }
+  h2 { margin: 0 0 16px; font: 700 13px/1.2 var(--font); letter-spacing: -0.012em; }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+  }
+  .item { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .demo {
+    background: var(--paper);
+    border: .5px solid var(--rule);
+    width: 100%; height: 56px;
+  }
+  .name { font: 500 11.5px/1.3 var(--font); color: var(--ink); }
+  .meta { font: 400 10.5px/1.3 var(--font); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .demo-2 { border-radius: 2px; }
+  .demo-3 { border-radius: 3px; }
+  .demo-100 { border-radius: 100px; }
+</style></head>
+<body data-palette="walnut">
+  <h2>Border radius</h2>
+  <div class="row">
+    <div class="item">
+      <div class="demo" style="border-radius:0"></div>
+      <div>
+        <div class="name">0</div>
+        <div class="meta">spine · cover · vinyl</div>
+      </div>
+    </div>
+    <div class="item">
+      <div class="demo demo-2"></div>
+      <div>
+        <div class="name">2px</div>
+        <div class="meta">버튼 · 인풋 · 셀렉트 · 칩</div>
+      </div>
+    </div>
+    <div class="item">
+      <div class="demo demo-3"></div>
+      <div>
+        <div class="name">3px</div>
+        <div class="meta">모달 · 큰 패널</div>
+      </div>
+    </div>
+    <div class="item">
+      <div class="demo demo-100" style="height:56px; width:56px;"></div>
+      <div>
+        <div class="name">100px</div>
+        <div class="meta">아바타 only</div>
+      </div>
+    </div>
+  </div>
+</body></html>

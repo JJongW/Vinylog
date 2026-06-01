@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font); }
+  .card { padding: 32px; display: flex; align-items: center; min-height: 110px; }
+  .wordmark {
+    font: 400 56px/1 var(--font-display);
+    letter-spacing: -0.014em;
+    color: var(--ink);
+  }
+  .wordmark em { font-style: italic; letter-spacing: -0.022em; }
+  .note {
+    margin-left: auto;
+    text-align: right;
+    font: 400 11.5px/1.5 var(--font);
+    color: var(--ink-soft);
+    max-width: 240px;
+  }
+  .note strong { color: var(--ink); font-weight: 600; }
+</style></head>
+<body data-palette="walnut">
+  <div class="card">
+    <div class="wordmark"><em>V</em>inylog</div>
+    <div class="note">
+      <strong>Instrument Serif</strong> · 400 weight<br>
+      V만 이탤릭 강조, 자간 -0.014em<br>
+      header에서 36px, footer에서 16px
+    </div>
+  </div>
+</body></html>
