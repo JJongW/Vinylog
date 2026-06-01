@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); font-family: var(--font); padding: 24px 32px; color: var(--ink); }
+  .frame {
+    background:
+      radial-gradient(120% 90% at 50% 0%, transparent 60%, rgba(0,0,0,.18) 100%),
+      repeating-linear-gradient(89deg,
+        color-mix(in oklab, var(--wood-1) 92%, black) 0,
+        color-mix(in oklab, var(--wood-1) 92%, black) 1.5px,
+        color-mix(in oklab, var(--wood-1) 100%, transparent) 1.5px,
+        color-mix(in oklab, var(--wood-1) 100%, transparent) 5px),
+      linear-gradient(180deg, var(--wood-high) 0%, var(--wood-1) 30%, var(--wood-1) 70%, var(--wood-2) 100%);
+    padding: 16px;
+    border-radius: 4px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.15) inset,
+      0 -2px 0 rgba(0,0,0,.25) inset;
+  }
+  .row {
+    display: flex; align-items: flex-end; gap: 1px;
+    height: 180px;
+    background: radial-gradient(120% 100% at 50% 50%, color-mix(in oklab, var(--wood-low) 70%, var(--wood-2)) 0%, var(--wood-low) 100%);
+    box-shadow: 0 4px 12px rgba(0,0,0,.35) inset;
+    padding: 0 12px;
+  }
+  .spine {
+    height: 100%;
+    box-shadow:
+      1px 0 0 rgba(255,255,255,.08) inset,
+      -1px 0 0 rgba(0,0,0,.28) inset,
+      0 4px 10px rgba(0,0,0,.5);
+    position: relative;
+  }
+  .spine-text {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    display: flex; align-items: center; gap: 5px;
+    padding: 14px 0 12px;
+    height: 100%; width: 100%;
+    font: 500 7px/1 var(--font);
+    color: var(--ink-text, #e8d9b8);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .cap {
+    position: absolute; left: 1.5px; right: 1.5px; top: 3px;
+    height: 5px;
+    border-radius: 0.5px;
+    opacity: 0.8;
+  }
+  .caption { font: 400 11.5px/1.4 var(--font); color: var(--ink-soft); margin-top: 14px; }
+</style></head>
+<body data-palette="walnut">
+  <div class="frame">
+    <div class="row">
+      <div class="spine" style="width:8px;background:linear-gradient(90deg,rgba(0,0,0,.38) 0%,rgba(0,0,0,.14) 18%,#1f3a4a 34%,#1f3a4a 66%,rgba(0,0,0,.14) 82%,rgba(0,0,0,.38) 100%);color:#e8d9b8"><span class="cap" style="background:#e8c97b"></span><span class="spine-text">한세진 · 푸른 새벽</span></div>
+      <div class="spine" style="width:11px;background:linear-gradient(90deg,rgba(0,0,0,.38) 0%,rgba(0,0,0,.14) 18%,#3b2418 34%,#3b2418 66%,rgba(0,0,0,.14) 82%,rgba(0,0,0,.38) 100%);color:#e8d9b8"><span class="cap" style="background:#f3e6c8"></span><span class="spine-text">Mariam Loewe · Sketches</span></div>
+      <div class="spine" style="width:9px;background:linear-gradient(90deg,rgba(0,0,0,.38) 0%,rgba(0,0,0,.14) 18%,#f0e6cf 34%,#f0e6cf 66%,rgba(0,0,0,.14) 82%,rgba(0,0,0,.38) 100%);color:#2a2018"><span class="cap" style="background:#a8794a"></span><span class="spine-text">Anatol · Goldberg</span></div>
+      <div class="spine" style="width:10px;background:linear-gradient(90deg,rgba(0,0,0,.38) 0%,rgba(0,0,0,.14) 18%,#d8c9a8 34%,#d8c9a8 66%,rgba(0,0,0,.14) 82%,rgba(0,0,0,.38) 100%);color:#3b2418"><span class="cap" style="background:#7a4a2a"></span><span class="spine-text">Ben Halloway · Chet</span></div>
+      <div class="spine" style="width:8px;background:linear-gradient(90deg,rgba(0,0,0,.38) 0%,rgba(0,0,0,.14) 18%,#e4dccc 34%,#e4dccc 66%,rgba(0,0,0,.14) 82%,rgba(0,0,0,.38) 100%);color:#2a2018"><span class="cap" style="background:#8c6a3a"></span><span class="spine-text">Erik Janssen · Köln</span></div>
+      <div class="spine" style="width:12px;background:linear-gradient(90deg,rgba(0,0,0,.38) 0%,rgba(0,0,0,.14) 18%,#0e2840 34%,#0e2840 66%,rgba(0,0,0,.14) 82%,rgba(0,0,0,.38) 100%);color:#cfd9e6"><span class="cap" style="background:#e8c97b"></span><span class="spine-text">허비 한 · 처음 듣는 항해</span></div>
+      <div class="spine" style="width:9px;background:linear-gradient(90deg,rgba(0,0,0,.38) 0%,rgba(0,0,0,.14) 18%,#c87a3a 34%,#c87a3a 66%,rgba(0,0,0,.14) 82%,rgba(0,0,0,.38) 100%);color:#1a0e08"><span class="cap" style="background:#f3e6c8"></span><span class="spine-text">Tomás Getz · Glória</span></div>
+    </div>
+  </div>
+  <div class="caption">Spine — 너비 7–12px (LP 두께 비율). 책등 라벨만 보이고 호버 시 10px 떠오름.</div>
+</body></html>

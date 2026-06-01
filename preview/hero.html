@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); font-family: var(--font); padding: 28px 32px; color: var(--ink); }
+  .meta {
+    display: flex; align-items: center; gap: 8px;
+    font: 500 11.5px/1.3 var(--font);
+    color: var(--ink-soft);
+  }
+  .dot { opacity: 0.4; }
+  .body { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; margin-top: 14px; }
+  .title { margin: 0; font: 700 42px/1.05 var(--font); letter-spacing: -0.034em; color: var(--ink); }
+  .submeta {
+    display: flex; gap: 7px; align-items: center; flex-wrap: wrap;
+    margin-top: 10px;
+    font: 400 13.5px/1.4 var(--font); color: var(--ink-soft);
+  }
+  .submeta .d { opacity: 0.4; }
+  .cta {
+    appearance: none; border: 0; background: transparent;
+    color: var(--ink); padding: 4px 0;
+    margin-top: 12px;
+    font: 600 13px/1 var(--font); letter-spacing: -0.012em;
+    border-bottom: 1.5px solid var(--ink); padding-bottom: 2px;
+  }
+  .cover-mini {
+    width: 110px; height: 110px;
+    background: #1a1a1a;
+    position: relative;
+    box-shadow: 0 8px 16px rgba(0,0,0,.2);
+  }
+  .cover-mini::before { content: ""; position: absolute; inset: 12px; border: .5px solid #caa46a; opacity: 0.5; }
+  .cover-mini .t { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; color: #f3e6c8; font: 600 16px/1 "Instrument Serif", serif; font-style: italic; }
+  .cover-mini .l { position: absolute; left: 0; right: 0; top: 24px; text-align: center; color: #caa46a; font: 500 6.5px/1 var(--font); letter-spacing: .2em; text-transform: uppercase; opacity: 0.8; }
+</style></head>
+<body data-palette="walnut">
+  <div>
+    <div class="meta">
+      <span>오늘의 한 장</span><span class="dot">·</span><span>수요일 저녁</span>
+    </div>
+    <div class="body">
+      <div>
+        <h2 class="title">Last Recital</h2>
+        <div class="submeta">
+          <span>Vlad Horwitz</span><span class="d">·</span>
+          <span>Deutsche Klang</span><span class="d">·</span>
+          <span class="tabular">1989</span>
+        </div>
+        <button class="cta">꺼내보기 →</button>
+      </div>
+      <div class="cover-mini">
+        <div class="l">Deutsche Klang</div>
+        <div class="t">Last Recital</div>
+      </div>
+    </div>
+  </div>
+</body></html>

@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font); padding: 28px 32px; }
+  .row {
+    display: grid;
+    grid-template-columns: 110px 1fr 140px;
+    align-items: baseline;
+    gap: 24px;
+    padding: 14px 0;
+    border-bottom: .5px solid var(--rule);
+  }
+  .row:last-child { border-bottom: 0; }
+  .name { font: 500 11.5px/1.3 var(--font); color: var(--ink-soft); }
+  .spec { font: 400 11px/1.3 var(--font); color: var(--ink-soft); text-align: right; font-variant-numeric: tabular-nums; opacity: 0.7; }
+</style></head>
+<body data-palette="walnut">
+  <div class="row">
+    <div class="name">Display</div>
+    <div style="font: 700 40px/1 var(--font); letter-spacing: -0.032em;">Last Recital</div>
+    <div class="spec">Pretendard 700 / 40 / -0.032</div>
+  </div>
+  <div class="row">
+    <div class="name">Title</div>
+    <div style="font: 700 22px/1.2 var(--font); letter-spacing: -0.022em;">Chet, Quietly</div>
+    <div class="spec">700 / 22 / -0.022</div>
+  </div>
+  <div class="row">
+    <div class="name">Subtitle</div>
+    <div style="font: 500 16px/1.3 var(--font); letter-spacing: -0.012em;">정민의 책장</div>
+    <div class="spec">500 / 16 / -0.012</div>
+  </div>
+  <div class="row">
+    <div class="name">Body</div>
+    <div style="font: 400 14.5px/1.65 var(--font); letter-spacing: -0.01em;">비 오는 새벽에 어울리는 1집. 도쿄 라이브 세션 수록.</div>
+    <div class="spec">400 / 14.5 / -0.01</div>
+  </div>
+  <div class="row">
+    <div class="name">Label</div>
+    <div style="font: 500 11.5px/1.3 var(--font); letter-spacing: 0; color: var(--ink-soft);">발매년도</div>
+    <div class="spec">500 / 11.5 / 0</div>
+  </div>
+  <div class="row">
+    <div class="name">Caption</div>
+    <div style="font: 400 12px/1.4 var(--font); color: var(--ink-soft);">2024년 3월부터 · 24장</div>
+    <div class="spec">400 / 12 / 0</div>
+  </div>
+</body></html>
