@@ -25,15 +25,23 @@ export function Detail({
   onJournalUpdate,
   onAddToCollection,
   onAddToCuration,
+  onAddToWantlist,
+  onRemove,
+  onMarkOwned,
 }: {
   lp: LP | null;
   onClose: () => void;
   vinylSpeed?: number;
   onEdit?: () => void;
   onJournalUpdate?: () => void;
-  /** present only for releases not yet in the collection (e.g. from 탐색) */
+  /** present only for releases not yet in the library (e.g. from 탐색) */
   onAddToCollection?: () => void;
+  onAddToWantlist?: () => void;
   onAddToCuration?: () => void;
+  /** present for owned/wanted items — remove from the library (keeps traces) */
+  onRemove?: () => void;
+  /** present for wanted items — move to the shelf ("샀어요") */
+  onMarkOwned?: () => void;
 }) {
   const [open, setOpen] = React.useState(false);
   const [phase, setPhase] = React.useState(0);
@@ -375,9 +383,24 @@ export function Detail({
                 큐레이션 추가
               </button>
             )}
+            {onRemove && (
+              <button className="btn-ghost detail-remove" onClick={onRemove}>
+                컬렉션에서 빼기
+              </button>
+            )}
+            {onAddToWantlist && (
+              <button className="btn-ghost" onClick={onAddToWantlist}>
+                ♡ 갖고 싶어요
+              </button>
+            )}
+            {onMarkOwned && (
+              <button className="btn-primary" onClick={onMarkOwned}>
+                샀어요 · 책장으로
+              </button>
+            )}
             {onAddToCollection && (
               <button className="btn-primary" onClick={onAddToCollection}>
-                내 컬렉션에 추가
+                ＋ 책장
               </button>
             )}
           </div>

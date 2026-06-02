@@ -81,6 +81,26 @@ export default function App() {
     }
   }, [lps]);
 
+  // Wantlist — LPs I want but don't own yet. Mirrors lps (owned) but separate.
+  const [wantlist, setWantlist] = React.useState<LP[]>(() => {
+    try {
+      const s = localStorage.getItem("lp-wantlist");
+      if (s) return JSON.parse(s) as LP[];
+    } catch {
+      /* ignore */
+    }
+    return [];
+  });
+  React.useEffect(() => {
+    try {
+      localStorage.setItem("lp-wantlist", JSON.stringify(wantlist));
+    } catch {
+      /* ignore */
+    }
+  }, [wantlist]);
+
+  const [shelfTab, setShelfTab] = React.useState<"owned" | "wanted">("owned");
+
   const [query, setQuery] = React.useState("");
   const [genreFilter, setGenreFilter] = React.useState("all");
   const [labelFilter, setLabelFilter] = React.useState("all");
@@ -92,6 +112,18 @@ export default function App() {
   const [addToCurationLp, setAddToCurationLp] = React.useState<LP | null>(null);
   const [journalTick, setJournalTick] = React.useState(0); // bump to re-render when journal changes
   const [profileOpen, setProfileOpen] = React.useState(false);
+
+  // Save/remove feedback toast (auto-dismiss).
+  const [toast, setToast] = React.useState<{
+    msg: string;
+    action?: { label: string; run: () => void };
+  } | null>(null);
+  const toastTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  const notify = (msg: string, action?: { label: string; run: () => void }) => {
+    setToast({ msg, action });
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 3400);
+  };
   const [userName, setUserName] = React.useState(() => {
     try {
       return localStorage.getItem("lp-username") || "정민";
@@ -139,8 +171,11 @@ export default function App() {
     return ["all", ...Array.from(set)];
   }, [lps]);
 
+  // The shelf shows owned (책장) or wanted (갖고 싶은) depending on the toggle.
+  const activeList = shelfTab === "wanted" ? wantlist : lps;
+
   const filteredLps = React.useMemo(() => {
-    const out = lps.filter((lp) => {
+    const out = activeList.filter((lp) => {
       if (genreFilter !== "all" && !lp.genre.includes(genreFilter))
         return false;
       if (labelFilter !== "all" && lp.label !== labelFilter) return false;
@@ -162,7 +197,7 @@ export default function App() {
     else if (sort === "year") out.sort((a, b) => a.year - b.year);
     else if (sort === "year-desc") out.sort((a, b) => b.year - a.year);
     return out;
-  }, [lps, query, genreFilter, labelFilter, moodFilter, sort]);
+  }, [activeList, query, genreFilter, labelFilter, moodFilter, sort]);
 
   const handleSave = (lp: LP, extras?: { reason?: string }) => {
     setLps((prev) => {
@@ -191,12 +226,65 @@ export default function App() {
     () => new Set(lps.map((l) => l.id)),
     [lps],
   );
+  const wantIds = React.useMemo(
+    () => new Set(wantlist.map((l) => l.id)),
+    [wantlist],
+  );
   const inCollection = !!selectedLp && collectionIds.has(selectedLp.id);
+  const inWantlist = !!selectedLp && wantIds.has(selectedLp.id);
+
+  const stampAddedAt = (lp: LP) => {
+    if (!getEntry(lp.id).addedAt)
+      updateEntry(lp.id, { addedAt: new Date().toISOString() });
+  };
 
   const addToCollection = (lp: LP) => {
     setLps((prev) => (prev.some((p) => p.id === lp.id) ? prev : [lp, ...prev]));
-    if (!getEntry(lp.id).addedAt)
-      updateEntry(lp.id, { addedAt: new Date().toISOString() });
+    setWantlist((prev) => prev.filter((p) => p.id !== lp.id));
+    stampAddedAt(lp);
+    notify("책장에 담았어요", {
+      label: "책장 보기",
+      run: () => {
+        setView("shelf");
+        setShelfTab("owned");
+      },
+    });
+  };
+
+  const addToWantlist = (lp: LP) => {
+    setWantlist((prev) =>
+      prev.some((p) => p.id === lp.id) ? prev : [lp, ...prev],
+    );
+    setLps((prev) => prev.filter((p) => p.id !== lp.id));
+    stampAddedAt(lp);
+    notify("갖고 싶은 목록에 담았어요", {
+      label: "목록 보기",
+      run: () => {
+        setView("shelf");
+        setShelfTab("wanted");
+      },
+    });
+  };
+
+  // Soft delete — drop ownership but keep the journal trace (re-adding restores it).
+  const removeFromLibrary = (lp: LP) => {
+    setLps((prev) => prev.filter((p) => p.id !== lp.id));
+    setWantlist((prev) => prev.filter((p) => p.id !== lp.id));
+    setSelectedLp(null);
+    notify("컬렉션에서 뺐어요");
+  };
+
+  const markOwned = (lp: LP) => {
+    setWantlist((prev) => prev.filter((p) => p.id !== lp.id));
+    setLps((prev) => (prev.some((p) => p.id === lp.id) ? prev : [lp, ...prev]));
+    stampAddedAt(lp);
+    notify("책장으로 옮겼어요", {
+      label: "책장 보기",
+      run: () => {
+        setView("shelf");
+        setShelfTab("owned");
+      },
+    });
   };
 
   // Apply CSS vars to the root from palette only — typography is unified Pretendard.
@@ -340,7 +428,7 @@ export default function App() {
 
           <div className="toolbar-count">
             <strong>{filteredLps.length}</strong>
-            <span>장 · 총 {lps.length}장 보관 중</span>
+            <span>장 · 총 {activeList.length}장</span>
           </div>
         </div>
       )}
@@ -349,8 +437,10 @@ export default function App() {
         {view === "explore" && (
           <ExploreView
             collectionIds={collectionIds}
+            wantIds={wantIds}
             onOpenDetail={(lp) => setSelectedLp(lp)}
             onAddToCollection={(lp) => addToCollection(lp)}
+            onAddToWantlist={(lp) => addToWantlist(lp)}
           />
         )}
         {view === "curation" && (
@@ -358,24 +448,55 @@ export default function App() {
         )}
         {view === "shelf" && (
           <>
-            <HeroCard
-              key={journalTick}
-              lps={lps}
-              userName={userName}
-              onPick={(lp) => setSelectedLp(lp)}
-            />
+            <div className="shelf-tabs" role="tablist">
+              <button
+                role="tab"
+                aria-selected={shelfTab === "owned"}
+                className={shelfTab === "owned" ? "is-active" : ""}
+                onClick={() => setShelfTab("owned")}
+              >
+                내 책장{" "}
+                <span className="shelf-tab-n tabular">{lps.length}</span>
+              </button>
+              <button
+                role="tab"
+                aria-selected={shelfTab === "wanted"}
+                className={shelfTab === "wanted" ? "is-active" : ""}
+                onClick={() => setShelfTab("wanted")}
+              >
+                갖고 싶은{" "}
+                <span className="shelf-tab-n tabular">{wantlist.length}</span>
+              </button>
+            </div>
+
+            {shelfTab === "owned" && (
+              <HeroCard
+                key={journalTick}
+                lps={lps}
+                userName={userName}
+                onPick={(lp) => setSelectedLp(lp)}
+              />
+            )}
 
             <div className="shelf-section">
               <CollectionHead
-                name={`${userName}의 책장`}
-                count={lps.length}
+                name={
+                  shelfTab === "wanted"
+                    ? "갖고 싶은 목록"
+                    : `${userName}의 책장`
+                }
+                count={activeList.length}
                 shown={filteredLps.length}
                 filterLabel={moodFilter !== "all" ? moodFilter : null}
               />
 
-              {lps.length === 0 ? (
+              {activeList.length === 0 ? (
                 <div className="empty">
-                  <p>아직 책장이 비어 있어요.</p>
+                  <p>
+                    {shelfTab === "wanted"
+                      ? "아직 갖고 싶은 LP가 없어요."
+                      : "아직 책장이 비어 있어요."}
+                  </p>
                   <button
                     className="btn-primary"
                     onClick={() => setView("explore")}
@@ -420,24 +541,36 @@ export default function App() {
           lp={selectedLp}
           vinylSpeed={t.vinylSpeed}
           onClose={() => setSelectedLp(null)}
+          onJournalUpdate={() => setJournalTick((n) => n + 1)}
           onEdit={
-            inCollection
+            inCollection || inWantlist
               ? () => {
                   setFormMode({ mode: "edit", lp: selectedLp });
                   setSelectedLp(null);
                 }
               : undefined
           }
-          onJournalUpdate={() => setJournalTick((n) => n + 1)}
           onAddToCuration={
             inCollection ? () => setAddToCurationLp(selectedLp) : undefined
           }
-          onAddToCollection={
-            inCollection
-              ? undefined
-              : () => {
-                  addToCollection(selectedLp);
+          onRemove={
+            inCollection || inWantlist
+              ? () => {
+                  if (confirm(`"${selectedLp.title}"을(를) 컬렉션에서 뺄까요?`))
+                    removeFromLibrary(selectedLp);
                 }
+              : undefined
+          }
+          onMarkOwned={inWantlist ? () => markOwned(selectedLp) : undefined}
+          onAddToCollection={
+            !inCollection && !inWantlist
+              ? () => addToCollection(selectedLp)
+              : undefined
+          }
+          onAddToWantlist={
+            !inCollection && !inWantlist
+              ? () => addToWantlist(selectedLp)
+              : undefined
           }
         />
       )}
@@ -465,6 +598,23 @@ export default function App() {
           onSave={handleSave}
           onCancel={() => setFormMode(null)}
         />
+      )}
+
+      {toast && (
+        <div className="toast" role="status">
+          <span className="toast-msg">{toast.msg}</span>
+          {toast.action && (
+            <button
+              className="toast-action"
+              onClick={() => {
+                toast.action!.run();
+                setToast(null);
+              }}
+            >
+              {toast.action.label} →
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

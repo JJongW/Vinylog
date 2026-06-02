@@ -2029,3 +2029,91 @@
     }
     .profile-danger-btn:hover { background: color-mix(in oklab, #b4452e 10%, transparent); }
     .profile-danger-hint { font-size: 11.5px; color: var(--ink-soft); }
+
+    /* ═══════════════════════════════════════════════ Shelf tabs (owned/wanted) */
+    .shelf-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 18px;
+      border-bottom: .5px solid var(--rule);
+    }
+    .shelf-tabs button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 8px 2px 12px;
+      margin-right: 18px;
+      font: 600 15px/1 var(--font);
+      letter-spacing: -0.014em;
+      color: var(--ink-soft);
+      position: relative;
+    }
+    .shelf-tabs button.is-active { color: var(--ink); }
+    .shelf-tabs button.is-active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 18px; bottom: -.5px;
+      height: 2px;
+      background: var(--wood-1);
+    }
+    .shelf-tab-n {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+      margin-left: 3px;
+    }
+
+    /* Explore — split ＋책장 / ♡ actions */
+    .dg-actions { display: flex; gap: 6px; margin-top: 2px; }
+    .dg-actions .dg-add { flex: 1; margin-top: 0; }
+    .dg-want {
+      appearance: none;
+      width: 34px;
+      flex: none;
+      border: .5px solid var(--rule);
+      background: transparent;
+      color: var(--ink-soft);
+      border-radius: 2px;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .dg-want:hover:not(:disabled) { color: var(--wood-1); border-color: color-mix(in oklab, var(--wood-1) 45%, var(--rule)); }
+
+    /* Detail — remove action */
+    .detail-remove { color: #b4452e; border-color: color-mix(in oklab, #b4452e 40%, var(--rule)); }
+    .detail-remove:hover { background: color-mix(in oklab, #b4452e 10%, transparent); }
+
+    /* ═══════════════════════════════════════════════ Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 18px;
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 100px;
+      box-shadow: 0 8px 28px rgba(0,0,0,.32);
+      font-size: 13.5px;
+      letter-spacing: -0.01em;
+      animation: toastIn .28s cubic-bezier(.2,.7,.2,1) both;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-action {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--paper);
+      font: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      white-space: nowrap;
+    }

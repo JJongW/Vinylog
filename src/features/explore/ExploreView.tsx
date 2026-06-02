@@ -18,12 +18,16 @@ type Status = "idle" | "loading" | "done" | "error";
 
 export function ExploreView({
   collectionIds,
+  wantIds,
   onOpenDetail,
   onAddToCollection,
+  onAddToWantlist,
 }: {
   collectionIds: Set<string>;
+  wantIds: Set<string>;
   onOpenDetail: (lp: LP) => void;
   onAddToCollection: (lp: LP) => void;
+  onAddToWantlist: (lp: LP) => void;
 }) {
   const [query, setQuery] = React.useState("");
   const [status, setStatus] = React.useState<Status>("idle");
@@ -168,6 +172,7 @@ export function ExploreView({
       <div className="dg-grid">
         {results.map((lp) => {
           const added = collectionIds.has(lp.id);
+          const wanted = wantIds.has(lp.id);
           const busy = busyId === lp.id;
           return (
             <div key={lp.id} className="dg-card">
@@ -194,17 +199,30 @@ export function ExploreView({
                   ) : null}
                 </div>
               </div>
-              <button
-                className="dg-add"
-                disabled={added || busy}
-                onClick={() => withFullRelease(lp, onAddToCollection)}
-              >
-                {added
-                  ? "컬렉션에 있음"
-                  : busy
-                    ? "가져오는 중…"
-                    : "＋ 내 컬렉션에"}
-              </button>
+              {added || wanted ? (
+                <button className="dg-add" disabled>
+                  {added ? "책장에 있음" : "갖고 싶음 ♡"}
+                </button>
+              ) : (
+                <div className="dg-actions">
+                  <button
+                    className="dg-add"
+                    disabled={busy}
+                    onClick={() => withFullRelease(lp, onAddToCollection)}
+                  >
+                    {busy ? "가져오는 중…" : "＋ 책장"}
+                  </button>
+                  <button
+                    className="dg-want"
+                    disabled={busy}
+                    aria-label="갖고 싶어요"
+                    title="갖고 싶어요"
+                    onClick={() => withFullRelease(lp, onAddToWantlist)}
+                  >
+                    ♡
+                  </button>
+                </div>
+              )}
             </div>
           );
         })}
