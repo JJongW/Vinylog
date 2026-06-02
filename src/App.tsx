@@ -5,14 +5,7 @@ import type { LP, PaletteId } from "./types";
 import { PALETTES } from "./theme/palettes";
 import { SAMPLE_LPS } from "./data/lps";
 import { ALL_MOODS, deriveMoods, getEntry, updateEntry } from "./lib/journal";
-import { useTweaks } from "./hooks/useTweaks";
 import { Select } from "./components/Select";
-import {
-  TweaksPanel,
-  TweakSection,
-  TweakSlider,
-  TweakButton,
-} from "./components/tweaks/TweaksPanel";
 import { Shelf } from "./features/shelf/Shelf";
 import { Detail } from "./features/detail/Detail";
 import { LPForm } from "./features/form/LPForm";
@@ -47,7 +40,9 @@ const TWEAK_DEFAULTS: Tweaks = {
 type FormMode = { mode: "new" } | { mode: "edit"; lp: LP } | null;
 
 export default function App() {
-  const [t, setTweak] = useTweaks<Tweaks>(TWEAK_DEFAULTS);
+  // Shelf density / vinyl speed use fixed defaults (the old dev Tweaks panel
+  // was unreachable in the real app, so its controls are gone).
+  const t = TWEAK_DEFAULTS;
   // Theme is a user-facing profile setting (persisted), no longer a dev tweak.
   const [theme, setTheme] = React.useState<PaletteId>(() => {
     try {
@@ -115,6 +110,20 @@ export default function App() {
     } catch {
       /* ignore */
     }
+    setProfileOpen(false);
+  };
+
+  const clearCollection = () => {
+    if (
+      !confirm("컬렉션을 비우시겠습니까? 추가/편집한 내용이 모두 사라집니다.")
+    )
+      return;
+    try {
+      localStorage.removeItem("lp-collection");
+    } catch {
+      /* ignore */
+    }
+    setLps([]);
     setProfileOpen(false);
   };
 
@@ -445,6 +454,7 @@ export default function App() {
           name={userName}
           theme={theme}
           onSave={saveProfile}
+          onClearCollection={clearCollection}
           onClose={() => setProfileOpen(false)}
         />
       )}
@@ -456,58 +466,6 @@ export default function App() {
           onCancel={() => setFormMode(null)}
         />
       )}
-
-      <TweaksPanel>
-        <TweakSection label="책장" />
-        <TweakSlider
-          label="LP 한 줄에"
-          value={t.columns}
-          min={18}
-          max={60}
-          step={1}
-          unit="장"
-          onChange={(v) => setTweak("columns", v)}
-        />
-        <TweakSlider
-          label="책장 높이"
-          value={t.shelfHeight}
-          min={160}
-          max={300}
-          step={10}
-          unit="px"
-          onChange={(v) => setTweak("shelfHeight", v)}
-        />
-
-        <TweakSection label="LP 애니메이션" />
-        <TweakSlider
-          label="회전 1바퀴 시간"
-          value={t.vinylSpeed}
-          min={2}
-          max={12}
-          step={0.5}
-          unit="초"
-          onChange={(v) => setTweak("vinylSpeed", v)}
-        />
-
-        <TweakSection label="기타" />
-        <TweakButton
-          label="컬렉션 비우기"
-          onClick={() => {
-            if (
-              confirm(
-                "컬렉션을 비우시겠습니까? 추가/편집한 내용이 모두 사라집니다.",
-              )
-            ) {
-              try {
-                localStorage.removeItem("lp-collection");
-              } catch {
-                /* ignore */
-              }
-              setLps([]);
-            }
-          }}
-        />
-      </TweaksPanel>
     </div>
   );
 }

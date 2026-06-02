@@ -10,11 +10,13 @@ export function ProfileModal({
   name,
   theme,
   onSave,
+  onClearCollection,
   onClose,
 }: {
   name: string;
   theme: PaletteId;
   onSave: (name: string, theme: PaletteId) => void;
+  onClearCollection?: () => void;
   onClose: () => void;
 }) {
   const [draft, setDraft] = React.useState(name);
@@ -28,12 +30,26 @@ export function ProfileModal({
 
   return (
     <div className="form-modal" onClick={onClose}>
-      <form className="form-inner profile-modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+      <form
+        className="form-inner profile-modal"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={submit}
+      >
         <header className="form-head">
           <h2>프로필</h2>
-          <button type="button" className="form-x" onClick={onClose} aria-label="닫기">
+          <button
+            type="button"
+            className="form-x"
+            onClick={onClose}
+            aria-label="닫기"
+          >
             <svg width="20" height="20" viewBox="0 0 20 20">
-              <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <path
+                d="M5 5l10 10M15 5L5 15"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
             </svg>
           </button>
         </header>
@@ -41,7 +57,10 @@ export function ProfileModal({
           <div
             className="profile-avatar"
             aria-hidden
-            style={{ background: PALETTES[pick].wood1, color: PALETTES[pick].paper }}
+            style={{
+              background: PALETTES[pick].wood1,
+              color: PALETTES[pick].paper,
+            }}
           >
             {initial}
           </div>
@@ -71,9 +90,18 @@ export function ProfileModal({
                     aria-pressed={pick === id}
                     style={{ background: p.bg }}
                   >
-                    <span className="theme-swatch-wood" style={{ background: p.wood1 }} />
-                    <span className="theme-swatch-ink" style={{ background: p.ink }} />
-                    <span className="theme-swatch-name" style={{ color: p.ink }}>
+                    <span
+                      className="theme-swatch-wood"
+                      style={{ background: p.wood1 }}
+                    />
+                    <span
+                      className="theme-swatch-ink"
+                      style={{ background: p.ink }}
+                    />
+                    <span
+                      className="theme-swatch-name"
+                      style={{ color: p.ink }}
+                    >
                       {p.name}
                     </span>
                   </button>
@@ -82,7 +110,24 @@ export function ProfileModal({
             </div>
           </div>
 
-          <p className="profile-hint">이름은 책장 제목·인사·아바타에, 테마는 앱 전체 색에 적용됩니다.</p>
+          <p className="profile-hint">
+            이름은 책장 제목·인사·아바타에, 테마는 앱 전체 색에 적용됩니다.
+          </p>
+
+          {onClearCollection && (
+            <div className="profile-danger">
+              <button
+                type="button"
+                className="profile-danger-btn"
+                onClick={onClearCollection}
+              >
+                컬렉션 비우기
+              </button>
+              <span className="profile-danger-hint">
+                추가/편집한 모든 LP가 사라집니다.
+              </span>
+            </div>
+          )}
         </div>
         <footer className="form-foot">
           <button type="button" className="btn-ghost" onClick={onClose}>

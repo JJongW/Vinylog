@@ -47,6 +47,10 @@ export function Detail({
     where: "",
   });
   const [editingMemory, setEditingMemory] = React.useState(false);
+  // Only persist the journal when the user actually edits a field — opening and
+  // closing the detail must not create or overwrite entries, and the memory
+  // field must not be seeded with Discogs release notes (that's not "my memory").
+  const dirtyRef = React.useRef(false);
 
   React.useEffect(() => {
     if (lp) {
@@ -55,12 +59,13 @@ export function Detail({
       setTab("info");
       const e = getEntry(lp.id);
       setEntry(e);
-      setMemoryDraft(e.memory || lp.note || "");
+      setMemoryDraft(e.memory || "");
       setAcquiredDraft({
         at: e.acquiredAt || "",
         where: e.acquiredWhere || "",
       });
       setEditingMemory(false);
+      dirtyRef.current = false;
       const t1 = setTimeout(() => setPhase(1), 30);
       const t2 = setTimeout(() => setPhase(2), 700);
       return () => {
@@ -71,13 +76,18 @@ export function Detail({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lp?.id]);
 
+  const markDirty = () => {
+    dirtyRef.current = true;
+  };
+
   const saveJournal = () => {
-    if (!lp) return;
+    if (!lp || !dirtyRef.current) return;
     updateEntry(lp.id, {
       memory: memoryDraft,
       acquiredAt: acquiredDraft.at,
       acquiredWhere: acquiredDraft.where,
     });
+    dirtyRef.current = false;
     onJournalUpdate && onJournalUpdate();
   };
 
@@ -273,7 +283,10 @@ export function Detail({
                     <textarea
                       className="memory-textarea"
                       value={memoryDraft}
-                      onChange={(e) => setMemoryDraft(e.target.value)}
+                      onChange={(e) => {
+                        setMemoryDraft(e.target.value);
+                        markDirty();
+                      }}
                       onBlur={() => {
                         saveJournal();
                         setEditingMemory(false);
@@ -303,9 +316,10 @@ export function Detail({
                     <input
                       className="memory-input"
                       value={acquiredDraft.at}
-                      onChange={(e) =>
-                        setAcquiredDraft((p) => ({ ...p, at: e.target.value }))
-                      }
+                      onChange={(e) => {
+                        setAcquiredDraft((p) => ({ ...p, at: e.target.value }));
+                        markDirty();
+                      }}
                       onBlur={saveJournal}
                       placeholder="2024년 봄"
                     />
@@ -315,12 +329,13 @@ export function Detail({
                     <input
                       className="memory-input"
                       value={acquiredDraft.where}
-                      onChange={(e) =>
+                      onChange={(e) => {
                         setAcquiredDraft((p) => ({
                           ...p,
                           where: e.target.value,
-                        }))
-                      }
+                        }));
+                        markDirty();
+                      }}
                       onBlur={saveJournal}
                       placeholder="동교동 김밥레코드"
                     />
@@ -360,12 +375,10 @@ export function Detail({
                 큐레이션 추가
               </button>
             )}
-            {onAddToCollection ? (
+            {onAddToCollection && (
               <button className="btn-primary" onClick={onAddToCollection}>
                 내 컬렉션에 추가
               </button>
-            ) : (
-              <button className="btn-primary">공유</button>
             )}
           </div>
         </div>
