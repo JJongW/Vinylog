@@ -1487,6 +1487,35 @@
       .toolbar { grid-template-columns: 1fr; gap: 12px; }
     }
 
+    /* Phones: the header's wordmark + nav + actions overflow a single row, so
+       drop the nav to its own line and bump touch targets to ~44px. */
+    @media (max-width: 560px) {
+      .hdr {
+        grid-template-columns: 1fr auto;
+        gap: 12px 16px;
+        padding: 14px 16px 0;
+      }
+      .hdr-brand { grid-column: 1; grid-row: 1; }
+      .hdr-actions { grid-column: 2; grid-row: 1; gap: 12px; }
+      .hdr-nav {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-content: flex-start;
+        gap: 24px;
+      }
+      .hdr-nav a, .hdr-nav button { padding: 6px 0 12px; }
+      .hdr-nav a.is-active::after, .hdr-nav button.is-active::after { bottom: 0; }
+      .hdr-name { font-size: 27px; }
+
+      .toolbar { padding: 12px 16px; }
+      .main { padding: 20px 16px 48px; }
+      .dg-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 22px 14px; }
+
+      /* Bigger tap targets for save controls. */
+      .dg-add { padding: 9px 0; }
+      .dg-want { width: 44px; min-height: 40px; }
+    }
+
     /* ═══════════════════════════════════════════════ Edition badge */
     .edition-badge {
       font-family: var(--font);

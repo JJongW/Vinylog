@@ -33,6 +33,11 @@ interface CardActions {
 // running a search and clearing it) doesn't refetch the same facet queries.
 const bundleCache = new Map<string, LP[]>();
 
+// Full releases (tracklist + resolved cover) keyed by Discogs id. Opening a
+// card's detail then saving it — or tapping the same release twice — reuses the
+// resolved LP instead of re-hitting Discogs (and the ~1 req/s MusicBrainz step).
+const releaseCache = new Map<number, LP>();
+
 export function ExploreView({
   collectionIds,
   wantIds,
@@ -129,6 +134,8 @@ export function ExploreView({
   // When Discogs has no cover, try the Cover Art Archive (via MusicBrainz).
   const withFullRelease = async (lp: LP, then: (full: LP) => void) => {
     if (!lp.discogsId) return then(lp);
+    const cached = releaseCache.get(lp.discogsId);
+    if (cached) return then(cached);
     setBusyId(lp.id);
     try {
       const release = await getRelease(lp.discogsId);
@@ -137,6 +144,7 @@ export function ExploreView({
         const caa = await fallbackCoverImage(full.discogsId);
         if (caa) full = { ...full, coverImage: caa };
       }
+      releaseCache.set(lp.discogsId, full);
       then(full);
     } catch {
       then(lp); // fall back to the partial record
