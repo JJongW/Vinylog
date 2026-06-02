@@ -10,7 +10,6 @@ import { Select } from "./components/Select";
 import {
   TweaksPanel,
   TweakSection,
-  TweakRadio,
   TweakSlider,
   TweakButton,
 } from "./components/tweaks/TweaksPanel";
@@ -32,7 +31,6 @@ const NAV: { id: View; label: string }[] = [
 ];
 
 type Tweaks = {
-  palette: string;
   vinylSpeed: number;
   columns: number;
   shelfHeight: number;
@@ -40,7 +38,6 @@ type Tweaks = {
 };
 
 const TWEAK_DEFAULTS: Tweaks = {
-  palette: "walnut",
   vinylSpeed: 6,
   columns: 18,
   shelfHeight: 220,
@@ -51,7 +48,15 @@ type FormMode = { mode: "new" } | { mode: "edit"; lp: LP } | null;
 
 export default function App() {
   const [t, setTweak] = useTweaks<Tweaks>(TWEAK_DEFAULTS);
-  const palette = PALETTES[t.palette as PaletteId] || PALETTES.walnut;
+  // Theme is a user-facing profile setting (persisted), no longer a dev tweak.
+  const [theme, setTheme] = React.useState<PaletteId>(() => {
+    try {
+      return (localStorage.getItem("lp-theme") as PaletteId) || "walnut";
+    } catch {
+      return "walnut";
+    }
+  });
+  const palette = PALETTES[theme] || PALETTES.walnut;
 
   const [lps, setLps] = React.useState<LP[]>(() => {
     try {
@@ -100,11 +105,13 @@ export default function App() {
     }
   });
 
-  const saveProfile = (name: string) => {
+  const saveProfile = (name: string, nextTheme: PaletteId) => {
     const n = name.trim() || "나";
     setUserName(n);
+    setTheme(nextTheme);
     try {
       localStorage.setItem("lp-username", n);
+      localStorage.setItem("lp-theme", nextTheme);
     } catch {
       /* ignore */
     }
@@ -436,6 +443,7 @@ export default function App() {
       {profileOpen && (
         <ProfileModal
           name={userName}
+          theme={theme}
           onSave={saveProfile}
           onClose={() => setProfileOpen(false)}
         />
@@ -450,17 +458,6 @@ export default function App() {
       )}
 
       <TweaksPanel>
-        <TweakSection label="테마" />
-        <TweakRadio
-          label="팔레트"
-          value={t.palette}
-          options={[
-            { value: "walnut", label: "월넛" },
-            { value: "oak", label: "오크" },
-            { value: "midnight", label: "다크" },
-          ]}
-          onChange={(v) => setTweak("palette", v)}
-        />
         <TweakSection label="책장" />
         <TweakSlider
           label="LP 한 줄에"

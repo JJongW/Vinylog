@@ -33,7 +33,8 @@ Records are sourced from **Discogs**: in 탐색 (Explore) you search the Discogs
 - No italics on Korean text (Pretendard's italic is a fake skew). Italic restricted to Latin display and select track titles
 - Tabular numerals on years, durations, counts
 
-**Color — three palettes, one structure each:**
+**Color — six wood palettes (Oak · Walnut · Teak · Rosewood · Ebony · Midnight), one structure each:**
+- Chosen in the **profile** (persisted to `localStorage["lp-theme"]`); ranges light → dark
 - Each palette is a 10-token wood/paper/ink set + `--rule` (hairline gray)
 - Wood lives only inside the shelf frame — never used as a chrome background
 - Accent (`--wood-1`) reserved for active link underlines and hover ink, never for fill
@@ -76,7 +77,7 @@ Records are sourced from **Discogs**: in 탐색 (Explore) you search the Discogs
 ## Surfaces
 Three views, switched in the header nav (no router — a `view` state in `App`):
 - **책장 (Shelf)** — the wooden bookshelf of your collection, with search / genre / mood / label filters and "오늘의 한 장".
-- **큐레이션 (Curation)** — user-made playlists of LPs: create with a title + description, add/remove members, reorder (↑↓), delete. Persisted in `localStorage`.
+- **큐레이션 (Curation)** — user-made playlists of LPs: create with a title + description, add/remove members, reorder (↑↓), delete, and optionally **design a sleeve** (cover engine: kind + colors). Persisted in `localStorage`.
 - **탐색 (Explore)** — search the Discogs catalog, preview a release, and add it to your collection. The same Discogs search is embedded in the add/edit form ("Discogs에서 가져오기") to auto-fill every field.
 
 ## Iconography

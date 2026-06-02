@@ -95,7 +95,13 @@ export interface Palette {
   rule: string;
 }
 
-export type PaletteId = "walnut" | "oak" | "midnight";
+export type PaletteId =
+  | "oak"
+  | "walnut"
+  | "teak"
+  | "rosewood"
+  | "ebony"
+  | "midnight";
 
 export interface TypeSet {
   name: string;
@@ -112,4 +118,6 @@ export interface Curation {
   /** ordered list of LP ids */
   lpIds: string[];
   createdAt: string;
+  /** optional designed sleeve (cover engine); absent = stacked member covers */
+  cover?: Cover;
 }
