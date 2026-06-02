@@ -108,8 +108,13 @@ export function Detail({
     }, 250);
   };
 
+  // Debounce so a double-tap on "지금 꺼내기" doesn't inflate the play count.
+  const lastPlayRef = React.useRef(0);
   const handlePlay = () => {
     if (!lp) return;
+    const now = Date.now();
+    if (now - lastPlayRef.current < 2000) return;
+    lastPlayRef.current = now;
     const e = recordPlay(lp.id);
     setEntry(e);
     onJournalUpdate && onJournalUpdate();

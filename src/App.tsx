@@ -313,8 +313,10 @@ export default function App() {
 
         <nav className="hdr-nav">
           {NAV.map((n) => (
-            <a
+            <button
               key={n.id}
+              type="button"
+              aria-current={view === n.id ? "page" : undefined}
               className={view === n.id ? "is-active" : ""}
               onClick={() => {
                 setView(n.id);
@@ -322,7 +324,7 @@ export default function App() {
               }}
             >
               {n.label}
-            </a>
+            </button>
           ))}
         </nav>
 

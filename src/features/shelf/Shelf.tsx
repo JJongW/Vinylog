@@ -84,6 +84,21 @@ function ShelfFiller({ lastLp, firstLp }: { lastLp: LP; firstLp: LP }) {
   );
 }
 
+// Touch devices have no hover, so the spine caption (shown on hover/focus on
+// desktop) would never appear — tapping a spine opens the detail straight away.
+// Detect a coarse pointer so we can require a peek-then-open two-tap there.
+function useCoarsePointer() {
+  const [coarse, setCoarse] = React.useState(false);
+  React.useEffect(() => {
+    const mq = window.matchMedia("(hover: none)");
+    const update = () => setCoarse(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return coarse;
+}
+
 export function Shelf({
   lps,
   onPick,
@@ -96,6 +111,17 @@ export function Shelf({
   selectedId?: string;
 }) {
   const [focused, setFocused] = React.useState<LP | null>(null);
+  const coarse = useCoarsePointer();
+
+  // On touch: first tap peeks (reveals the caption), tapping the already-peeked
+  // spine again opens it. On desktop (hover): tap opens immediately as before.
+  const handlePick = (lp: LP) => {
+    if (coarse && focused?.id !== lp.id) {
+      setFocused(lp);
+      return;
+    }
+    onPick(lp);
+  };
 
   // Render the shelf as multiple wooden compartments separated by vertical dividers
   // (matching the cabinet aesthetic). LPs fill cells from left; partial cells get a
@@ -137,8 +163,10 @@ export function Shelf({
                           <Spine
                             key={lp.id}
                             lp={lp}
-                            onClick={() => onPick(lp)}
-                            isSelected={selectedId === lp.id}
+                            onClick={() => handlePick(lp)}
+                            isSelected={
+                              selectedId === lp.id || focused?.id === lp.id
+                            }
                             onHover={setFocused}
                           />
                         ))}
@@ -170,6 +198,9 @@ export function Shelf({
               {focused.title} · {focused.artist}
             </span>
             {caption && <span className="shelf-caption-trace">{caption}</span>}
+            {coarse && (
+              <span className="shelf-caption-hint">한 번 더 탭하면 열려요</span>
+            )}
           </>
         )}
       </div>

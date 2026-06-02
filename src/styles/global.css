@@ -64,7 +64,11 @@
       gap: 26px;
       justify-content: center;
     }
-    .hdr-nav a {
+    .hdr-nav a, .hdr-nav button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
       color: var(--ink-soft);
       font: 500 13.5px/1.3 var(--font);
       letter-spacing: -0.012em;
@@ -73,15 +77,16 @@
       transition: color .2s;
       white-space: nowrap;
     }
-    .hdr-nav a.is-active { color: var(--ink); }
-    .hdr-nav a.is-active::after {
+    .hdr-nav a.is-active, .hdr-nav button.is-active { color: var(--ink); }
+    .hdr-nav a.is-active::after, .hdr-nav button.is-active::after {
       content: "";
       position: absolute;
       left: 0; right: 0; bottom: -21px;
       height: 1px;
       background: var(--ink);
     }
-    .hdr-nav a:hover { color: var(--ink); }
+    .hdr-nav a:hover, .hdr-nav button:hover { color: var(--ink); }
+    .hdr-nav button:focus-visible { outline: 2px solid var(--wood-1); outline-offset: 3px; border-radius: 2px; }
     .hdr-actions {
       display: flex;
       align-items: center;
@@ -1592,6 +1597,40 @@
     .dg-add:hover:not(:disabled) { background: var(--wood-1); color: var(--paper); border-color: var(--wood-1); }
     .dg-add:disabled { color: var(--ink-soft); opacity: .6; }
 
+    /* 발견(Discovery) — editorial rows before search */
+    .discover { display: flex; flex-direction: column; gap: 34px; }
+    .discover-row { display: flex; flex-direction: column; gap: 14px; }
+    .discover-row-head { display: flex; flex-direction: column; gap: 2px; }
+    .discover-row-title {
+      margin: 0;
+      font: 600 17px/1.2 var(--font);
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .discover-row-copy { margin: 0; font-size: 12.5px; color: var(--ink-soft); }
+    .discover-strip {
+      display: flex;
+      gap: 18px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+    }
+    .discover-strip::-webkit-scrollbar { height: 6px; }
+    .discover-strip::-webkit-scrollbar-thumb {
+      background: var(--rule);
+      border-radius: 3px;
+    }
+    .dg-card-compact { flex: 0 0 150px; width: 150px; scroll-snap-align: start; }
+    .discover-skel {
+      flex: 0 0 150px;
+      width: 150px;
+      aspect-ratio: 1;
+      border-radius: 2px;
+      background: color-mix(in oklab, var(--ink) 6%, var(--paper));
+    }
+
     /* ═══════════════════════════════════════════════ 큐레이션 (Curation) */
     .cur-list-view, .cur-detail { display: flex; flex-direction: column; gap: 22px; }
 
@@ -1930,6 +1969,7 @@
       left: 0;
       opacity: 0.6;
     }
+    .shelf-caption-hint { margin-left: auto; color: var(--ink-soft); opacity: 0.7; }
     /* Hero: woven trace / observation line. */
     .hero-trace {
       margin-top: 10px;

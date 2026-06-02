@@ -1,10 +1,12 @@
-// 탐색 — search the Discogs database for vinyl releases and pull real records
-// (cover art, pressing/edition info) into your collection.
+// 탐색 — Discovery first: editorial bundles of real Discogs releases you can
+// save straight into your shelf or wantlist. A forgiving free-text search sits
+// on top for when you know what you're after.
 
 import React from "react";
 import type { LP } from "../../types";
 import {
   DiscogsError,
+  discoverReleases,
   getRelease,
   releaseToLP,
   searchReleases,
@@ -13,8 +15,23 @@ import {
 import { Cover } from "../cover/Cover";
 import { EditionBadge } from "../../components/EditionBadge";
 import { fallbackCoverImage } from "../../lib/coverart";
+import { DISCOVERY_BUNDLES, type DiscoveryBundle } from "./discovery";
 
 type Status = "idle" | "loading" | "done" | "error";
+
+// Shared props that let any card open / save an LP.
+interface CardActions {
+  collectionIds: Set<string>;
+  wantIds: Set<string>;
+  busyId: string | null;
+  onOpen: (lp: LP) => void;
+  onAdd: (lp: LP) => void;
+  onWant: (lp: LP) => void;
+}
+
+// Cache discovery rows for the session so leaving and re-entering 탐색 (or
+// running a search and clearing it) doesn't refetch the same facet queries.
+const bundleCache = new Map<string, LP[]>();
 
 export function ExploreView({
   collectionIds,
@@ -76,6 +93,14 @@ export function ExploreView({
     }
   };
 
+  const clearSearch = () => {
+    setQuery("");
+    setResults([]);
+    setStatus("idle");
+    setError("");
+    lastQuery.current = "";
+  };
+
   const loadMore = async () => {
     if (loadingMore || page >= pages) return;
     setLoadingMore(true);
@@ -120,12 +145,23 @@ export function ExploreView({
     }
   };
 
+  const actions: CardActions = {
+    collectionIds,
+    wantIds,
+    busyId,
+    onOpen: (lp) => withFullRelease(lp, onOpenDetail),
+    onAdd: (lp) => withFullRelease(lp, onAddToCollection),
+    onWant: (lp) => withFullRelease(lp, onAddToWantlist),
+  };
+
+  const searching = status !== "idle";
+
   return (
     <div className="explore">
       <div className="explore-head">
         <h2 className="explore-title">탐색</h2>
         <p className="explore-sub">
-          Discogs에서 음반을 찾아 컬렉션에 더하세요.
+          마음에 드는 표지를 눌러 책장이나 갖고 싶은 목록에 더하세요.
         </p>
       </div>
 
@@ -143,16 +179,28 @@ export function ExploreView({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="아티스트, 앨범, 레이블… (예: Bill Evans Waltz for Debby)"
-          autoFocus
         />
-        <button
-          type="submit"
-          className="btn-primary"
-          disabled={status === "loading"}
-        >
-          {status === "loading" ? "검색 중…" : "검색"}
-        </button>
+        {searching ? (
+          <button type="button" className="btn-ghost" onClick={clearSearch}>
+            발견으로
+          </button>
+        ) : (
+          <button type="submit" className="btn-primary">
+            검색
+          </button>
+        )}
       </form>
+
+      {/* Discovery: editorial bundles before any search. */}
+      {!searching && (
+        <div className="discover">
+          {DISCOVERY_BUNDLES.map((b) => (
+            <DiscoveryRow key={b.id} bundle={b} actions={actions} />
+          ))}
+        </div>
+      )}
+
+      {status === "loading" && <div className="explore-msg">검색 중…</div>}
 
       {status === "error" && (
         <div className="explore-msg explore-err">{error}</div>
@@ -162,93 +210,170 @@ export function ExploreView({
         <div className="explore-msg">검색 결과가 없습니다.</div>
       )}
 
-      {status === "idle" && (
-        <div className="explore-msg explore-hint">
-          듣고 싶은 음반을 검색해 보세요. 한정반·재발매 같은 프레싱 정보도 함께
-          가져옵니다.
-        </div>
-      )}
-
-      <div className="dg-grid">
-        {results.map((lp) => {
-          const added = collectionIds.has(lp.id);
-          const wanted = wantIds.has(lp.id);
-          const busy = busyId === lp.id;
-          return (
-            <div key={lp.id} className="dg-card">
-              <button
-                className="dg-cover"
-                onClick={() => withFullRelease(lp, onOpenDetail)}
-                aria-label={`${lp.title} 자세히 보기`}
-              >
-                <Cover lp={lp} size={180} />
-                <EditionBadge edition={lp.edition} />
-              </button>
-              <div className="dg-meta">
-                <div className="dg-title" title={lp.title}>
-                  {lp.title}
-                </div>
-                <div className="dg-artist">{lp.artist}</div>
-                <div className="dg-sub">
-                  {lp.year ? <span className="tabular">{lp.year}</span> : null}
-                  {lp.label ? (
-                    <>
-                      {lp.year ? <span className="dg-dot">·</span> : null}
-                      <span className="dg-label">{lp.label}</span>
-                    </>
-                  ) : null}
-                </div>
-              </div>
-              {added || wanted ? (
-                <button className="dg-add" disabled>
-                  {added ? "책장에 있음" : "갖고 싶음 ♡"}
+      {searching && results.length > 0 && (
+        <>
+          <div className="dg-grid">
+            {results.map((lp) => (
+              <DgCard key={lp.id} lp={lp} actions={actions} />
+            ))}
+          </div>
+          {status === "done" && (
+            <div className="dg-more">
+              <span className="dg-more-count">
+                <span className="tabular">{results.length}</span>
+                {total > results.length && (
+                  <>
+                    {" "}
+                    / 총{" "}
+                    <span className="tabular">{total.toLocaleString()}</span>
+                  </>
+                )}
+                개
+              </span>
+              {page < pages && (
+                <button
+                  className="btn-ghost"
+                  onClick={loadMore}
+                  disabled={loadingMore}
+                >
+                  {loadingMore ? "불러오는 중…" : "더 보기"}
                 </button>
-              ) : (
-                <div className="dg-actions">
-                  <button
-                    className="dg-add"
-                    disabled={busy}
-                    onClick={() => withFullRelease(lp, onAddToCollection)}
-                  >
-                    {busy ? "가져오는 중…" : "＋ 책장"}
-                  </button>
-                  <button
-                    className="dg-want"
-                    disabled={busy}
-                    aria-label="갖고 싶어요"
-                    title="갖고 싶어요"
-                    onClick={() => withFullRelease(lp, onAddToWantlist)}
-                  >
-                    ♡
-                  </button>
-                </div>
               )}
             </div>
-          );
-        })}
-      </div>
-
-      {status === "done" && results.length > 0 && (
-        <div className="dg-more">
-          <span className="dg-more-count">
-            <span className="tabular">{results.length}</span>
-            {total > results.length && (
-              <>
-                {" "}
-                / 총 <span className="tabular">{total.toLocaleString()}</span>
-              </>
-            )}
-            개
-          </span>
-          {page < pages && (
-            <button
-              className="btn-ghost"
-              onClick={loadMore}
-              disabled={loadingMore}
-            >
-              {loadingMore ? "불러오는 중…" : "더 보기"}
-            </button>
           )}
+        </>
+      )}
+    </div>
+  );
+}
+
+// One editorial row: lazily fetches its facet query, renders a horizontal strip.
+function DiscoveryRow({
+  bundle,
+  actions,
+}: {
+  bundle: DiscoveryBundle;
+  actions: CardActions;
+}) {
+  const [lps, setLps] = React.useState<LP[]>(
+    () => bundleCache.get(bundle.id) ?? [],
+  );
+  const [state, setState] = React.useState<Status>(
+    bundleCache.has(bundle.id) ? "done" : "idle",
+  );
+
+  React.useEffect(() => {
+    if (bundleCache.has(bundle.id)) return;
+    let alive = true;
+    setState("loading");
+    discoverReleases({ ...bundle.params, perPage: 16 })
+      .then((res) => {
+        if (!alive) return;
+        const seen = new Set<string>();
+        const mapped = res.results
+          .filter((r) => r.type === "release")
+          .map(searchResultToPartialLP)
+          // keep only ones with real cover art — a strip of generated
+          // placeholders reads as filler in the discovery context.
+          .filter((lp) => {
+            if (!lp.coverImage || seen.has(lp.id)) return false;
+            seen.add(lp.id);
+            return true;
+          })
+          .slice(0, 12);
+        bundleCache.set(bundle.id, mapped);
+        setLps(mapped);
+        setState("done");
+      })
+      .catch(() => alive && setState("error"));
+    return () => {
+      alive = false;
+    };
+  }, [bundle]);
+
+  // Quietly drop a row that errored or came back empty — discovery shouldn't
+  // surface API noise.
+  if (state === "error" || (state === "done" && lps.length === 0)) return null;
+
+  return (
+    <section className="discover-row">
+      <div className="discover-row-head">
+        <h3 className="discover-row-title">{bundle.title}</h3>
+        <p className="discover-row-copy">{bundle.copy}</p>
+      </div>
+      <div className="discover-strip">
+        {state === "loading" && lps.length === 0
+          ? Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="discover-skel" aria-hidden />
+            ))
+          : lps.map((lp) => (
+              <DgCard key={lp.id} lp={lp} actions={actions} compact />
+            ))}
+      </div>
+    </section>
+  );
+}
+
+// A single release card — cover opens detail; ＋/♡ save to shelf/wantlist.
+function DgCard({
+  lp,
+  actions,
+  compact,
+}: {
+  lp: LP;
+  actions: CardActions;
+  compact?: boolean;
+}) {
+  const added = actions.collectionIds.has(lp.id);
+  const wanted = actions.wantIds.has(lp.id);
+  const busy = actions.busyId === lp.id;
+  return (
+    <div className={compact ? "dg-card dg-card-compact" : "dg-card"}>
+      <button
+        className="dg-cover"
+        onClick={() => actions.onOpen(lp)}
+        aria-label={`${lp.title} 자세히 보기`}
+      >
+        <Cover lp={lp} size={compact ? 150 : 180} />
+        <EditionBadge edition={lp.edition} />
+      </button>
+      <div className="dg-meta">
+        <div className="dg-title" title={lp.title}>
+          {lp.title}
+        </div>
+        <div className="dg-artist">{lp.artist}</div>
+        <div className="dg-sub">
+          {lp.year ? <span className="tabular">{lp.year}</span> : null}
+          {lp.label ? (
+            <>
+              {lp.year ? <span className="dg-dot">·</span> : null}
+              <span className="dg-label">{lp.label}</span>
+            </>
+          ) : null}
+        </div>
+      </div>
+      {added || wanted ? (
+        <button className="dg-add" disabled>
+          {added ? "책장에 있음" : "갖고 싶음 ♡"}
+        </button>
+      ) : (
+        <div className="dg-actions">
+          <button
+            className="dg-add"
+            disabled={busy}
+            onClick={() => actions.onAdd(lp)}
+          >
+            {busy ? "가져오는 중…" : "＋ 책장"}
+          </button>
+          <button
+            className="dg-want"
+            disabled={busy}
+            aria-label="갖고 싶어요"
+            title="갖고 싶어요"
+            onClick={() => actions.onWant(lp)}
+          >
+            ♡
+          </button>
         </div>
       )}
     </div>
