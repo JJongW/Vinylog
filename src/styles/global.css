@@ -1754,6 +1754,17 @@
     .cur-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .cur-row-title { font: 500 15px/1.3 var(--font); color: var(--ink); letter-spacing: -0.012em; }
     .cur-row-artist { font-size: 12.5px; color: var(--ink-soft); }
+    /* Missing member: kept in the curation but no longer owned (ERD §9.3 #3). */
+    .cur-row.is-missing .cur-row-text { cursor: default; }
+    .cur-row.is-missing .cur-row-title,
+    .cur-row.is-missing .cur-row-artist { color: var(--ink-soft); }
+    .cur-row-missing-cover {
+      display: block;
+      width: 48px;
+      height: 48px;
+      border: .5px solid var(--rule);
+      background: var(--paper);
+    }
     .cur-row-ctl { display: flex; gap: 4px; }
     .cur-row-ctl button {
       appearance: none;

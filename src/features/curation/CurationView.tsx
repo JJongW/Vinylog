@@ -74,9 +74,13 @@ export function CurationView({
 
   // ── Curation detail ────────────────────────────────────────────────────────
   if (open) {
-    const items = open.lpIds
-      .map((id) => lpById.get(id))
-      .filter((x): x is LP => !!x);
+    // Keep every member: a curation references LPs by id (ERD §9.3 #3), so an LP
+    // soft-deleted from the library stays in the curation as an "미보유" member
+    // rather than silently vanishing. `lp` is null when it's no longer owned.
+    const members = open.lpIds.map((id) => ({
+      id,
+      lp: lpById.get(id) ?? null,
+    }));
     return (
       <div className="cur-detail">
         <button className="cur-back" onClick={() => setOpenId(null)}>
@@ -93,7 +97,7 @@ export function CurationView({
             {open.description && (
               <p className="cur-detail-desc">{open.description}</p>
             )}
-            <div className="cur-detail-count tabular">{items.length}장</div>
+            <div className="cur-detail-count tabular">{members.length}장</div>
           </div>
           <div className="cur-detail-actions">
             <button className="btn-ghost" onClick={() => setPicking(true)}>
@@ -117,7 +121,7 @@ export function CurationView({
           </div>
         </div>
 
-        {items.length === 0 ? (
+        {members.length === 0 ? (
           <div className="empty">
             <p>아직 담긴 LP가 없습니다.</p>
             <button className="btn-ghost" onClick={() => setPicking(true)}>
@@ -126,29 +130,43 @@ export function CurationView({
           </div>
         ) : (
           <ol className="cur-tracklist">
-            {items.map((lp, i) => (
-              <li key={lp.id} className="cur-row">
+            {members.map(({ id, lp }, i) => (
+              <li key={id} className={lp ? "cur-row" : "cur-row is-missing"}>
                 <span className="cur-row-n tabular">{i + 1}</span>
-                <button
-                  className="cur-row-cover"
-                  onClick={() => onOpenDetail(lp)}
-                  aria-label={lp.title}
-                >
-                  <Cover lp={lp} size={48} />
-                </button>
-                <button
-                  className="cur-row-text"
-                  onClick={() => onOpenDetail(lp)}
-                >
-                  <span className="cur-row-title">{lp.title}</span>
-                  <span className="cur-row-artist">{lp.artist}</span>
-                </button>
+                {lp ? (
+                  <>
+                    <button
+                      className="cur-row-cover"
+                      onClick={() => onOpenDetail(lp)}
+                      aria-label={lp.title}
+                    >
+                      <Cover lp={lp} size={48} />
+                    </button>
+                    <button
+                      className="cur-row-text"
+                      onClick={() => onOpenDetail(lp)}
+                    >
+                      <span className="cur-row-title">{lp.title}</span>
+                      <span className="cur-row-artist">{lp.artist}</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <span className="cur-row-cover cur-row-missing-cover" />
+                    <span className="cur-row-text">
+                      <span className="cur-row-title">미보유 음반</span>
+                      <span className="cur-row-artist">
+                        컬렉션에서 빠진 항목
+                      </span>
+                    </span>
+                  </>
+                )}
                 <div className="cur-row-ctl">
                   <button
                     aria-label="위로"
                     disabled={i === 0}
                     onClick={() => {
-                      moveLpInCuration(open.id, lp.id, -1);
+                      moveLpInCuration(open.id, id, -1);
                       refresh();
                     }}
                   >
@@ -156,9 +174,9 @@ export function CurationView({
                   </button>
                   <button
                     aria-label="아래로"
-                    disabled={i === items.length - 1}
+                    disabled={i === members.length - 1}
                     onClick={() => {
-                      moveLpInCuration(open.id, lp.id, 1);
+                      moveLpInCuration(open.id, id, 1);
                       refresh();
                     }}
                   >
@@ -167,7 +185,7 @@ export function CurationView({
                   <button
                     aria-label="제외"
                     onClick={() => {
-                      removeLpFromCuration(open.id, lp.id);
+                      removeLpFromCuration(open.id, id);
                       refresh();
                     }}
                   >

@@ -343,11 +343,22 @@ export default function App() {
   };
 
   // Soft delete — drop ownership but keep the journal trace (re-adding restores it).
+  // Offer an Undo toast: since the trace is kept, undo just puts the LP object
+  // back into the list it came from (owned ↔ wanted are mutually exclusive).
   const removeFromLibrary = (lp: LP) => {
+    const wasWanted = wantlist.some((p) => p.id === lp.id);
     setLps((prev) => prev.filter((p) => p.id !== lp.id));
     setWantlist((prev) => prev.filter((p) => p.id !== lp.id));
     setSelectedLp(null);
-    notify("컬렉션에서 뺐어요");
+    notify("컬렉션에서 뺐어요", {
+      label: "되돌리기",
+      run: () => {
+        const restore = (prev: LP[]) =>
+          prev.some((p) => p.id === lp.id) ? prev : [lp, ...prev];
+        if (wasWanted) setWantlist(restore);
+        else setLps(restore);
+      },
+    });
   };
 
   const markOwned = (lp: LP) => {
@@ -703,10 +714,7 @@ export default function App() {
           }
           onRemove={
             inCollection || inWantlist
-              ? () => {
-                  if (confirm(`"${selectedLp.title}"을(를) 컬렉션에서 뺄까요?`))
-                    removeFromLibrary(selectedLp);
-                }
+              ? () => removeFromLibrary(selectedLp)
               : undefined
           }
           onMarkOwned={inWantlist ? () => markOwned(selectedLp) : undefined}
