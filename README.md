@@ -96,7 +96,6 @@ The product is a Vite + React + TypeScript app (see `CLAUDE.md` for commands and
 - `colors_and_type.css` — tokens reference (CSS vars)
 - `preview/` — design-system cards
 - `SKILL.md` — agent skill manifest
-- `legacy/` — the original single-file prototype (`LP 책장.html`, `Vinylog (standalone-src).html`); kept for reference, not built
 
 ## Index
 - `README.md` (this file)
