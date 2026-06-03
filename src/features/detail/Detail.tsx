@@ -3,6 +3,7 @@
 
 import React from "react";
 import type { JournalEntry, LP } from "../../types";
+import { IconHeart, IconStar } from "../../components/icons";
 import {
   deriveMoods,
   getEntry,
@@ -368,7 +369,7 @@ export function Detail({
                           onJournalUpdate && onJournalUpdate();
                         }}
                       >
-                        ★
+                        <IconStar size={20} />
                       </span>
                     ))}
                   </div>
@@ -395,7 +396,7 @@ export function Detail({
             )}
             {onAddToWantlist && (
               <button className="btn-ghost" onClick={onAddToWantlist}>
-                ♡ 갖고 싶어요
+                <IconHeart /> 갖고 싶어요
               </button>
             )}
             {onMarkOwned && (

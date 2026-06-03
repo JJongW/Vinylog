@@ -17,6 +17,7 @@
       color: var(--ink, #2a1f14);
       background: var(--bg, #ece3d4);
       min-height: 100vh;
+      min-height: 100dvh; /* avoid mobile address-bar clipping (falls back to vh) */
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
       font-feature-settings: "ss03";
@@ -24,10 +25,13 @@
     button, input, select, textarea { font: inherit; color: inherit; }
     button { cursor: pointer; }
     a { color: inherit; cursor: pointer; }
+    /* Inline icon glyphs (♡ ★ ✓) sit on the text baseline like the char they replace. */
+    .ico { vertical-align: -0.14em; flex: none; }
 
     /* ───────────────────────────────────────────── App shell */
     .app {
       min-height: 100vh;
+      min-height: 100dvh; /* match body: use dynamic vh on mobile */
       display: flex;
       flex-direction: column;
       background: var(--bg);
@@ -702,6 +706,11 @@
     .spine.is-selected {
       transform: translateY(-22px);
     }
+    .spine:focus-visible {
+      outline: 2px solid var(--wood-high);
+      outline-offset: 2px;
+      z-index: 3;
+    }
     .spine-text {
       writing-mode: vertical-rl;
       transform: rotate(180deg);
@@ -904,6 +913,7 @@
       animation-timing-function: linear;
       animation-iteration-count: infinite;
       animation-play-state: paused;
+      will-change: transform; /* keep the continuous spin on the compositor */
     }
     .vinyl-disc.is-spinning {
       animation-play-state: running;
@@ -1513,7 +1523,7 @@
 
       /* Bigger tap targets for save controls. */
       .dg-add { padding: 9px 0; }
-      .dg-want { width: 44px; min-height: 40px; }
+      .dg-want { width: 44px; min-height: 44px; }
     }
 
     /* ═══════════════════════════════════════════════ Edition badge */
@@ -1588,6 +1598,7 @@
       transition: transform .15s cubic-bezier(.2,.7,.2,1);
     }
     .dg-cover:hover { transform: translateY(-3px); }
+    .dg-cover:focus-visible { outline: 2px solid var(--wood-1); outline-offset: 3px; }
     .dg-cover .cover { width: 100% !important; height: auto !important; aspect-ratio: 1; }
     .dg-cover .edition-badge {
       position: absolute;
@@ -1801,21 +1812,25 @@
     }
     .cur-pick:hover { opacity: .85; }
     .cur-pick.is-on { opacity: 1; box-shadow: 0 0 0 2px var(--wood-1); }
+    /* Selected badge: a wood-1 circle (::before) with a paper-colored check
+       (::after, an SVG masked so it inherits the theme's paper color). */
+    .cur-pick.is-on::before,
     .cur-pick.is-on::after {
-      content: "✓";
+      content: "";
       position: absolute;
       top: 4px;
       right: 5px;
-      font-size: 11px;
-      color: var(--paper);
-      background: var(--wood-1);
       width: 16px;
       height: 16px;
+    }
+    .cur-pick.is-on::before {
+      background: var(--wood-1);
       border-radius: 100px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1;
+    }
+    .cur-pick.is-on::after {
+      background: var(--paper);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 9px no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 9px no-repeat;
     }
 
     .cur-add-modal .form-inner, .cur-add-modal { }
@@ -2269,3 +2284,24 @@
       white-space: nowrap;
     }
     .account-hint { font-size: 11.5px; line-height: 1.45; color: var(--ink-soft); }
+
+    /* ═══════════════════════════════════════════════ Reduced motion
+       Honor prefers-reduced-motion: keep every interaction's RESULT (the cover
+       slides out, the disc "appears", toasts show) but strip the movement.
+       The signature vinyl spin + slide are the strongest motion here, so this
+       guard matters most for vestibular-sensitive users. */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+      /* The disc would otherwise spin forever; stop it outright. */
+      .vinyl-disc,
+      .vinyl-disc.is-spinning {
+        animation: none !important;
+      }
+    }
