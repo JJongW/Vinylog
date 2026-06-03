@@ -140,6 +140,37 @@ export function searchReleases(
   });
 }
 
+export interface DiscoverParams {
+  q?: string;
+  genre?: string;
+  style?: string;
+  year?: string | number;
+  country?: string;
+  page?: number;
+  perPage?: number;
+}
+
+/**
+ * Structured search for the 발견(Discovery) bundles — by genre/style/decade/
+ * country. Discogs has no real popularity ranking, so an editorial "bundle" is
+ * just a fixed facet query (see features/explore/discovery.ts).
+ */
+export function discoverReleases(
+  params: DiscoverParams,
+): Promise<DiscogsSearchResponse> {
+  return get<DiscogsSearchResponse>("/database/search", {
+    type: "release",
+    format: "Vinyl",
+    q: params.q,
+    genre: params.genre,
+    style: params.style,
+    year: params.year,
+    country: params.country,
+    page: params.page ?? 1,
+    per_page: params.perPage ?? 20,
+  });
+}
+
 export function getRelease(id: number): Promise<DiscogsRelease> {
   return get<DiscogsRelease>(`/releases/${id}`);
 }

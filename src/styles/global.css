@@ -64,7 +64,11 @@
       gap: 26px;
       justify-content: center;
     }
-    .hdr-nav a {
+    .hdr-nav a, .hdr-nav button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
       color: var(--ink-soft);
       font: 500 13.5px/1.3 var(--font);
       letter-spacing: -0.012em;
@@ -73,15 +77,16 @@
       transition: color .2s;
       white-space: nowrap;
     }
-    .hdr-nav a.is-active { color: var(--ink); }
-    .hdr-nav a.is-active::after {
+    .hdr-nav a.is-active, .hdr-nav button.is-active { color: var(--ink); }
+    .hdr-nav a.is-active::after, .hdr-nav button.is-active::after {
       content: "";
       position: absolute;
       left: 0; right: 0; bottom: -21px;
       height: 1px;
       background: var(--ink);
     }
-    .hdr-nav a:hover { color: var(--ink); }
+    .hdr-nav a:hover, .hdr-nav button:hover { color: var(--ink); }
+    .hdr-nav button:focus-visible { outline: 2px solid var(--wood-1); outline-offset: 3px; border-radius: 2px; }
     .hdr-actions {
       display: flex;
       align-items: center;
@@ -1482,6 +1487,35 @@
       .toolbar { grid-template-columns: 1fr; gap: 12px; }
     }
 
+    /* Phones: the header's wordmark + nav + actions overflow a single row, so
+       drop the nav to its own line and bump touch targets to ~44px. */
+    @media (max-width: 560px) {
+      .hdr {
+        grid-template-columns: 1fr auto;
+        gap: 12px 16px;
+        padding: 14px 16px 0;
+      }
+      .hdr-brand { grid-column: 1; grid-row: 1; }
+      .hdr-actions { grid-column: 2; grid-row: 1; gap: 12px; }
+      .hdr-nav {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-content: flex-start;
+        gap: 24px;
+      }
+      .hdr-nav a, .hdr-nav button { padding: 6px 0 12px; }
+      .hdr-nav a.is-active::after, .hdr-nav button.is-active::after { bottom: 0; }
+      .hdr-name { font-size: 27px; }
+
+      .toolbar { padding: 12px 16px; }
+      .main { padding: 20px 16px 48px; }
+      .dg-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 22px 14px; }
+
+      /* Bigger tap targets for save controls. */
+      .dg-add { padding: 9px 0; }
+      .dg-want { width: 44px; min-height: 40px; }
+    }
+
     /* ═══════════════════════════════════════════════ Edition badge */
     .edition-badge {
       font-family: var(--font);
@@ -1591,6 +1625,40 @@
     }
     .dg-add:hover:not(:disabled) { background: var(--wood-1); color: var(--paper); border-color: var(--wood-1); }
     .dg-add:disabled { color: var(--ink-soft); opacity: .6; }
+
+    /* 발견(Discovery) — editorial rows before search */
+    .discover { display: flex; flex-direction: column; gap: 34px; }
+    .discover-row { display: flex; flex-direction: column; gap: 14px; }
+    .discover-row-head { display: flex; flex-direction: column; gap: 2px; }
+    .discover-row-title {
+      margin: 0;
+      font: 600 17px/1.2 var(--font);
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .discover-row-copy { margin: 0; font-size: 12.5px; color: var(--ink-soft); }
+    .discover-strip {
+      display: flex;
+      gap: 18px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+    }
+    .discover-strip::-webkit-scrollbar { height: 6px; }
+    .discover-strip::-webkit-scrollbar-thumb {
+      background: var(--rule);
+      border-radius: 3px;
+    }
+    .dg-card-compact { flex: 0 0 150px; width: 150px; scroll-snap-align: start; }
+    .discover-skel {
+      flex: 0 0 150px;
+      width: 150px;
+      aspect-ratio: 1;
+      border-radius: 2px;
+      background: color-mix(in oklab, var(--ink) 6%, var(--paper));
+    }
 
     /* ═══════════════════════════════════════════════ 큐레이션 (Curation) */
     .cur-list-view, .cur-detail { display: flex; flex-direction: column; gap: 22px; }
@@ -1930,6 +1998,7 @@
       left: 0;
       opacity: 0.6;
     }
+    .shelf-caption-hint { margin-left: auto; color: var(--ink-soft); opacity: 0.7; }
     /* Hero: woven trace / observation line. */
     .hero-trace {
       margin-top: 10px;
@@ -2008,3 +2077,183 @@
     }
     .cur-cover-preview { flex: none; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
     .cur-cover-controls { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+    /* Profile — danger action (clear collection) */
+    .profile-danger {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: .5px solid var(--rule);
+    }
+    .profile-danger-btn {
+      appearance: none;
+      border: .5px solid color-mix(in oklab, #b4452e 50%, var(--rule));
+      background: transparent;
+      color: #b4452e;
+      border-radius: 2px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+    .profile-danger-btn:hover { background: color-mix(in oklab, #b4452e 10%, transparent); }
+    .profile-danger-hint { font-size: 11.5px; color: var(--ink-soft); }
+
+    /* ═══════════════════════════════════════════════ Shelf tabs (owned/wanted) */
+    .shelf-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 18px;
+      border-bottom: .5px solid var(--rule);
+    }
+    .shelf-tabs button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 8px 2px 12px;
+      margin-right: 18px;
+      font: 600 15px/1 var(--font);
+      letter-spacing: -0.014em;
+      color: var(--ink-soft);
+      position: relative;
+    }
+    .shelf-tabs button.is-active { color: var(--ink); }
+    .shelf-tabs button.is-active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 18px; bottom: -.5px;
+      height: 2px;
+      background: var(--wood-1);
+    }
+    .shelf-tab-n {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+      margin-left: 3px;
+    }
+
+    /* Explore — split ＋책장 / ♡ actions */
+    .dg-actions { display: flex; gap: 6px; margin-top: 2px; }
+    .dg-actions .dg-add { flex: 1; margin-top: 0; }
+    .dg-want {
+      appearance: none;
+      width: 34px;
+      flex: none;
+      border: .5px solid var(--rule);
+      background: transparent;
+      color: var(--ink-soft);
+      border-radius: 2px;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .dg-want:hover:not(:disabled) { color: var(--wood-1); border-color: color-mix(in oklab, var(--wood-1) 45%, var(--rule)); }
+
+    /* Detail — remove action */
+    .detail-remove { color: #b4452e; border-color: color-mix(in oklab, #b4452e 40%, var(--rule)); }
+    .detail-remove:hover { background: color-mix(in oklab, #b4452e 10%, transparent); }
+
+    /* ═══════════════════════════════════════════════ Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 18px;
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 100px;
+      box-shadow: 0 8px 28px rgba(0,0,0,.32);
+      font-size: 13.5px;
+      letter-spacing: -0.01em;
+      animation: toastIn .28s cubic-bezier(.2,.7,.2,1) both;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-action {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--paper);
+      font: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      white-space: nowrap;
+    }
+
+    /* ═══════════════════════════════════════════════ Login notice (logged out) */
+    .login-notice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 24px;
+      border-bottom: .5px solid var(--rule);
+      background: color-mix(in oklab, var(--wood-1) 7%, transparent);
+    }
+    .login-notice-msg {
+      font-size: 12.5px;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+      color: var(--ink-soft);
+    }
+    .login-notice-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+    .login-notice-cta {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 4px 2px;
+      font: 600 12.5px/1 var(--font);
+      letter-spacing: -0.012em;
+      color: var(--wood-1);
+      white-space: nowrap;
+    }
+    .login-notice-x {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      color: var(--ink-soft);
+      flex: none;
+    }
+    .login-notice-x:hover { color: var(--ink); }
+    @media (max-width: 640px) {
+      .login-notice { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 16px; }
+    }
+
+    /* Account section in the profile modal */
+    .profile-account { padding-top: 6px; }
+    .account-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .account-state { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .account-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #4a9e6a;
+      flex: none;
+    }
+    .account-email {
+      font-size: 13px;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .account-hint { font-size: 11.5px; line-height: 1.45; color: var(--ink-soft); }

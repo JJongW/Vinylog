@@ -5,14 +5,7 @@ import type { LP, PaletteId } from "./types";
 import { PALETTES } from "./theme/palettes";
 import { SAMPLE_LPS } from "./data/lps";
 import { ALL_MOODS, deriveMoods, getEntry, updateEntry } from "./lib/journal";
-import { useTweaks } from "./hooks/useTweaks";
 import { Select } from "./components/Select";
-import {
-  TweaksPanel,
-  TweakSection,
-  TweakSlider,
-  TweakButton,
-} from "./components/tweaks/TweaksPanel";
 import { Shelf } from "./features/shelf/Shelf";
 import { Detail } from "./features/detail/Detail";
 import { LPForm } from "./features/form/LPForm";
@@ -21,6 +14,8 @@ import { ExploreView } from "./features/explore/ExploreView";
 import { CurationView } from "./features/curation/CurationView";
 import { AddToCurationModal } from "./features/curation/AddToCurationModal";
 import { ProfileModal } from "./features/profile/ProfileModal";
+import { useAuth } from "./lib/auth";
+import { SNAPSHOT_APPLIED, emitStoreChange } from "./lib/snapshot";
 
 type View = "shelf" | "curation" | "explore";
 
@@ -47,7 +42,9 @@ const TWEAK_DEFAULTS: Tweaks = {
 type FormMode = { mode: "new" } | { mode: "edit"; lp: LP } | null;
 
 export default function App() {
-  const [t, setTweak] = useTweaks<Tweaks>(TWEAK_DEFAULTS);
+  // Shelf density / vinyl speed use fixed defaults (the old dev Tweaks panel
+  // was unreachable in the real app, so its controls are gone).
+  const t = TWEAK_DEFAULTS;
   // Theme is a user-facing profile setting (persisted), no longer a dev tweak.
   const [theme, setTheme] = React.useState<PaletteId>(() => {
     try {
@@ -57,6 +54,11 @@ export default function App() {
     }
   });
   const palette = PALETTES[theme] || PALETTES.walnut;
+
+  const auth = useAuth();
+  // Bumped after a cloud snapshot is applied, to force stores that read
+  // localStorage directly on render (e.g. curations) to re-read.
+  const [dataVersion, setDataVersion] = React.useState(0);
 
   const [lps, setLps] = React.useState<LP[]>(() => {
     try {
@@ -81,10 +83,55 @@ export default function App() {
   React.useEffect(() => {
     try {
       localStorage.setItem("lp-collection", JSON.stringify(lps));
+      emitStoreChange();
     } catch {
       /* ignore */
     }
   }, [lps]);
+
+  // Wantlist — LPs I want but don't own yet. Mirrors lps (owned) but separate.
+  const [wantlist, setWantlist] = React.useState<LP[]>(() => {
+    try {
+      const s = localStorage.getItem("lp-wantlist");
+      if (s) return JSON.parse(s) as LP[];
+    } catch {
+      /* ignore */
+    }
+    return [];
+  });
+  React.useEffect(() => {
+    try {
+      localStorage.setItem("lp-wantlist", JSON.stringify(wantlist));
+      emitStoreChange();
+    } catch {
+      /* ignore */
+    }
+  }, [wantlist]);
+
+  // After a cloud snapshot is pulled and written to localStorage, reload the
+  // in-memory state so the UI reflects the synced data.
+  React.useEffect(() => {
+    const reload = () => {
+      try {
+        const c = localStorage.getItem("lp-collection");
+        setLps(c ? (JSON.parse(c) as LP[]) : []);
+        const w = localStorage.getItem("lp-wantlist");
+        setWantlist(w ? (JSON.parse(w) as LP[]) : []);
+        const th = localStorage.getItem("lp-theme") as PaletteId | null;
+        if (th) setTheme(th);
+        const u = localStorage.getItem("lp-username");
+        if (u) setUserName(u);
+      } catch {
+        /* ignore */
+      }
+      setJournalTick((n) => n + 1);
+      setDataVersion((n) => n + 1);
+    };
+    window.addEventListener(SNAPSHOT_APPLIED, reload);
+    return () => window.removeEventListener(SNAPSHOT_APPLIED, reload);
+  }, []);
+
+  const [shelfTab, setShelfTab] = React.useState<"owned" | "wanted">("owned");
 
   const [query, setQuery] = React.useState("");
   const [genreFilter, setGenreFilter] = React.useState("all");
@@ -97,6 +144,37 @@ export default function App() {
   const [addToCurationLp, setAddToCurationLp] = React.useState<LP | null>(null);
   const [journalTick, setJournalTick] = React.useState(0); // bump to re-render when journal changes
   const [profileOpen, setProfileOpen] = React.useState(false);
+  const [noticeDismissed, setNoticeDismissed] = React.useState(() => {
+    try {
+      return localStorage.getItem("lp-login-notice-dismissed") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const dismissNotice = () => {
+    setNoticeDismissed(true);
+    try {
+      localStorage.setItem("lp-login-notice-dismissed", "1");
+    } catch {
+      /* ignore */
+    }
+  };
+  // Show the "log in or your data may be lost" notice only when cloud sync is
+  // configured and the user is resolved-but-logged-out, and hasn't dismissed it.
+  const showLoginNotice =
+    auth.enabled && auth.session === null && !noticeDismissed;
+
+  // Save/remove feedback toast (auto-dismiss).
+  const [toast, setToast] = React.useState<{
+    msg: string;
+    action?: { label: string; run: () => void };
+  } | null>(null);
+  const toastTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  const notify = (msg: string, action?: { label: string; run: () => void }) => {
+    setToast({ msg, action });
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 3400);
+  };
   const [userName, setUserName] = React.useState(() => {
     try {
       return localStorage.getItem("lp-username") || "정민";
@@ -112,9 +190,24 @@ export default function App() {
     try {
       localStorage.setItem("lp-username", n);
       localStorage.setItem("lp-theme", nextTheme);
+      emitStoreChange();
     } catch {
       /* ignore */
     }
+    setProfileOpen(false);
+  };
+
+  const clearCollection = () => {
+    if (
+      !confirm("컬렉션을 비우시겠습니까? 추가/편집한 내용이 모두 사라집니다.")
+    )
+      return;
+    try {
+      localStorage.removeItem("lp-collection");
+    } catch {
+      /* ignore */
+    }
+    setLps([]);
     setProfileOpen(false);
   };
 
@@ -130,8 +223,11 @@ export default function App() {
     return ["all", ...Array.from(set)];
   }, [lps]);
 
+  // The shelf shows owned (책장) or wanted (갖고 싶은) depending on the toggle.
+  const activeList = shelfTab === "wanted" ? wantlist : lps;
+
   const filteredLps = React.useMemo(() => {
-    const out = lps.filter((lp) => {
+    const out = activeList.filter((lp) => {
       if (genreFilter !== "all" && !lp.genre.includes(genreFilter))
         return false;
       if (labelFilter !== "all" && lp.label !== labelFilter) return false;
@@ -153,7 +249,7 @@ export default function App() {
     else if (sort === "year") out.sort((a, b) => a.year - b.year);
     else if (sort === "year-desc") out.sort((a, b) => b.year - a.year);
     return out;
-  }, [lps, query, genreFilter, labelFilter, moodFilter, sort]);
+  }, [activeList, query, genreFilter, labelFilter, moodFilter, sort]);
 
   const handleSave = (lp: LP, extras?: { reason?: string }) => {
     setLps((prev) => {
@@ -182,12 +278,65 @@ export default function App() {
     () => new Set(lps.map((l) => l.id)),
     [lps],
   );
+  const wantIds = React.useMemo(
+    () => new Set(wantlist.map((l) => l.id)),
+    [wantlist],
+  );
   const inCollection = !!selectedLp && collectionIds.has(selectedLp.id);
+  const inWantlist = !!selectedLp && wantIds.has(selectedLp.id);
+
+  const stampAddedAt = (lp: LP) => {
+    if (!getEntry(lp.id).addedAt)
+      updateEntry(lp.id, { addedAt: new Date().toISOString() });
+  };
 
   const addToCollection = (lp: LP) => {
     setLps((prev) => (prev.some((p) => p.id === lp.id) ? prev : [lp, ...prev]));
-    if (!getEntry(lp.id).addedAt)
-      updateEntry(lp.id, { addedAt: new Date().toISOString() });
+    setWantlist((prev) => prev.filter((p) => p.id !== lp.id));
+    stampAddedAt(lp);
+    notify("책장에 담았어요", {
+      label: "책장 보기",
+      run: () => {
+        setView("shelf");
+        setShelfTab("owned");
+      },
+    });
+  };
+
+  const addToWantlist = (lp: LP) => {
+    setWantlist((prev) =>
+      prev.some((p) => p.id === lp.id) ? prev : [lp, ...prev],
+    );
+    setLps((prev) => prev.filter((p) => p.id !== lp.id));
+    stampAddedAt(lp);
+    notify("갖고 싶은 목록에 담았어요", {
+      label: "목록 보기",
+      run: () => {
+        setView("shelf");
+        setShelfTab("wanted");
+      },
+    });
+  };
+
+  // Soft delete — drop ownership but keep the journal trace (re-adding restores it).
+  const removeFromLibrary = (lp: LP) => {
+    setLps((prev) => prev.filter((p) => p.id !== lp.id));
+    setWantlist((prev) => prev.filter((p) => p.id !== lp.id));
+    setSelectedLp(null);
+    notify("컬렉션에서 뺐어요");
+  };
+
+  const markOwned = (lp: LP) => {
+    setWantlist((prev) => prev.filter((p) => p.id !== lp.id));
+    setLps((prev) => (prev.some((p) => p.id === lp.id) ? prev : [lp, ...prev]));
+    stampAddedAt(lp);
+    notify("책장으로 옮겼어요", {
+      label: "책장 보기",
+      run: () => {
+        setView("shelf");
+        setShelfTab("owned");
+      },
+    });
   };
 
   // Apply CSS vars to the root from palette only — typography is unified Pretendard.
@@ -216,8 +365,10 @@ export default function App() {
 
         <nav className="hdr-nav">
           {NAV.map((n) => (
-            <a
+            <button
               key={n.id}
+              type="button"
+              aria-current={view === n.id ? "page" : undefined}
               className={view === n.id ? "is-active" : ""}
               onClick={() => {
                 setView(n.id);
@@ -225,7 +376,7 @@ export default function App() {
               }}
             >
               {n.label}
-            </a>
+            </button>
           ))}
         </nav>
 
@@ -246,6 +397,39 @@ export default function App() {
           </button>
         </div>
       </header>
+
+      {showLoginNotice && (
+        <div className="login-notice" role="status">
+          <span className="login-notice-msg">
+            로그인하지 않으면 컬렉션이 이 브라우저에만 저장돼, 캐시를 지우거나
+            다른 기기에서 열면 사라질 수 있어요.
+          </span>
+          <div className="login-notice-actions">
+            <button
+              type="button"
+              className="login-notice-cta"
+              onClick={() => auth.signInWithGoogle()}
+            >
+              구글로 로그인 →
+            </button>
+            <button
+              type="button"
+              className="login-notice-x"
+              onClick={dismissNotice}
+              aria-label="공지 닫기"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16">
+                <path
+                  d="M4 4l8 8M12 4l-8 8"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
 
       {view === "shelf" && (
         <div className="toolbar">
@@ -331,7 +515,7 @@ export default function App() {
 
           <div className="toolbar-count">
             <strong>{filteredLps.length}</strong>
-            <span>장 · 총 {lps.length}장 보관 중</span>
+            <span>장 · 총 {activeList.length}장</span>
           </div>
         </div>
       )}
@@ -340,33 +524,70 @@ export default function App() {
         {view === "explore" && (
           <ExploreView
             collectionIds={collectionIds}
+            wantIds={wantIds}
             onOpenDetail={(lp) => setSelectedLp(lp)}
             onAddToCollection={(lp) => addToCollection(lp)}
+            onAddToWantlist={(lp) => addToWantlist(lp)}
           />
         )}
         {view === "curation" && (
-          <CurationView lps={lps} onOpenDetail={(lp) => setSelectedLp(lp)} />
+          <CurationView
+            key={dataVersion}
+            lps={lps}
+            onOpenDetail={(lp) => setSelectedLp(lp)}
+          />
         )}
         {view === "shelf" && (
           <>
-            <HeroCard
-              key={journalTick}
-              lps={lps}
-              userName={userName}
-              onPick={(lp) => setSelectedLp(lp)}
-            />
+            <div className="shelf-tabs" role="tablist">
+              <button
+                role="tab"
+                aria-selected={shelfTab === "owned"}
+                className={shelfTab === "owned" ? "is-active" : ""}
+                onClick={() => setShelfTab("owned")}
+              >
+                내 책장{" "}
+                <span className="shelf-tab-n tabular">{lps.length}</span>
+              </button>
+              <button
+                role="tab"
+                aria-selected={shelfTab === "wanted"}
+                className={shelfTab === "wanted" ? "is-active" : ""}
+                onClick={() => setShelfTab("wanted")}
+              >
+                갖고 싶은{" "}
+                <span className="shelf-tab-n tabular">{wantlist.length}</span>
+              </button>
+            </div>
+
+            {shelfTab === "owned" && (
+              <HeroCard
+                key={journalTick}
+                lps={lps}
+                userName={userName}
+                onPick={(lp) => setSelectedLp(lp)}
+              />
+            )}
 
             <div className="shelf-section">
               <CollectionHead
-                name={`${userName}의 책장`}
-                count={lps.length}
+                name={
+                  shelfTab === "wanted"
+                    ? "갖고 싶은 목록"
+                    : `${userName}의 책장`
+                }
+                count={activeList.length}
                 shown={filteredLps.length}
                 filterLabel={moodFilter !== "all" ? moodFilter : null}
               />
 
-              {lps.length === 0 ? (
+              {activeList.length === 0 ? (
                 <div className="empty">
-                  <p>아직 책장이 비어 있어요.</p>
+                  <p>
+                    {shelfTab === "wanted"
+                      ? "아직 갖고 싶은 LP가 없어요."
+                      : "아직 책장이 비어 있어요."}
+                  </p>
                   <button
                     className="btn-primary"
                     onClick={() => setView("explore")}
@@ -411,24 +632,36 @@ export default function App() {
           lp={selectedLp}
           vinylSpeed={t.vinylSpeed}
           onClose={() => setSelectedLp(null)}
+          onJournalUpdate={() => setJournalTick((n) => n + 1)}
           onEdit={
-            inCollection
+            inCollection || inWantlist
               ? () => {
                   setFormMode({ mode: "edit", lp: selectedLp });
                   setSelectedLp(null);
                 }
               : undefined
           }
-          onJournalUpdate={() => setJournalTick((n) => n + 1)}
           onAddToCuration={
             inCollection ? () => setAddToCurationLp(selectedLp) : undefined
           }
-          onAddToCollection={
-            inCollection
-              ? undefined
-              : () => {
-                  addToCollection(selectedLp);
+          onRemove={
+            inCollection || inWantlist
+              ? () => {
+                  if (confirm(`"${selectedLp.title}"을(를) 컬렉션에서 뺄까요?`))
+                    removeFromLibrary(selectedLp);
                 }
+              : undefined
+          }
+          onMarkOwned={inWantlist ? () => markOwned(selectedLp) : undefined}
+          onAddToCollection={
+            !inCollection && !inWantlist
+              ? () => addToCollection(selectedLp)
+              : undefined
+          }
+          onAddToWantlist={
+            !inCollection && !inWantlist
+              ? () => addToWantlist(selectedLp)
+              : undefined
           }
         />
       )}
@@ -445,7 +678,18 @@ export default function App() {
           name={userName}
           theme={theme}
           onSave={saveProfile}
+          onClearCollection={clearCollection}
           onClose={() => setProfileOpen(false)}
+          account={
+            auth.enabled
+              ? {
+                  email: auth.email,
+                  pending: auth.session === undefined,
+                  onSignIn: () => auth.signInWithGoogle(),
+                  onSignOut: () => auth.signOut(),
+                }
+              : undefined
+          }
         />
       )}
 
@@ -457,57 +701,22 @@ export default function App() {
         />
       )}
 
-      <TweaksPanel>
-        <TweakSection label="책장" />
-        <TweakSlider
-          label="LP 한 줄에"
-          value={t.columns}
-          min={18}
-          max={60}
-          step={1}
-          unit="장"
-          onChange={(v) => setTweak("columns", v)}
-        />
-        <TweakSlider
-          label="책장 높이"
-          value={t.shelfHeight}
-          min={160}
-          max={300}
-          step={10}
-          unit="px"
-          onChange={(v) => setTweak("shelfHeight", v)}
-        />
-
-        <TweakSection label="LP 애니메이션" />
-        <TweakSlider
-          label="회전 1바퀴 시간"
-          value={t.vinylSpeed}
-          min={2}
-          max={12}
-          step={0.5}
-          unit="초"
-          onChange={(v) => setTweak("vinylSpeed", v)}
-        />
-
-        <TweakSection label="기타" />
-        <TweakButton
-          label="컬렉션 비우기"
-          onClick={() => {
-            if (
-              confirm(
-                "컬렉션을 비우시겠습니까? 추가/편집한 내용이 모두 사라집니다.",
-              )
-            ) {
-              try {
-                localStorage.removeItem("lp-collection");
-              } catch {
-                /* ignore */
-              }
-              setLps([]);
-            }
-          }}
-        />
-      </TweaksPanel>
+      {toast && (
+        <div className="toast" role="status">
+          <span className="toast-msg">{toast.msg}</span>
+          {toast.action && (
+            <button
+              className="toast-action"
+              onClick={() => {
+                toast.action!.run();
+                setToast(null);
+              }}
+            >
+              {toast.action.label} →
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
