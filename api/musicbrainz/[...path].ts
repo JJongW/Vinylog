@@ -9,10 +9,27 @@
 
 const UA = "Vinylog/0.1 +https://github.com/JJongW/Vinylog";
 
+// See api/discogs for why we read req.query (the vercel.json rewrite delivers the
+// path segments in req.query.path; other keys are the caller's query).
+function buildTarget(req: any, origin: string, prefix: string): string {
+  const q = req.query || {};
+  const raw = q[prefix];
+  const segs = (Array.isArray(raw) ? raw : raw ? [raw] : [])
+    .flatMap((s: string) => String(s).split("/"))
+    .filter(Boolean);
+  const sub = segs.length ? "/" + segs.join("/") : "";
+  const search = new URLSearchParams();
+  for (const [k, v] of Object.entries(q)) {
+    if (k === prefix) continue;
+    if (Array.isArray(v)) v.forEach((x) => search.append(k, String(x)));
+    else if (v != null) search.append(k, String(v));
+  }
+  const qs = search.toString();
+  return `${origin}${sub}${qs ? "?" + qs : ""}`;
+}
+
 export default async function handler(req: any, res: any) {
-  const incoming = new URL(req.url, "http://localhost");
-  const path = incoming.pathname.replace(/^\/api\/musicbrainz/, "");
-  const target = `https://musicbrainz.org${path}${incoming.search}`;
+  const target = buildTarget(req, "https://musicbrainz.org", "path");
 
   try {
     const upstream = await fetch(target, {
@@ -20,9 +37,14 @@ export default async function handler(req: any, res: any) {
     });
     const body = await upstream.text();
     res.status(upstream.status);
-    res.setHeader("content-type", upstream.headers.get("content-type") || "application/json");
+    res.setHeader(
+      "content-type",
+      upstream.headers.get("content-type") || "application/json",
+    );
     res.send(body);
   } catch (err) {
-    res.status(502).json({ error: "musicbrainz_proxy_failed", detail: String(err) });
+    res
+      .status(502)
+      .json({ error: "musicbrainz_proxy_failed", detail: String(err) });
   }
 }

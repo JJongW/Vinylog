@@ -27,12 +27,32 @@ function authHeader(): string {
   return "";
 }
 
+// Build the upstream sub-path + query from req.query. On Vercel this function is
+// reached via the vercel.json rewrite (/api/discogs/:path* → …/[...path]), which
+// delivers the path segments in `req.query.path`; every other query key is the
+// caller's own and must be forwarded. (Reading req.query instead of req.url keeps
+// it correct regardless of how the rewrite presents the URL.)
+function buildTarget(req: any, origin: string, prefix: string): string {
+  const q = req.query || {};
+  const raw = q[prefix];
+  const segs = (Array.isArray(raw) ? raw : raw ? [raw] : [])
+    .flatMap((s: string) => String(s).split("/"))
+    .filter(Boolean);
+  const sub = segs.length ? "/" + segs.join("/") : "";
+  const search = new URLSearchParams();
+  for (const [k, v] of Object.entries(q)) {
+    if (k === prefix) continue;
+    if (Array.isArray(v)) v.forEach((x) => search.append(k, String(x)));
+    else if (v != null) search.append(k, String(v));
+  }
+  const qs = search.toString();
+  return `${origin}${sub}${qs ? "?" + qs : ""}`;
+}
+
 export default async function handler(req: any, res: any) {
   const auth = authHeader();
 
-  const incoming = new URL(req.url, "http://localhost");
-  const path = incoming.pathname.replace(/^\/api\/discogs/, "");
-  const target = `https://api.discogs.com${path}${incoming.search}`;
+  const target = buildTarget(req, "https://api.discogs.com", "path");
 
   try {
     const upstream = await fetch(target, {

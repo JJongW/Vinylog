@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/api/discogs/:path*", "destination": "/api/discogs/[...path]" },
+    {
+      "source": "/api/musicbrainz/:path*",
+      "destination": "/api/musicbrainz/[...path]"
+    }
+  ]
+}
