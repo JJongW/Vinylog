@@ -2203,6 +2203,7 @@
       letter-spacing: -0.01em;
       color: var(--ink-soft);
     }
+    .login-notice-msg strong { color: var(--ink); font-weight: 600; }
     .login-notice-actions {
       display: flex;
       align-items: center;

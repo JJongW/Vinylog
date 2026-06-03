@@ -159,10 +159,21 @@ export default function App() {
       /* ignore */
     }
   };
-  // Show the "log in or your data may be lost" notice only when cloud sync is
-  // configured and the user is resolved-but-logged-out, and hasn't dismissed it.
-  const showLoginNotice =
-    auth.enabled && auth.session === null && !noticeDismissed;
+  const [profileHintDismissed, setProfileHintDismissed] = React.useState(() => {
+    try {
+      return localStorage.getItem("lp-profile-hint-dismissed") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const dismissProfileHint = () => {
+    setProfileHintDismissed(true);
+    try {
+      localStorage.setItem("lp-profile-hint-dismissed", "1");
+    } catch {
+      /* ignore */
+    }
+  };
 
   // Save/remove feedback toast (auto-dismiss).
   const [toast, setToast] = React.useState<{
@@ -177,11 +188,24 @@ export default function App() {
   };
   const [userName, setUserName] = React.useState(() => {
     try {
-      return localStorage.getItem("lp-username") || "정민";
+      return localStorage.getItem("lp-username") || "익명";
     } catch {
-      return "정민";
+      return "익명";
     }
   });
+
+  // A new visitor shows as "익명" until they set a name. Nudge them to the
+  // profile (where both name and theme live) first; the login notice waits its
+  // turn so the two banners never stack.
+  const showProfileHint = userName === "익명" && !profileHintDismissed;
+  // Show the "log in or your data may be lost" notice only when cloud sync is
+  // configured and the user is resolved-but-logged-out, hasn't dismissed it,
+  // and the profile hint isn't currently taking the slot.
+  const showLoginNotice =
+    auth.enabled &&
+    auth.session === null &&
+    !noticeDismissed &&
+    !showProfileHint;
 
   const saveProfile = (name: string, nextTheme: PaletteId) => {
     const n = name.trim() || "나";
@@ -397,6 +421,39 @@ export default function App() {
           </button>
         </div>
       </header>
+
+      {showProfileHint && (
+        <div className="login-notice" role="status">
+          <span className="login-notice-msg">
+            지금은 <strong>익명</strong>으로 표시돼요. 이름과 테마 색은 오른쪽
+            위 프로필(아바타)에서 바꿀 수 있어요.
+          </span>
+          <div className="login-notice-actions">
+            <button
+              type="button"
+              className="login-notice-cta"
+              onClick={() => setProfileOpen(true)}
+            >
+              프로필 열기 →
+            </button>
+            <button
+              type="button"
+              className="login-notice-x"
+              onClick={dismissProfileHint}
+              aria-label="안내 닫기"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16">
+                <path
+                  d="M4 4l8 8M12 4l-8 8"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
 
       {showLoginNotice && (
         <div className="login-notice" role="status">
