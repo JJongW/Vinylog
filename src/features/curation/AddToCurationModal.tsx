@@ -9,6 +9,7 @@ import {
   listCurations,
   removeLpFromCuration,
 } from "../../lib/curations";
+import { IconCheck } from "../../components/icons";
 
 export function AddToCurationModal({ lp, onClose }: { lp: LP; onClose: () => void }) {
   const [tick, setTick] = React.useState(0);
@@ -59,7 +60,13 @@ export function AddToCurationModal({ lp, onClose }: { lp: LP; onClose: () => voi
                         refresh();
                       }}
                     >
-                      {has ? "담김 ✓" : "＋ 담기"}
+                      {has ? (
+                        <>
+                          담김 <IconCheck size={12} />
+                        </>
+                      ) : (
+                        "＋ 담기"
+                      )}
                     </button>
                   </li>
                 );

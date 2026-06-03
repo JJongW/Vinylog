@@ -14,6 +14,7 @@ import {
 } from "../../lib/discogs";
 import { Cover } from "../cover/Cover";
 import { EditionBadge } from "../../components/EditionBadge";
+import { IconHeart } from "../../components/icons";
 import { fallbackCoverImage } from "../../lib/coverart";
 import { DISCOVERY_BUNDLES, type DiscoveryBundle } from "./discovery";
 
@@ -362,7 +363,13 @@ function DgCard({
       </div>
       {added || wanted ? (
         <button className="dg-add" disabled>
-          {added ? "책장에 있음" : "갖고 싶음 ♡"}
+          {added ? (
+            "책장에 있음"
+          ) : (
+            <>
+              갖고 싶음 <IconHeart size={13} />
+            </>
+          )}
         </button>
       ) : (
         <div className="dg-actions">
@@ -380,7 +387,7 @@ function DgCard({
             title="갖고 싶어요"
             onClick={() => actions.onWant(lp)}
           >
-            ♡
+            <IconHeart size={16} />
           </button>
         </div>
       )}

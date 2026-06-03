@@ -25,6 +25,8 @@
     button, input, select, textarea { font: inherit; color: inherit; }
     button { cursor: pointer; }
     a { color: inherit; cursor: pointer; }
+    /* Inline icon glyphs (♡ ★ ✓) sit on the text baseline like the char they replace. */
+    .ico { vertical-align: -0.14em; flex: none; }
 
     /* ───────────────────────────────────────────── App shell */
     .app {
@@ -1799,21 +1801,25 @@
     }
     .cur-pick:hover { opacity: .85; }
     .cur-pick.is-on { opacity: 1; box-shadow: 0 0 0 2px var(--wood-1); }
+    /* Selected badge: a wood-1 circle (::before) with a paper-colored check
+       (::after, an SVG masked so it inherits the theme's paper color). */
+    .cur-pick.is-on::before,
     .cur-pick.is-on::after {
-      content: "✓";
+      content: "";
       position: absolute;
       top: 4px;
       right: 5px;
-      font-size: 11px;
-      color: var(--paper);
-      background: var(--wood-1);
       width: 16px;
       height: 16px;
+    }
+    .cur-pick.is-on::before {
+      background: var(--wood-1);
       border-radius: 100px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1;
+    }
+    .cur-pick.is-on::after {
+      background: var(--paper);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 9px no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 9px no-repeat;
     }
 
     .cur-add-modal .form-inner, .cur-add-modal { }
