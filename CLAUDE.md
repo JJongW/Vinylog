@@ -69,7 +69,3 @@ Vite + React 18 + TypeScript, **feature-based** layout. Entry: `index.html` → 
 - **Covers:** real Discogs art is now shown when available (this supersedes the prototype's "generated/abstract only" stance); the generated layouts remain the fallback. Edition badges are hairline outlines, never filled (한정반 gets the wood accent).
 
 When adding a *generated* cover layout, extend `CoverKind` in `types.ts`, add a `case` in `Cover.tsx`, and register it in `LPForm`'s `COVER_KINDS`.
-
-## Legacy
-
-`legacy/` holds the original single-file prototype (browser-Babel React with `window.*` globals) that this app was migrated from. It is not part of the build and its script references are stale — keep it only as a visual/behavioral reference.
