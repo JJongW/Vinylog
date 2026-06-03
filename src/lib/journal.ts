@@ -3,6 +3,7 @@
 // in localStorage under JOURNAL_KEY.
 
 import type { JournalEntry, LP } from "../types";
+import { emitStoreChange } from "./snapshot";
 
 const JOURNAL_KEY = "lp-journal-v1";
 
@@ -19,6 +20,7 @@ function readJournal(): JournalStore {
 function writeJournal(j: JournalStore): void {
   try {
     localStorage.setItem(JOURNAL_KEY, JSON.stringify(j));
+    emitStoreChange();
   } catch {
     /* ignore quota / privacy-mode errors */
   }
@@ -37,7 +39,10 @@ export function getEntry(lpId: string): JournalEntry {
   );
 }
 
-export function updateEntry(lpId: string, patch: Partial<JournalEntry>): JournalEntry {
+export function updateEntry(
+  lpId: string,
+  patch: Partial<JournalEntry>,
+): JournalEntry {
   const j = readJournal();
   j[lpId] = { ...getEntry(lpId), ...patch };
   writeJournal(j);
@@ -102,7 +107,9 @@ export function todaysPick(lps: LP[]): LP | null {
   else if (hour < 21) preferred = ["혼자", "위로", "그리움"];
   else preferred = ["깊은 밤", "몰입", "고요"];
 
-  const matches = lps.filter((lp) => deriveMoods(lp).some((m) => preferred.includes(m)));
+  const matches = lps.filter((lp) =>
+    deriveMoods(lp).some((m) => preferred.includes(m)),
+  );
   const candidates = matches.length ? matches : lps;
 
   const today = new Date();

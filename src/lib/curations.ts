@@ -2,6 +2,7 @@
 // Mirrors the journal lib's pattern: plain functions over a localStorage store.
 
 import type { Cover, Curation } from "../types";
+import { emitStoreChange } from "./snapshot";
 
 const CURATIONS_KEY = "lp-curations-v1";
 
@@ -17,6 +18,7 @@ function read(): Curation[] {
 function write(list: Curation[]): void {
   try {
     localStorage.setItem(CURATIONS_KEY, JSON.stringify(list));
+    emitStoreChange();
   } catch {
     /* ignore */
   }

@@ -6,18 +6,29 @@ import React from "react";
 import type { PaletteId } from "../../types";
 import { PALETTES, PALETTE_ORDER } from "../../theme/palettes";
 
+interface Account {
+  /** signed-in email, or null when logged out */
+  email: string | null;
+  /** session still resolving */
+  pending: boolean;
+  onSignIn: () => void;
+  onSignOut: () => void;
+}
+
 export function ProfileModal({
   name,
   theme,
   onSave,
   onClearCollection,
   onClose,
+  account,
 }: {
   name: string;
   theme: PaletteId;
   onSave: (name: string, theme: PaletteId) => void;
   onClearCollection?: () => void;
   onClose: () => void;
+  account?: Account;
 }) {
   const [draft, setDraft] = React.useState(name);
   const [pick, setPick] = React.useState<PaletteId>(theme);
@@ -113,6 +124,42 @@ export function ProfileModal({
           <p className="profile-hint">
             이름은 책장 제목·인사·아바타에, 테마는 앱 전체 색에 적용됩니다.
           </p>
+
+          {account && (
+            <div className="field-section profile-account">
+              <h3>계정</h3>
+              {account.email ? (
+                <div className="account-row">
+                  <div className="account-state">
+                    <span className="account-dot" aria-hidden />
+                    <span className="account-email">{account.email}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    onClick={account.onSignOut}
+                  >
+                    로그아웃
+                  </button>
+                </div>
+              ) : (
+                <div className="account-row">
+                  <span className="account-hint">
+                    로그인하면 컬렉션이 클라우드에 저장돼 다른 기기에서도
+                    이어집니다.
+                  </span>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={account.onSignIn}
+                    disabled={account.pending}
+                  >
+                    구글로 로그인
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
 
           {onClearCollection && (
             <div className="profile-danger">

@@ -2186,3 +2186,74 @@
       text-underline-offset: 2px;
       white-space: nowrap;
     }
+
+    /* ═══════════════════════════════════════════════ Login notice (logged out) */
+    .login-notice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 24px;
+      border-bottom: .5px solid var(--rule);
+      background: color-mix(in oklab, var(--wood-1) 7%, transparent);
+    }
+    .login-notice-msg {
+      font-size: 12.5px;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+      color: var(--ink-soft);
+    }
+    .login-notice-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+    .login-notice-cta {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 4px 2px;
+      font: 600 12.5px/1 var(--font);
+      letter-spacing: -0.012em;
+      color: var(--wood-1);
+      white-space: nowrap;
+    }
+    .login-notice-x {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      color: var(--ink-soft);
+      flex: none;
+    }
+    .login-notice-x:hover { color: var(--ink); }
+    @media (max-width: 640px) {
+      .login-notice { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 16px; }
+    }
+
+    /* Account section in the profile modal */
+    .profile-account { padding-top: 6px; }
+    .account-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .account-state { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .account-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #4a9e6a;
+      flex: none;
+    }
+    .account-email {
+      font-size: 13px;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .account-hint { font-size: 11.5px; line-height: 1.45; color: var(--ink-soft); }

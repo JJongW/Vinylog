@@ -14,6 +14,8 @@ import { ExploreView } from "./features/explore/ExploreView";
 import { CurationView } from "./features/curation/CurationView";
 import { AddToCurationModal } from "./features/curation/AddToCurationModal";
 import { ProfileModal } from "./features/profile/ProfileModal";
+import { useAuth } from "./lib/auth";
+import { SNAPSHOT_APPLIED, emitStoreChange } from "./lib/snapshot";
 
 type View = "shelf" | "curation" | "explore";
 
@@ -53,6 +55,11 @@ export default function App() {
   });
   const palette = PALETTES[theme] || PALETTES.walnut;
 
+  const auth = useAuth();
+  // Bumped after a cloud snapshot is applied, to force stores that read
+  // localStorage directly on render (e.g. curations) to re-read.
+  const [dataVersion, setDataVersion] = React.useState(0);
+
   const [lps, setLps] = React.useState<LP[]>(() => {
     try {
       const saved = localStorage.getItem("lp-collection");
@@ -76,6 +83,7 @@ export default function App() {
   React.useEffect(() => {
     try {
       localStorage.setItem("lp-collection", JSON.stringify(lps));
+      emitStoreChange();
     } catch {
       /* ignore */
     }
@@ -94,10 +102,34 @@ export default function App() {
   React.useEffect(() => {
     try {
       localStorage.setItem("lp-wantlist", JSON.stringify(wantlist));
+      emitStoreChange();
     } catch {
       /* ignore */
     }
   }, [wantlist]);
+
+  // After a cloud snapshot is pulled and written to localStorage, reload the
+  // in-memory state so the UI reflects the synced data.
+  React.useEffect(() => {
+    const reload = () => {
+      try {
+        const c = localStorage.getItem("lp-collection");
+        setLps(c ? (JSON.parse(c) as LP[]) : []);
+        const w = localStorage.getItem("lp-wantlist");
+        setWantlist(w ? (JSON.parse(w) as LP[]) : []);
+        const th = localStorage.getItem("lp-theme") as PaletteId | null;
+        if (th) setTheme(th);
+        const u = localStorage.getItem("lp-username");
+        if (u) setUserName(u);
+      } catch {
+        /* ignore */
+      }
+      setJournalTick((n) => n + 1);
+      setDataVersion((n) => n + 1);
+    };
+    window.addEventListener(SNAPSHOT_APPLIED, reload);
+    return () => window.removeEventListener(SNAPSHOT_APPLIED, reload);
+  }, []);
 
   const [shelfTab, setShelfTab] = React.useState<"owned" | "wanted">("owned");
 
@@ -112,6 +144,25 @@ export default function App() {
   const [addToCurationLp, setAddToCurationLp] = React.useState<LP | null>(null);
   const [journalTick, setJournalTick] = React.useState(0); // bump to re-render when journal changes
   const [profileOpen, setProfileOpen] = React.useState(false);
+  const [noticeDismissed, setNoticeDismissed] = React.useState(() => {
+    try {
+      return localStorage.getItem("lp-login-notice-dismissed") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const dismissNotice = () => {
+    setNoticeDismissed(true);
+    try {
+      localStorage.setItem("lp-login-notice-dismissed", "1");
+    } catch {
+      /* ignore */
+    }
+  };
+  // Show the "log in or your data may be lost" notice only when cloud sync is
+  // configured and the user is resolved-but-logged-out, and hasn't dismissed it.
+  const showLoginNotice =
+    auth.enabled && auth.session === null && !noticeDismissed;
 
   // Save/remove feedback toast (auto-dismiss).
   const [toast, setToast] = React.useState<{
@@ -139,6 +190,7 @@ export default function App() {
     try {
       localStorage.setItem("lp-username", n);
       localStorage.setItem("lp-theme", nextTheme);
+      emitStoreChange();
     } catch {
       /* ignore */
     }
@@ -346,6 +398,39 @@ export default function App() {
         </div>
       </header>
 
+      {showLoginNotice && (
+        <div className="login-notice" role="status">
+          <span className="login-notice-msg">
+            로그인하지 않으면 컬렉션이 이 브라우저에만 저장돼, 캐시를 지우거나
+            다른 기기에서 열면 사라질 수 있어요.
+          </span>
+          <div className="login-notice-actions">
+            <button
+              type="button"
+              className="login-notice-cta"
+              onClick={() => auth.signInWithGoogle()}
+            >
+              구글로 로그인 →
+            </button>
+            <button
+              type="button"
+              className="login-notice-x"
+              onClick={dismissNotice}
+              aria-label="공지 닫기"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16">
+                <path
+                  d="M4 4l8 8M12 4l-8 8"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
+
       {view === "shelf" && (
         <div className="toolbar">
           <div className="toolbar-search">
@@ -446,7 +531,11 @@ export default function App() {
           />
         )}
         {view === "curation" && (
-          <CurationView lps={lps} onOpenDetail={(lp) => setSelectedLp(lp)} />
+          <CurationView
+            key={dataVersion}
+            lps={lps}
+            onOpenDetail={(lp) => setSelectedLp(lp)}
+          />
         )}
         {view === "shelf" && (
           <>
@@ -591,6 +680,16 @@ export default function App() {
           onSave={saveProfile}
           onClearCollection={clearCollection}
           onClose={() => setProfileOpen(false)}
+          account={
+            auth.enabled
+              ? {
+                  email: auth.email,
+                  pending: auth.session === undefined,
+                  onSignIn: () => auth.signInWithGoogle(),
+                  onSignOut: () => auth.signOut(),
+                }
+              : undefined
+          }
         />
       )}
 
