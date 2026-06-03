@@ -8,7 +8,7 @@ import { Cover } from "../cover/Cover";
 
 export function HeroCard({
   lps,
-  userName = "정민",
+  userName = "익명",
   onPick,
 }: {
   lps: LP[];
@@ -72,7 +72,7 @@ export function HeroCard({
 
 // Quiet collection header — no brass plaque.
 export function CollectionHead({
-  name = "정민의 책장",
+  name = "익명의 책장",
   count = 0,
   shown = 0,
   filterLabel,
