@@ -29,12 +29,17 @@ export function Detail({
   onAddToWantlist,
   onRemove,
   onMarkOwned,
+  related = [],
+  onOpenRelated,
 }: {
   lp: LP | null;
   onClose: () => void;
   vinylSpeed?: number;
   onEdit?: () => void;
   onJournalUpdate?: () => void;
+  /** records from the user's own shelf that share an artist/label */
+  related?: LP[];
+  onOpenRelated?: (lp: LP) => void;
   /** present only for releases not yet in the library (e.g. from 탐색) */
   onAddToCollection?: () => void;
   onAddToWantlist?: () => void;
@@ -395,6 +400,26 @@ export function Detail({
               </div>
             )}
           </div>
+
+          {related.length > 0 && (
+            <div className="detail-related">
+              <div className="detail-related-head">함께 꺼내기 좋은</div>
+              <div className="detail-related-strip">
+                {related.map((r) => (
+                  <button
+                    key={r.id}
+                    className="detail-related-card"
+                    onClick={() => onOpenRelated?.(r)}
+                    aria-label={`${r.title} 꺼내보기`}
+                    title={`${r.title} — ${r.artist}`}
+                  >
+                    <Cover lp={r} size={60} />
+                    <span className="detail-related-title">{r.title}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="detail-actions">
             {onEdit && (

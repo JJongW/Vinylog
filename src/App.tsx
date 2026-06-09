@@ -321,6 +321,27 @@ export default function App() {
   const inCollection = !!selectedLp && collectionIds.has(selectedLp.id);
   const inWantlist = !!selectedLp && wantIds.has(selectedLp.id);
 
+  // "함께 꺼내기 좋은" — related records drawn only from the user's own shelf
+  // (same artist first, then same label). No API; just connections within what
+  // they already love. Switching to one re-runs the detail slide-out.
+  const related = React.useMemo(() => {
+    if (!selectedLp) return [];
+    const pool = lps.filter((l) => l.id !== selectedLp.id);
+    const byArtist = pool.filter(
+      (l) => l.artist && l.artist === selectedLp.artist,
+    );
+    const byLabel = pool.filter(
+      (l) =>
+        l.label &&
+        l.label === selectedLp.label &&
+        l.artist !== selectedLp.artist,
+    );
+    const seen = new Set<string>();
+    return [...byArtist, ...byLabel]
+      .filter((l) => !seen.has(l.id) && seen.add(l.id))
+      .slice(0, 6);
+  }, [selectedLp, lps]);
+
   const stampAddedAt = (lp: LP) => {
     if (!getEntry(lp.id).addedAt)
       updateEntry(lp.id, { addedAt: new Date().toISOString() });
@@ -765,6 +786,8 @@ export default function App() {
           vinylSpeed={t.vinylSpeed}
           onClose={() => setSelectedLp(null)}
           onJournalUpdate={() => setJournalTick((n) => n + 1)}
+          related={related}
+          onOpenRelated={(lp) => setSelectedLp(lp)}
           onEdit={
             inCollection || inWantlist
               ? () => {

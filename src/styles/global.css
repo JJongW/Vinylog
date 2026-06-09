@@ -1387,6 +1387,55 @@
     .star { color: var(--rule); font-size: 18px; }
     .star.is-filled { color: var(--wood-1); }
 
+    /* "함께 꺼내기 좋은" — related records from the user's own shelf */
+    .detail-related {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 16px;
+      margin-top: 16px;
+      border-top: .5px solid var(--rule);
+    }
+    .detail-related-head {
+      font: 500 12px/1.3 var(--font);
+      letter-spacing: 0;
+      color: var(--ink-soft);
+    }
+    .detail-related-strip {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+    .detail-related-card {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      flex: 0 0 60px;
+      width: 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+    .detail-related-card > :first-child {
+      filter: drop-shadow(0 3px 8px rgba(0,0,0,.16));
+      transition: transform .15s;
+    }
+    .detail-related-card:hover > :first-child { transform: translateY(-2px); }
+    .detail-related-title {
+      font: 400 10.5px/1.25 var(--font);
+      letter-spacing: -0.01em;
+      color: var(--ink-soft);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
     .detail-actions {
       display: flex;
       gap: 8px;
