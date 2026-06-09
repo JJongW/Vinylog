@@ -1157,16 +1157,17 @@
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      /* Finer, denser grooves than a coarse ring pattern. The center is hidden
-         by the opaque label and the rim is clipped by border-radius, so no mask
-         is needed — avoiding a mask keeps the spinning layer a cheap texture. */
+      /* Grooves suggested, not counted: wider spacing (≈3px period) reads as a
+         record without the busy "too many rings" look. Center is hidden by the
+         label, rim clipped by border-radius — no mask, so the spinning layer
+         stays a cheap cached texture. */
       background:
         repeating-radial-gradient(circle at 50% 50%,
-          rgba(255,255,255,.045) 0,
-          rgba(255,255,255,.045) .5px,
-          rgba(0,0,0,.55) .5px,
-          rgba(0,0,0,.55) 1.7px);
-      opacity: .9;
+          rgba(255,255,255,.035) 0,
+          rgba(255,255,255,.035) .6px,
+          rgba(0,0,0,.5) .6px,
+          rgba(0,0,0,.5) 3px);
+      opacity: .75;
     }
     .vinyl-rings {
       position: absolute;
