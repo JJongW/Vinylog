@@ -22,10 +22,28 @@ npm run render:portrait    # 1080x1920 (릴스/쇼츠)
 
 > 첫 렌더 시 Remotion이 헤드리스 Chromium을 내려받습니다(수 분 소요 가능).
 
+## 실제 사이트 쇼츠 (VinylogSiteShort, 16:9)
+
+vinylog.kr의 **실제 화면을 캡처**해 브라우저 창 + 커서 + 켄번스로 합성한
+"사용 장면" 영상.
+
+```bash
+# 1) 빌드본을 로컬에서 서빙 (별도 터미널)
+cd .. && npx vite preview --port 4188
+# 2) 화면 캡처 (샘플 책장 시드 → 홈/책장/상세 → promo/public/shots)
+cd promo && npm run capture
+# 3) 렌더
+npm run render:short        # → out/vinylog-site-16x9.mp4
+```
+
+`public/shots/*.png`는 캡처 결과물(데모 시드 데이터)이며 커밋돼 있어 바로 렌더
+가능. 데이터를 바꾸려면 `capture.mjs`의 `lps`를 고친 뒤 다시 capture.
+
 ## 구성
 
-- `src/Root.tsx` — 두 컴포지션(가로 `VinylogPromoLandscape` / 세로
-  `VinylogPromoPortrait`)이 같은 `Promo`를 방향만 바꿔 구동
+- `src/Root.tsx` — 실사 `VinylogSiteShort`(16:9) + 추상 가로/세로 `Promo`
+- `src/SiteShort.tsx` — 브라우저 창·커서·자막·아웃트로
+- `capture.mjs` — Playwright로 실제 화면 캡처
 - `src/Promo.tsx` — 4개 씬: 포지셔닝 인트로 → 책장 → **시그니처 슬라이드아웃**
   (커버+바이닐이 슬리브에서 빠져나옴) → 태그라인 "사랑하는 음악과 더 오래
   머물게." + 워드마크
