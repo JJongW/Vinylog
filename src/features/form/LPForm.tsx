@@ -75,6 +75,31 @@ export function LPForm({
     setForm((f) => ({ ...f, tracks: f.tracks.filter((_, idx) => idx !== i) }));
   };
 
+  // The error message for a single required field (empty = valid).
+  const fieldError = (k: "title" | "artist" | "year"): string => {
+    if (k === "title") return form.title.trim() ? "" : "제목을 입력하세요";
+    if (k === "artist")
+      return form.artist.trim() ? "" : "아티스트를 입력하세요";
+    return String(form.year).match(/^\d{4}$/) ? "" : "4자리 연도";
+  };
+  // Validate one field on blur (show error once the user leaves it).
+  const validateField = (k: "title" | "artist" | "year") =>
+    setErrors((prev) => {
+      const next = { ...prev };
+      const msg = fieldError(k);
+      if (msg) next[k] = msg;
+      else delete next[k];
+      return next;
+    });
+  // Hide a field's error while the user is editing it; blur re-validates.
+  const clearError = (k: "title" | "artist" | "year") =>
+    setErrors((prev) => {
+      if (!prev[k]) return prev;
+      const next = { ...prev };
+      delete next[k];
+      return next;
+    });
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
@@ -185,7 +210,11 @@ export function LPForm({
                 <span>제목 *</span>
                 <input
                   value={form.title}
-                  onChange={(e) => update("title", e.target.value)}
+                  onChange={(e) => {
+                    update("title", e.target.value);
+                    clearError("title");
+                  }}
+                  onBlur={() => validateField("title")}
                   placeholder="앨범 제목"
                 />
                 {errors.title && <em>{errors.title}</em>}
@@ -194,7 +223,11 @@ export function LPForm({
                 <span>아티스트 *</span>
                 <input
                   value={form.artist}
-                  onChange={(e) => update("artist", e.target.value)}
+                  onChange={(e) => {
+                    update("artist", e.target.value);
+                    clearError("artist");
+                  }}
+                  onBlur={() => validateField("artist")}
                   placeholder="아티스트"
                 />
                 {errors.artist && <em>{errors.artist}</em>}
@@ -204,7 +237,12 @@ export function LPForm({
                   <span>발매년도 *</span>
                   <input
                     value={form.year}
-                    onChange={(e) => update("year", e.target.value)}
+                    onChange={(e) => {
+                      update("year", e.target.value);
+                      clearError("year");
+                    }}
+                    onBlur={() => validateField("year")}
+                    inputMode="numeric"
                     placeholder="1965"
                     maxLength={4}
                   />

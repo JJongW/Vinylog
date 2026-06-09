@@ -2553,6 +2553,24 @@
     .login-notice-x:hover { color: var(--ink); }
     @media (max-width: 640px) {
       .login-notice { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 16px; }
+
+      /* iOS Safari auto-zooms when a focused input is < 16px. Bump every text
+         input to 16px on phones (desktop keeps its compact sizes). Selectors
+         mirror the originals so specificity matches without !important. */
+      .toolbar-search input,
+      .tb-select select,
+      .explore-search input,
+      .field input,
+      .field textarea,
+      .memory-input,
+      .memory-textarea { font-size: 16px; }
+
+      /* Touch targets: keep the visual size but guarantee a ≥44px hit area on
+         touch screens (§2 touch-target-size). */
+      .cur-row-ctl button { min-width: 44px; min-height: 44px; }
+      .clear-search { min-width: 44px; min-height: 44px; }
+      .detail-close { width: 44px; height: 44px; }
+      .toolbar-toggle { min-height: 44px; }
     }
 
     /* Account section in the profile modal */
