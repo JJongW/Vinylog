@@ -3,7 +3,7 @@
 
 import React from "react";
 import type { LP } from "../../types";
-import { getEntry, greeting } from "../../lib/journal";
+import { getEntry, greeting, monthlyReflection } from "../../lib/journal";
 import { HeroCard } from "../hero/Hero";
 import { Cover } from "../cover/Cover";
 import { Shelf } from "../shelf/Shelf";
@@ -31,6 +31,8 @@ export function Home({
         .map((x) => x.lp),
     [lps],
   );
+
+  const reflection = React.useMemo(() => monthlyReflection(lps), [lps]);
 
   // 빈 책장 — 입구에서 바로 첫 한 장을 만나러 가도록.
   if (lps.length === 0) {
@@ -91,6 +93,28 @@ export function Home({
               </button>
             ))}
           </div>
+        </section>
+      )}
+
+      {reflection && (
+        <section className="home-reflection">
+          <button
+            className="home-reflection-card"
+            onClick={() => onPick(reflection.lp)}
+            aria-label={`${reflection.lp.title} 꺼내보기`}
+          >
+            <Cover lp={reflection.lp} size={72} />
+            <div className="home-reflection-text">
+              <span className="home-reflection-label">{reflection.label}</span>
+              <span className="home-reflection-title">
+                {reflection.lp.title}
+              </span>
+              <span className="home-reflection-meta">
+                {reflection.lp.artist}
+                {reflection.detail ? ` · ${reflection.detail}` : ""}
+              </span>
+            </div>
+          </button>
         </section>
       )}
 
