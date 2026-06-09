@@ -51,6 +51,7 @@ export function Detail({
     lp ? getEntry(lp.id) : null,
   );
   const [memoryDraft, setMemoryDraft] = React.useState("");
+  const [reasonDraft, setReasonDraft] = React.useState("");
   const [acquiredDraft, setAcquiredDraft] = React.useState({
     at: "",
     where: "",
@@ -69,6 +70,7 @@ export function Detail({
       const e = getEntry(lp.id);
       setEntry(e);
       setMemoryDraft(e.memory || "");
+      setReasonDraft(e.reason || "");
       setAcquiredDraft({
         at: e.acquiredAt || "",
         where: e.acquiredWhere || "",
@@ -91,11 +93,13 @@ export function Detail({
 
   const saveJournal = () => {
     if (!lp || !dirtyRef.current) return;
-    updateEntry(lp.id, {
+    const next = updateEntry(lp.id, {
       memory: memoryDraft,
+      reason: reasonDraft,
       acquiredAt: acquiredDraft.at,
       acquiredWhere: acquiredDraft.where,
     });
+    setEntry(next);
     dirtyRef.current = false;
     onJournalUpdate && onJournalUpdate();
   };
@@ -291,6 +295,20 @@ export function Detail({
             )}
             {tab === "memory" && (
               <div className="memory-pane">
+                <div className="memory-field">
+                  <label className="memory-label">고른 이유</label>
+                  <input
+                    className="memory-input"
+                    value={reasonDraft}
+                    onChange={(e) => {
+                      setReasonDraft(e.target.value);
+                      markDirty();
+                    }}
+                    onBlur={saveJournal}
+                    placeholder="이 한 장을 책장에 들인 이유"
+                  />
+                </div>
+
                 <div className="memory-field">
                   <label className="memory-label">이 LP에 대한 기억</label>
                   {editingMemory ? (
