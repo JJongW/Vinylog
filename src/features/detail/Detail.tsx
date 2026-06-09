@@ -82,8 +82,11 @@ export function Detail({
       });
       setEditingMemory(false);
       dirtyRef.current = false;
+      // phase 1: sleeve + cover settle. phase 2: after a brief "stick", the
+      // record releases and slides out (the slot's easing carries it for ~820ms,
+      // keeping the pull itself inside the 500–900ms feel).
       const t1 = setTimeout(() => setPhase(1), 30);
-      const t2 = setTimeout(() => setPhase(2), 700);
+      const t2 = setTimeout(() => setPhase(2), 430);
       return () => {
         clearTimeout(t1);
         clearTimeout(t2);
@@ -156,7 +159,7 @@ export function Detail({
           </svg>
         </button>
 
-        <div className="detail-stage">
+        <div className={`detail-stage ${phase >= 2 ? "is-playing" : ""}`}>
           <div className={`sleeve-back ${phase >= 1 ? "is-out" : ""}`}>
             <div className="sleeve-back-label">
               <span>LONG PLAY · 33⅓</span>
