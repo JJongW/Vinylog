@@ -2,6 +2,15 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Brand (read before any UI/UX/copy/product decision)
+
+**Always read these two files before making UI, UX, copywriting, branding, or product decisions:**
+
+- `docs/brand/17-ai-context.md` — positioning, audience, voice & tone, feature-evaluation framework
+- `docs/brand/14-product-principles.md` — the 7 principles that override feature decisions
+
+The one-line test for every change: *"Does this help people spend more time with the music they love?"* If not, reconsider it. Vinylog records **affection**, not ownership (Discogs) or listening (Spotify). It is a personal LP shelf, not a collection manager, marketplace, or database. The rest of `docs/brand/` (enemy, core values, copywriting guidelines, roadmap) is supporting detail.
+
 ## What this is
 
 Vinylog is a quiet, editorial web app for LP collectors: a wooden bookshelf of record spines where clicking a spine slides the cover and vinyl out of the sleeve. React SPA whose state lives in `localStorage`, plus a thin serverless proxy for the Discogs API. Records are pulled from Discogs (탐색) with real cover art + pressing/edition info; the collection starts empty.

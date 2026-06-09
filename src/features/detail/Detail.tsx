@@ -227,7 +227,7 @@ export function Detail({
               className={tab === "tracks" ? "is-active" : ""}
               onClick={() => setTab("tracks")}
             >
-              셋리스트
+              수록곡
             </button>
             <button
               className={tab === "memory" ? "is-active" : ""}
@@ -261,7 +261,7 @@ export function Detail({
                   <dd>{lp.tracks.length}곡</dd>
                 </div>
                 <div>
-                  <dt>총 재생</dt>
+                  <dt>재생 시간</dt>
                   <dd>약 {Math.floor(totalSec / 60)}분</dd>
                 </div>
                 {lp.formats && lp.formats.length > 0 && (
@@ -391,7 +391,7 @@ export function Detail({
             )}
             {onRemove && (
               <button className="btn-ghost detail-remove" onClick={onRemove}>
-                컬렉션에서 빼기
+                책장에서 빼기
               </button>
             )}
             {onAddToWantlist && (

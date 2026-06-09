@@ -370,7 +370,7 @@ export function LPForm({
             취소
           </button>
           <button type="submit" className="btn-primary">
-            {lp ? "저장" : "컬렉션에 추가"}
+            {lp ? "저장" : "책장에 담기"}
           </button>
         </footer>
       </form>

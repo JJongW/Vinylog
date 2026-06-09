@@ -123,7 +123,7 @@ export function CurationView({
 
         {members.length === 0 ? (
           <div className="empty">
-            <p>아직 담긴 LP가 없습니다.</p>
+            <p>아직 담긴 LP가 없어요. 여기에 어울리는 한 장을 더해보세요.</p>
             <button className="btn-ghost" onClick={() => setPicking(true)}>
               LP 추가
             </button>
@@ -155,9 +155,7 @@ export function CurationView({
                     <span className="cur-row-cover cur-row-missing-cover" />
                     <span className="cur-row-text">
                       <span className="cur-row-title">미보유 음반</span>
-                      <span className="cur-row-artist">
-                        컬렉션에서 빠진 항목
-                      </span>
+                      <span className="cur-row-artist">책장에서 빠진 항목</span>
                     </span>
                   </>
                 )}
@@ -236,7 +234,9 @@ export function CurationView({
 
       {curations.length === 0 ? (
         <div className="empty">
-          <p>아직 만든 큐레이션이 없습니다.</p>
+          <p>
+            아직 묶어둔 큐레이션이 없어요. 비슷한 마음의 음반을 한데 모아볼까요.
+          </p>
           <button className="btn-primary" onClick={() => setEditing("new")}>
             첫 큐레이션 만들기
           </button>
@@ -545,7 +545,7 @@ function LpPicker({
         <div className="form-body">
           {pool.length === 0 ? (
             <div className="empty">
-              <p>추가할 수 있는 LP가 없습니다.</p>
+              <p>더할 수 있는 LP가 없어요. 먼저 책장을 채워볼까요.</p>
             </div>
           ) : (
             <div className="cur-pick-grid">

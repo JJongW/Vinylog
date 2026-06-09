@@ -108,12 +108,33 @@
     /* ───────────────────────────────────────────── Toolbar */
     .toolbar {
       display: grid;
-      grid-template-columns: minmax(260px, 380px) 1fr auto;
+      grid-template-columns: minmax(260px, 380px) 1fr auto auto;
       gap: 24px;
       align-items: center;
       padding: 14px 28px;
       border-bottom: .5px solid var(--rule);
     }
+    /* Collapsed state — a quiet toggle so the shelf stays the hero, not a DB. */
+    .toolbar-bar {
+      display: flex;
+      justify-content: flex-end;
+      padding: 12px 28px;
+    }
+    .toolbar-toggle {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-soft);
+      font: 500 12.5px/1 var(--font);
+      letter-spacing: -0.01em;
+      padding: 6px 2px;
+      transition: color .15s;
+    }
+    .toolbar-toggle:hover { color: var(--ink); }
+    .toolbar-collapse { justify-self: end; }
     .toolbar-search {
       display: flex;
       align-items: center;
@@ -205,6 +226,11 @@
       margin: 0 0 32px;
       border-bottom: .5px solid var(--rule);
     }
+    .hero-head {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
     .hero-meta {
       display: flex;
       align-items: center;
@@ -215,6 +241,12 @@
       white-space: nowrap;
     }
     .hero-meta-dot { opacity: 0.4; }
+    .hero-greeting {
+      margin: 0;
+      font: 400 13.5px/1.5 var(--font);
+      letter-spacing: -0.01em;
+      color: var(--ink-soft);
+    }
     .hero-body {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -271,6 +303,103 @@
       transition: transform .2s;
     }
     .hero-cover-btn:hover { transform: translateY(-2px); }
+
+    /* ───────────────────────────────────────────── Home (입구) */
+    .home { display: flex; flex-direction: column; gap: 40px; }
+    .home .hero { margin-bottom: 0; }
+    .home-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 8px 0 20px;
+    }
+    .home-empty-title {
+      margin: 0;
+      font: 600 20px/1.3 var(--font);
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .home-empty-copy {
+      margin: 0;
+      font: 400 14px/1.6 var(--font);
+      color: var(--ink-soft);
+      max-width: 32em;
+    }
+    .home-empty .btn-primary { margin-top: 6px; }
+
+    .home-section { display: flex; flex-direction: column; gap: 16px; }
+    .home-section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .home-section-title {
+      margin: 0;
+      font: 600 17px/1.2 var(--font);
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .home-section-link {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font: 500 12.5px/1 var(--font);
+      letter-spacing: -0.01em;
+      transition: color .15s;
+    }
+    .home-section-link:hover { color: var(--ink); }
+
+    .home-recent-strip {
+      display: flex;
+      gap: 18px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+    }
+    .home-recent-strip::-webkit-scrollbar { height: 6px; }
+    .home-recent-strip::-webkit-scrollbar-thumb {
+      background: var(--rule);
+      border-radius: 3px;
+    }
+    .home-recent-card {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      flex: 0 0 150px;
+      width: 150px;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+    .home-recent-card > :first-child {
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,.16));
+      transition: transform .2s;
+    }
+    .home-recent-card:hover > :first-child { transform: translateY(-2px); }
+    .home-recent-title {
+      font: 500 13px/1.3 var(--font);
+      letter-spacing: -0.012em;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .home-recent-artist {
+      font: 400 12px/1.3 var(--font);
+      color: var(--ink-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     /* Collection header above shelf */
     .coll-head {

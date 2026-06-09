@@ -170,7 +170,7 @@ export function ExploreView({
       <div className="explore-head">
         <h2 className="explore-title">탐색</h2>
         <p className="explore-sub">
-          마음에 드는 표지를 눌러 책장이나 갖고 싶은 목록에 더하세요.
+          마음이 가는 표지를 따라 천천히 둘러보세요.
         </p>
       </div>
 
@@ -191,7 +191,7 @@ export function ExploreView({
         />
         {searching ? (
           <button type="button" className="btn-ghost" onClick={clearSearch}>
-            발견으로
+            둘러보기로
           </button>
         ) : (
           <button type="submit" className="btn-primary">
@@ -216,7 +216,9 @@ export function ExploreView({
       )}
 
       {status === "done" && results.length === 0 && (
-        <div className="explore-msg">검색 결과가 없습니다.</div>
+        <div className="explore-msg">
+          찾는 음반이 보이지 않네요. 다른 이름으로 다시 찾아볼까요.
+        </div>
       )}
 
       {searching && results.length > 0 && (

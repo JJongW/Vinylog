@@ -9,7 +9,8 @@ import { Select } from "./components/Select";
 import { Shelf } from "./features/shelf/Shelf";
 import { Detail } from "./features/detail/Detail";
 import { LPForm } from "./features/form/LPForm";
-import { HeroCard, CollectionHead } from "./features/hero/Hero";
+import { CollectionHead } from "./features/hero/Hero";
+import { Home } from "./features/home/Home";
 import { ExploreView } from "./features/explore/ExploreView";
 import { CurationView } from "./features/curation/CurationView";
 import { AddToCurationModal } from "./features/curation/AddToCurationModal";
@@ -17,11 +18,11 @@ import { ProfileModal } from "./features/profile/ProfileModal";
 import { useAuth } from "./lib/auth";
 import { SNAPSHOT_APPLIED, emitStoreChange } from "./lib/snapshot";
 
-type View = "shelf" | "curation" | "explore";
+type View = "home" | "shelf" | "explore";
 
 const NAV: { id: View; label: string }[] = [
+  { id: "home", label: "홈" },
   { id: "shelf", label: "책장" },
-  { id: "curation", label: "큐레이션" },
   { id: "explore", label: "탐색" },
 ];
 
@@ -131,8 +132,14 @@ export default function App() {
     return () => window.removeEventListener(SNAPSHOT_APPLIED, reload);
   }, []);
 
-  const [shelfTab, setShelfTab] = React.useState<"owned" | "wanted">("owned");
+  const [shelfTab, setShelfTab] = React.useState<
+    "owned" | "wanted" | "curation"
+  >("owned");
 
+  // The shelf reads as a personal space, not a database — keep search/filters
+  // tucked behind a toggle, but force them open whenever a filter is active so
+  // results never look mysteriously reduced.
+  const [toolbarOpen, setToolbarOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [genreFilter, setGenreFilter] = React.useState("all");
   const [labelFilter, setLabelFilter] = React.useState("all");
@@ -140,7 +147,7 @@ export default function App() {
   const [sort, setSort] = React.useState("added");
   const [selectedLp, setSelectedLp] = React.useState<LP | null>(null);
   const [formMode, setFormMode] = React.useState<FormMode>(null);
-  const [view, setView] = React.useState<View>("shelf");
+  const [view, setView] = React.useState<View>("home");
   const [addToCurationLp, setAddToCurationLp] = React.useState<LP | null>(null);
   const [journalTick, setJournalTick] = React.useState(0); // bump to re-render when journal changes
   const [profileOpen, setProfileOpen] = React.useState(false);
@@ -222,10 +229,7 @@ export default function App() {
   };
 
   const clearCollection = () => {
-    if (
-      !confirm("컬렉션을 비우시겠습니까? 추가/편집한 내용이 모두 사라집니다.")
-    )
-      return;
+    if (!confirm("책장을 비울까요? 추가/편집한 내용이 모두 사라져요.")) return;
     try {
       localStorage.removeItem("lp-collection");
     } catch {
@@ -274,6 +278,14 @@ export default function App() {
     else if (sort === "year-desc") out.sort((a, b) => b.year - a.year);
     return out;
   }, [activeList, query, genreFilter, labelFilter, moodFilter, sort]);
+
+  const hasActiveFilter =
+    !!query ||
+    genreFilter !== "all" ||
+    labelFilter !== "all" ||
+    moodFilter !== "all" ||
+    sort !== "added";
+  const showToolbarControls = toolbarOpen || hasActiveFilter;
 
   const handleSave = (lp: LP, extras?: { reason?: string }) => {
     setLps((prev) => {
@@ -350,7 +362,7 @@ export default function App() {
     setLps((prev) => prev.filter((p) => p.id !== lp.id));
     setWantlist((prev) => prev.filter((p) => p.id !== lp.id));
     setSelectedLp(null);
-    notify("컬렉션에서 뺐어요", {
+    notify("책장에서 뺐어요", {
       label: "되돌리기",
       run: () => {
         const restore = (prev: LP[]) =>
@@ -469,7 +481,7 @@ export default function App() {
       {showLoginNotice && (
         <div className="login-notice" role="status">
           <span className="login-notice-msg">
-            로그인하지 않으면 컬렉션이 이 브라우저에만 저장돼, 캐시를 지우거나
+            로그인하지 않으면 책장이 이 브라우저에만 저장돼, 캐시를 지우거나
             다른 기기에서 열면 사라질 수 있어요.
           </span>
           <div className="login-notice-actions">
@@ -499,7 +511,34 @@ export default function App() {
         </div>
       )}
 
-      {view === "shelf" && (
+      {view === "shelf" && shelfTab !== "curation" && !showToolbarControls && (
+        <div className="toolbar toolbar-bar">
+          <button
+            type="button"
+            className="toolbar-toggle"
+            onClick={() => setToolbarOpen(true)}
+          >
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+              <circle
+                cx="6"
+                cy="6"
+                r="4"
+                stroke="currentColor"
+                strokeWidth="1.2"
+              />
+              <path
+                d="M9 9l3.5 3.5"
+                stroke="currentColor"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+              />
+            </svg>
+            찾기·정리
+          </button>
+        </div>
+      )}
+
+      {view === "shelf" && shelfTab !== "curation" && showToolbarControls && (
         <div className="toolbar">
           <div className="toolbar-search">
             <svg
@@ -585,10 +624,33 @@ export default function App() {
             <strong>{filteredLps.length}</strong>
             <span>장 · 총 {activeList.length}장</span>
           </div>
+
+          {!hasActiveFilter && (
+            <button
+              type="button"
+              className="toolbar-toggle toolbar-collapse"
+              onClick={() => setToolbarOpen(false)}
+            >
+              접기
+            </button>
+          )}
         </div>
       )}
 
       <main className="main">
+        {view === "home" && (
+          <Home
+            key={journalTick}
+            lps={lps}
+            userName={userName}
+            onPick={(lp) => setSelectedLp(lp)}
+            onGoToShelf={() => {
+              setView("shelf");
+              setShelfTab("owned");
+            }}
+            onGoToExplore={() => setView("explore")}
+          />
+        )}
         {view === "explore" && (
           <ExploreView
             collectionIds={collectionIds}
@@ -596,13 +658,6 @@ export default function App() {
             onOpenDetail={(lp) => setSelectedLp(lp)}
             onAddToCollection={(lp) => addToCollection(lp)}
             onAddToWantlist={(lp) => addToWantlist(lp)}
-          />
-        )}
-        {view === "curation" && (
-          <CurationView
-            key={dataVersion}
-            lps={lps}
-            onOpenDetail={(lp) => setSelectedLp(lp)}
           />
         )}
         {view === "shelf" && (
@@ -626,67 +681,76 @@ export default function App() {
                 갖고 싶은{" "}
                 <span className="shelf-tab-n tabular">{wantlist.length}</span>
               </button>
+              <button
+                role="tab"
+                aria-selected={shelfTab === "curation"}
+                className={shelfTab === "curation" ? "is-active" : ""}
+                onClick={() => setShelfTab("curation")}
+              >
+                큐레이션
+              </button>
             </div>
 
-            {shelfTab === "owned" && (
-              <HeroCard
-                key={journalTick}
+            {shelfTab === "curation" ? (
+              <CurationView
+                key={dataVersion}
                 lps={lps}
-                userName={userName}
-                onPick={(lp) => setSelectedLp(lp)}
+                onOpenDetail={(lp) => setSelectedLp(lp)}
               />
-            )}
-
-            <div className="shelf-section">
-              <CollectionHead
-                name={
-                  shelfTab === "wanted"
-                    ? "갖고 싶은 목록"
-                    : `${userName}의 책장`
-                }
-                count={activeList.length}
-                shown={filteredLps.length}
-                filterLabel={moodFilter !== "all" ? moodFilter : null}
-              />
-
-              {activeList.length === 0 ? (
-                <div className="empty">
-                  <p>
-                    {shelfTab === "wanted"
-                      ? "아직 갖고 싶은 LP가 없어요."
-                      : "아직 책장이 비어 있어요."}
-                  </p>
-                  <button
-                    className="btn-primary"
-                    onClick={() => setView("explore")}
-                  >
-                    탐색에서 LP 찾기
-                  </button>
-                </div>
-              ) : filteredLps.length === 0 ? (
-                <div className="empty">
-                  <p>검색 결과가 없습니다.</p>
-                  <button
-                    className="btn-ghost"
-                    onClick={() => {
-                      setQuery("");
-                      setGenreFilter("all");
-                      setLabelFilter("all");
-                      setMoodFilter("all");
-                    }}
-                  >
-                    필터 초기화
-                  </button>
-                </div>
-              ) : (
-                <Shelf
-                  lps={filteredLps}
-                  columns={t.columns}
-                  onPick={(lp) => setSelectedLp(lp)}
-                  selectedId={selectedLp?.id}
+            ) : (
+              <div className="shelf-section">
+                <CollectionHead
+                  name={
+                    shelfTab === "wanted"
+                      ? "갖고 싶은 목록"
+                      : `${userName}의 책장`
+                  }
+                  count={activeList.length}
+                  shown={filteredLps.length}
+                  filterLabel={moodFilter !== "all" ? moodFilter : null}
                 />
-              )}
-            </div>
+
+                {activeList.length === 0 ? (
+                  <div className="empty">
+                    <p>
+                      {shelfTab === "wanted"
+                        ? "아직 갖고 싶은 LP가 없어요. 마음이 가는 한 장을 만나면 여기에 담아두세요."
+                        : "아직 꽂힌 LP가 없어요. 비어 있는 책장도 좋은 시작이에요."}
+                    </p>
+                    <button
+                      className="btn-primary"
+                      onClick={() => setView("explore")}
+                    >
+                      {shelfTab === "wanted"
+                        ? "음반 둘러보기"
+                        : "첫 LP 만나러 가기"}
+                    </button>
+                  </div>
+                ) : filteredLps.length === 0 ? (
+                  <div className="empty">
+                    <p>찾는 LP가 책장에 보이지 않네요.</p>
+                    <button
+                      className="btn-ghost"
+                      onClick={() => {
+                        setQuery("");
+                        setGenreFilter("all");
+                        setLabelFilter("all");
+                        setMoodFilter("all");
+                      }}
+                    >
+                      전체 보기
+                    </button>
+                  </div>
+                ) : (
+                  <Shelf
+                    lps={filteredLps}
+                    columns={t.columns}
+                    onPick={(lp) => setSelectedLp(lp)}
+                    selectedId={selectedLp?.id}
+                  />
+                )}
+              </div>
+            )}
           </>
         )}
       </main>
