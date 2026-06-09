@@ -1,6 +1,24 @@
-// Vinyl record component — realistic CSS LP with grooves, sheen, label.
+// Vinyl record component — a physical-feeling CSS LP: directional lighting,
+// fine grooves with a rotating glint, a thin edge for thickness, micro-grain,
+// and the printed label.
 
 import type { LP } from "../../types";
+
+// Vinyl "finish" — the disc's material look. Today it is derived from the
+// pressing color (lp.vinylColor) or defaults to classic black. Kept as an
+// explicit, extensible seam so future presets (translucent, splatter, marbled,
+// picture disc…) can slot in here without touching the render or CSS.
+export type VinylFinish = "black" | "color";
+
+function finishBackground(vinylColor?: string): string | undefined {
+  if (!vinylColor) return undefined; // classic black handled in CSS (.vinyl-base)
+  // Colored pressing: light catches the top-left, body in the true hue, the
+  // far edge deepening — reads as a translucent/solid colored disc.
+  return `radial-gradient(circle at 38% 32%,
+    color-mix(in oklab, ${vinylColor} 80%, white) 0%,
+    ${vinylColor} 50%,
+    color-mix(in oklab, ${vinylColor} 58%, black) 100%)`;
+}
 
 export function Vinyl({
   lp,
@@ -26,11 +44,8 @@ export function Vinyl({
 
   // Colored vinyl: tint the disc to the real pressing color (else default black).
   const vc = lp?.vinylColor;
-  const baseStyle = vc
-    ? {
-        background: `radial-gradient(circle at 50% 50%, color-mix(in oklab, ${vc} 82%, white) 0%, ${vc} 52%, color-mix(in oklab, ${vc} 55%, black) 100%)`,
-      }
-    : undefined;
+  const bg = finishBackground(vc);
+  const baseStyle = bg ? { background: bg } : undefined;
 
   return (
     <div className="vinyl" style={{ width: size, height: size }}>
@@ -46,6 +61,10 @@ export function Vinyl({
         <div className="vinyl-grooves" />
         {/* groove highlight bands (3 reflective rings) */}
         <div className="vinyl-rings" />
+        {/* light catching the grooves — two arcs that rotate with the disc */}
+        <div className="vinyl-glint" />
+        {/* micro-grain so the surface isn't a perfectly clean gradient */}
+        <div className="vinyl-grain" />
         {/* label */}
         <div
           className="vinyl-label"
