@@ -63,8 +63,6 @@ export function Vinyl({
         <div className="vinyl-rings" />
         {/* light catching the grooves — two arcs that rotate with the disc */}
         <div className="vinyl-glint" />
-        {/* micro-grain so the surface isn't a perfectly clean gradient */}
-        <div className="vinyl-grain" />
         {/* label */}
         <div
           className="vinyl-label"

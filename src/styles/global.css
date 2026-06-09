@@ -1116,7 +1116,6 @@
       border-radius: 50%;
       background: #050506;
       transform: translateY(3px);
-      filter: blur(.4px);
       z-index: 0;
     }
     .vinyl-disc {
@@ -1158,16 +1157,15 @@
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      /* Finer, denser grooves than a coarse ring pattern. */
+      /* Finer, denser grooves than a coarse ring pattern. The center is hidden
+         by the opaque label and the rim is clipped by border-radius, so no mask
+         is needed — avoiding a mask keeps the spinning layer a cheap texture. */
       background:
         repeating-radial-gradient(circle at 50% 50%,
           rgba(255,255,255,.045) 0,
           rgba(255,255,255,.045) .5px,
           rgba(0,0,0,.55) .5px,
           rgba(0,0,0,.55) 1.7px);
-      /* Keep grooves between the label edge and the smooth run-out at the rim. */
-      mask: radial-gradient(circle at 50% 50%, transparent 21%, black 23%, black 94%, transparent 97%);
-      -webkit-mask: radial-gradient(circle at 50% 50%, transparent 21%, black 23%, black 94%, transparent 97%);
       opacity: .9;
     }
     .vinyl-rings {
@@ -1182,7 +1180,8 @@
         radial-gradient(circle at 50% 50%, transparent 64%, rgba(255,255,255,.04) 64.4%, transparent 66%);
     }
     /* Two opposed light arcs; rotate with the disc so the grooves "catch" the
-       light as it spins. Subtle — this is shine, not a spotlight. */
+       light as it spins. White-on-dark, so no blend mode needed — keeping it a
+       plain cached layer means the spin is a GPU transform, not a repaint. */
     .vinyl-glint {
       position: absolute;
       inset: 0;
@@ -1190,28 +1189,12 @@
       background:
         conic-gradient(from 0deg,
           transparent 0deg,
-          rgba(255,255,255,.11) 16deg,
+          rgba(255,255,255,.10) 16deg,
           transparent 42deg,
           transparent 180deg,
-          rgba(255,255,255,.075) 198deg,
+          rgba(255,255,255,.07) 198deg,
           transparent 224deg,
           transparent 360deg);
-      mask: radial-gradient(circle at 50% 50%, transparent 22%, black 26%, black 93%, transparent 97%);
-      -webkit-mask: radial-gradient(circle at 50% 50%, transparent 22%, black 26%, black 93%, transparent 97%);
-      mix-blend-mode: screen;
-      pointer-events: none;
-    }
-    /* Faint surface grain so the disc never reads as a clean CSS gradient. */
-    .vinyl-grain {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background-image:
-        repeating-conic-gradient(from 0deg at 50% 50%,
-          rgba(255,255,255,.018) 0deg .6deg,
-          rgba(0,0,0,.02) .6deg 1.2deg);
-      opacity: .5;
-      mix-blend-mode: overlay;
       pointer-events: none;
     }
     .vinyl-label {
@@ -1301,7 +1284,8 @@
       box-shadow: 0 0 0 1px rgba(255,255,255,.04), 0 1px 2px rgba(0,0,0,.5) inset;
     }
     /* Static sheen sitting above the rotating disc — a fixed soft reflection
-       from the top-left light that stays put while the grooves turn beneath. */
+       from the top-left light. White-on-dark, so no blend mode: a blended layer
+       over the spinning disc would re-composite every frame (jank). */
     .vinyl-sheen {
       position: absolute;
       inset: 0;
@@ -1309,9 +1293,8 @@
       z-index: 2;
       pointer-events: none;
       background:
-        radial-gradient(ellipse 58% 30% at 32% 20%, rgba(255,255,255,.17) 0%, transparent 68%),
-        radial-gradient(ellipse 42% 16% at 60% 40%, rgba(255,255,255,.05) 0%, transparent 60%);
-      mix-blend-mode: screen;
+        radial-gradient(ellipse 58% 30% at 32% 20%, rgba(255,255,255,.15) 0%, transparent 68%),
+        radial-gradient(ellipse 42% 16% at 60% 40%, rgba(255,255,255,.045) 0%, transparent 60%);
     }
 
     /* ───────────────────────────────────────────── Detail info side */
