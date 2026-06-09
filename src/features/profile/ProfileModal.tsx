@@ -145,8 +145,8 @@ export function ProfileModal({
               ) : (
                 <div className="account-row">
                   <span className="account-hint">
-                    로그인하면 컬렉션이 클라우드에 저장돼 다른 기기에서도
-                    이어집니다.
+                    로그인하면 책장이 클라우드에 저장돼 다른 기기에서도
+                    이어져요.
                   </span>
                   <button
                     type="button"
@@ -168,7 +168,7 @@ export function ProfileModal({
                 className="profile-danger-btn"
                 onClick={onClearCollection}
               >
-                컬렉션 비우기
+                책장 비우기
               </button>
               <span className="profile-danger-hint">
                 추가/편집한 모든 LP가 사라집니다.

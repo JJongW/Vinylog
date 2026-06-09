@@ -119,6 +119,64 @@ export function todaysPick(lps: LP[]): LP | null {
   return candidates[seed % candidates.length];
 }
 
+// Monthly reflection for the home entrance. Honest about the data we actually
+// have: there is no per-play log, so we never claim a per-month *count*. We
+// surface a record returned-to this month (lastPlayed in the current month),
+// or — failing that — what was newly shelved this month (addedAt). Null when
+// there is nothing true to say.
+export interface Reflection {
+  lp: LP;
+  label: string;
+  detail?: string;
+}
+
+export function monthlyReflection(lps: LP[]): Reflection | null {
+  if (!lps || lps.length === 0) return null;
+  const now = new Date();
+  const isThisMonth = (iso: string | null | undefined): boolean => {
+    if (!iso) return false;
+    const d = new Date(iso);
+    return (
+      !Number.isNaN(d.getTime()) &&
+      d.getFullYear() === now.getFullYear() &&
+      d.getMonth() === now.getMonth()
+    );
+  };
+
+  const withEntry = lps.map((lp) => ({ lp, e: getEntry(lp.id) }));
+
+  // 1) Returned to this month — pick the one with the most total plays as a
+  // tiebreak (the record this person keeps coming back to).
+  const returned = withEntry
+    .filter((x) => (x.e.plays || 0) > 0 && isThisMonth(x.e.lastPlayed))
+    .sort((a, b) => (b.e.plays || 0) - (a.e.plays || 0));
+  if (returned.length) {
+    const top = returned[0];
+    return {
+      lp: top.lp,
+      label: "이번 달 다시 꺼낸 한 장",
+      detail: `지금까지 ${top.e.plays}번 꺼냈어요`,
+    };
+  }
+
+  // 2) Newly shelved this month.
+  const added = withEntry
+    .filter((x) => isThisMonth(x.e.addedAt))
+    .sort((a, b) => (b.e.addedAt || "").localeCompare(a.e.addedAt || ""));
+  if (added.length) {
+    return {
+      lp: added[0].lp,
+      label: "이번 달 새로 들인 한 장",
+      detail:
+        added.length > 1
+          ? `이번 달 ${added.length}장을 들였어요`
+          : "이번 달의 첫 한 장",
+    };
+  }
+
+  return null;
+}
+
 export interface Greeting {
   day: string;
   period: string;

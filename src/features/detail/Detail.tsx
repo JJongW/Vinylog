@@ -29,12 +29,17 @@ export function Detail({
   onAddToWantlist,
   onRemove,
   onMarkOwned,
+  related = [],
+  onOpenRelated,
 }: {
   lp: LP | null;
   onClose: () => void;
   vinylSpeed?: number;
   onEdit?: () => void;
   onJournalUpdate?: () => void;
+  /** records from the user's own shelf that share an artist/label */
+  related?: LP[];
+  onOpenRelated?: (lp: LP) => void;
   /** present only for releases not yet in the library (e.g. from 탐색) */
   onAddToCollection?: () => void;
   onAddToWantlist?: () => void;
@@ -51,6 +56,7 @@ export function Detail({
     lp ? getEntry(lp.id) : null,
   );
   const [memoryDraft, setMemoryDraft] = React.useState("");
+  const [reasonDraft, setReasonDraft] = React.useState("");
   const [acquiredDraft, setAcquiredDraft] = React.useState({
     at: "",
     where: "",
@@ -69,6 +75,7 @@ export function Detail({
       const e = getEntry(lp.id);
       setEntry(e);
       setMemoryDraft(e.memory || "");
+      setReasonDraft(e.reason || "");
       setAcquiredDraft({
         at: e.acquiredAt || "",
         where: e.acquiredWhere || "",
@@ -91,11 +98,13 @@ export function Detail({
 
   const saveJournal = () => {
     if (!lp || !dirtyRef.current) return;
-    updateEntry(lp.id, {
+    const next = updateEntry(lp.id, {
       memory: memoryDraft,
+      reason: reasonDraft,
       acquiredAt: acquiredDraft.at,
       acquiredWhere: acquiredDraft.where,
     });
+    setEntry(next);
     dirtyRef.current = false;
     onJournalUpdate && onJournalUpdate();
   };
@@ -227,7 +236,7 @@ export function Detail({
               className={tab === "tracks" ? "is-active" : ""}
               onClick={() => setTab("tracks")}
             >
-              셋리스트
+              수록곡
             </button>
             <button
               className={tab === "memory" ? "is-active" : ""}
@@ -261,7 +270,7 @@ export function Detail({
                   <dd>{lp.tracks.length}곡</dd>
                 </div>
                 <div>
-                  <dt>총 재생</dt>
+                  <dt>재생 시간</dt>
                   <dd>약 {Math.floor(totalSec / 60)}분</dd>
                 </div>
                 {lp.formats && lp.formats.length > 0 && (
@@ -291,6 +300,20 @@ export function Detail({
             )}
             {tab === "memory" && (
               <div className="memory-pane">
+                <div className="memory-field">
+                  <label className="memory-label">고른 이유</label>
+                  <input
+                    className="memory-input"
+                    value={reasonDraft}
+                    onChange={(e) => {
+                      setReasonDraft(e.target.value);
+                      markDirty();
+                    }}
+                    onBlur={saveJournal}
+                    placeholder="이 한 장을 책장에 들인 이유"
+                  />
+                </div>
+
                 <div className="memory-field">
                   <label className="memory-label">이 LP에 대한 기억</label>
                   {editingMemory ? (
@@ -378,6 +401,26 @@ export function Detail({
             )}
           </div>
 
+          {related.length > 0 && (
+            <div className="detail-related">
+              <div className="detail-related-head">함께 꺼내기 좋은</div>
+              <div className="detail-related-strip">
+                {related.map((r) => (
+                  <button
+                    key={r.id}
+                    className="detail-related-card"
+                    onClick={() => onOpenRelated?.(r)}
+                    aria-label={`${r.title} 꺼내보기`}
+                    title={`${r.title} — ${r.artist}`}
+                  >
+                    <Cover lp={r} size={60} />
+                    <span className="detail-related-title">{r.title}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="detail-actions">
             {onEdit && (
               <button className="btn-ghost" onClick={onEdit}>
@@ -391,7 +434,7 @@ export function Detail({
             )}
             {onRemove && (
               <button className="btn-ghost detail-remove" onClick={onRemove}>
-                컬렉션에서 빼기
+                책장에서 빼기
               </button>
             )}
             {onAddToWantlist && (

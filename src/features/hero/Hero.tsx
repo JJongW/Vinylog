@@ -35,12 +35,15 @@ export function HeroCard({
 
   return (
     <section className="hero">
-      <div className="hero-meta">
-        <span>오늘의 한 장</span>
-        <span className="hero-meta-dot">·</span>
-        <span>
-          {g.day}요일 {g.period}
-        </span>
+      <div className="hero-head">
+        <div className="hero-meta">
+          <span>오늘의 한 장</span>
+          <span className="hero-meta-dot">·</span>
+          <span>
+            {g.day}요일 {g.period}
+          </span>
+        </div>
+        <p className="hero-greeting">{g.message}</p>
       </div>
 
       <div className="hero-body">
