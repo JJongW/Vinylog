@@ -5,6 +5,8 @@
   "description": "Vinylog 홍보 영상 — Remotion 워크스페이스 (본 앱과 분리)",
   "scripts": {
     "start": "remotion studio",
+    "capture": "node capture.mjs",
+    "render:short": "remotion render VinylogSiteShort out/vinylog-site-16x9.mp4",
     "render:landscape": "remotion render VinylogPromoLandscape out/vinylog-16x9.mp4",
     "render:portrait": "remotion render VinylogPromoPortrait out/vinylog-9x16.mp4",
     "render": "npm run render:landscape && npm run render:portrait",
@@ -20,6 +22,7 @@
   },
   "devDependencies": {
     "@types/react": "^18.3.1",
+    "playwright": "^1.60.0",
     "typescript": "^5.4.0"
   }
 }
