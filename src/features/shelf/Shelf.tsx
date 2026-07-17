@@ -127,7 +127,15 @@ export function Shelf({
   // (matching the cabinet aesthetic). LPs fill cells from left; partial cells get a
   // leaner + horizontal stack at the end; empty cells show only wood.
   const LPS_PER_CELL = 6;
-  const cellsPerRow = Math.max(3, Math.round(columns / LPS_PER_CELL));
+  // Full-width shelf has this many compartments; but never render compartments
+  // that would sit completely empty — a small collection gets a snug shelf, not
+  // a wall of vacant bays. Empty shelf keeps a couple so it still reads as one.
+  const baseCells = Math.max(3, Math.round(columns / LPS_PER_CELL));
+  const neededCells = Math.max(1, Math.ceil(lps.length / LPS_PER_CELL));
+  const cellsPerRow =
+    lps.length === 0
+      ? Math.min(baseCells, 2)
+      : Math.min(baseCells, neededCells);
   const rowCapacity = cellsPerRow * LPS_PER_CELL;
 
   const rows: LP[][][] = [];
@@ -143,11 +151,14 @@ export function Shelf({
     rows.push(Array.from({ length: cellsPerRow }, () => []));
   }
 
+  // Collection too small to fill the full-width shelf → hug the records.
+  const snug = lps.length > 0 && neededCells < baseCells;
+
   const caption = focused ? recall(focused, getEntry(focused.id)) : undefined;
 
   return (
     <div className="shelf-wrap">
-      <div className="shelf-frame">
+      <div className={`shelf-frame ${snug ? "is-snug" : ""}`}>
         <div className="shelf-top" />
         <div className="shelf-body">
           {rows.map((cells, ri) => (
