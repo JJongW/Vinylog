@@ -737,6 +737,20 @@
       display: flex;
       align-items: stretch;
     }
+    /* Under-filled shelf: hug the records so it reads as a snug shelf that
+       grows with the collection, not a wall of empty wood. */
+    .shelf-frame.is-snug {
+      width: fit-content;
+      min-width: min(300px, 100%);
+      max-width: 100%;
+      margin-inline: auto;
+    }
+    .is-snug .shelf-cell {
+      flex: 0 0 auto;
+    }
+    .is-snug .shelf-cell-lps {
+      width: auto;
+    }
     .shelf-cell-bg {
       position: absolute;
       inset: 0;
