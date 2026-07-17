@@ -47,6 +47,9 @@ export function LPForm({
   );
 
   const [errors, setErrors] = React.useState<Record<string, string>>({});
+  // Discogs 검색이 첫 단계. 수동 입력은 편집 중이거나(기존 LP) 검색으로 가져온
+  // 뒤, 또는 사용자가 직접 펼칠 때만 보인다.
+  const [showManual, setShowManual] = React.useState(!!lp);
 
   const update = <K extends keyof LPDraft>(k: K, v: LPDraft[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
@@ -108,6 +111,7 @@ export function LPForm({
     if (!String(form.year).match(/^\d{4}$/)) errs.year = "4자리 연도";
     if (Object.keys(errs).length) {
       setErrors(errs);
+      setShowManual(true); // reveal the fields the errors point at
       return;
     }
     onSave(
@@ -202,203 +206,240 @@ export function LPForm({
           </div>
 
           <div className="form-fields">
-            <DiscogsImportField onImport={(lp) => setForm(lp)} />
+            <DiscogsImportField
+              variant="primary"
+              onImport={(imported) => {
+                setForm(imported);
+                setShowManual(true);
+              }}
+            />
 
-            <div className="field-section">
-              <h3>기본 정보</h3>
-              <label className={`field ${errors.title ? "has-err" : ""}`}>
-                <span>제목 *</span>
-                <input
-                  value={form.title}
-                  onChange={(e) => {
-                    update("title", e.target.value);
-                    clearError("title");
-                  }}
-                  onBlur={() => validateField("title")}
-                  placeholder="앨범 제목"
-                />
-                {errors.title && <em>{errors.title}</em>}
-              </label>
-              <label className={`field ${errors.artist ? "has-err" : ""}`}>
-                <span>아티스트 *</span>
-                <input
-                  value={form.artist}
-                  onChange={(e) => {
-                    update("artist", e.target.value);
-                    clearError("artist");
-                  }}
-                  onBlur={() => validateField("artist")}
-                  placeholder="아티스트"
-                />
-                {errors.artist && <em>{errors.artist}</em>}
-              </label>
-              <div className="field-row">
-                <label className={`field ${errors.year ? "has-err" : ""}`}>
-                  <span>발매년도 *</span>
-                  <input
-                    value={form.year}
-                    onChange={(e) => {
-                      update("year", e.target.value);
-                      clearError("year");
-                    }}
-                    onBlur={() => validateField("year")}
-                    inputMode="numeric"
-                    placeholder="1965"
-                    maxLength={4}
-                  />
-                  {errors.year && <em>{errors.year}</em>}
-                </label>
-                <label className="field">
-                  <span>재발매</span>
-                  <input
-                    value={form.reissue}
-                    onChange={(e) => update("reissue", e.target.value)}
-                    placeholder="—"
-                  />
-                </label>
-              </div>
-              <label className="field">
-                <span>레이블</span>
-                <input
-                  value={form.label}
-                  onChange={(e) => update("label", e.target.value)}
-                  placeholder="Blue Note, ECM..."
-                />
-              </label>
-            </div>
-
-            <div className="field-section">
-              <h3>장르</h3>
-              <div className="genre-chips">
-                {GENRES.map((g) => (
-                  <button
-                    type="button"
-                    key={g}
-                    className={`genre-chip ${form.genre.includes(g) ? "is-on" : ""}`}
-                    onClick={() => toggleGenre(g)}
-                  >
-                    {g}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="field-section">
-              <h3>표지 디자인</h3>
-              <div className="cover-kinds">
-                {COVER_KINDS.map((ck) => (
-                  <button
-                    type="button"
-                    key={ck.id}
-                    className={`cover-kind ${form.cover.kind === ck.id ? "is-on" : ""}`}
-                    onClick={() => updateCover("kind", ck.id)}
-                  >
-                    {ck.label}
-                  </button>
-                ))}
-              </div>
-              <div className="field-row">
-                <label className="field">
-                  <span>배경색</span>
-                  <ColorInput
-                    value={form.cover.a}
-                    onChange={(v) => updateCover("a", v)}
-                  />
-                </label>
-                <label className="field">
-                  <span>대비색</span>
-                  <ColorInput
-                    value={form.cover.b}
-                    onChange={(v) => updateCover("b", v)}
-                  />
-                </label>
-                <label className="field">
-                  <span>강조색</span>
-                  <ColorInput
-                    value={form.cover.accent}
-                    onChange={(v) => updateCover("accent", v)}
-                  />
-                </label>
-              </div>
-              <div className="field-row">
-                <label className="field">
-                  <span>책등 색</span>
-                  <ColorInput
-                    value={form.spineColor}
-                    onChange={(v) => update("spineColor", v)}
-                  />
-                </label>
-                <label className="field">
-                  <span>책등 글자색</span>
-                  <ColorInput
-                    value={form.spineInk}
-                    onChange={(v) => update("spineInk", v)}
-                  />
-                </label>
-              </div>
-            </div>
-
-            <div className="field-section">
-              <h3>셋리스트</h3>
-              <div className="tracks-edit">
-                {form.tracks.map((t, i) => (
-                  <div key={i} className="track-row">
-                    <input
-                      className="t-n-i"
-                      value={t.n}
-                      onChange={(e) => updateTrack(i, "n", e.target.value)}
-                      placeholder="A1"
-                    />
-                    <input
-                      className="t-t-i"
-                      value={t.title}
-                      onChange={(e) => updateTrack(i, "title", e.target.value)}
-                      placeholder="곡명"
-                    />
-                    <input
-                      className="t-l-i"
-                      value={t.len}
-                      onChange={(e) => updateTrack(i, "len", e.target.value)}
-                      placeholder="0:00"
-                    />
-                    <button
-                      type="button"
-                      className="t-x"
-                      onClick={() => removeTrack(i)}
-                      aria-label="삭제"
+            <div className="form-manual">
+              <button
+                type="button"
+                className="form-manual-toggle"
+                onClick={() => setShowManual((v) => !v)}
+                aria-expanded={showManual}
+              >
+                직접 입력하기
+                <span className="form-manual-chevron" aria-hidden>
+                  {showManual ? "−" : "＋"}
+                </span>
+              </button>
+              {showManual && (
+                <>
+                  <div className="field-section">
+                    <h3>기본 정보</h3>
+                    <label className={`field ${errors.title ? "has-err" : ""}`}>
+                      <span>제목 *</span>
+                      <input
+                        value={form.title}
+                        onChange={(e) => {
+                          update("title", e.target.value);
+                          clearError("title");
+                        }}
+                        onBlur={() => validateField("title")}
+                        placeholder="앨범 제목"
+                      />
+                      {errors.title && <em>{errors.title}</em>}
+                    </label>
+                    <label
+                      className={`field ${errors.artist ? "has-err" : ""}`}
                     >
-                      −
-                    </button>
+                      <span>아티스트 *</span>
+                      <input
+                        value={form.artist}
+                        onChange={(e) => {
+                          update("artist", e.target.value);
+                          clearError("artist");
+                        }}
+                        onBlur={() => validateField("artist")}
+                        placeholder="아티스트"
+                      />
+                      {errors.artist && <em>{errors.artist}</em>}
+                    </label>
+                    <div className="field-row">
+                      <label
+                        className={`field ${errors.year ? "has-err" : ""}`}
+                      >
+                        <span>발매년도 *</span>
+                        <input
+                          value={form.year}
+                          onChange={(e) => {
+                            update("year", e.target.value);
+                            clearError("year");
+                          }}
+                          onBlur={() => validateField("year")}
+                          inputMode="numeric"
+                          placeholder="1965"
+                          maxLength={4}
+                        />
+                        {errors.year && <em>{errors.year}</em>}
+                      </label>
+                      <label className="field">
+                        <span>재발매</span>
+                        <input
+                          value={form.reissue}
+                          onChange={(e) => update("reissue", e.target.value)}
+                          placeholder="—"
+                        />
+                      </label>
+                    </div>
+                    <label className="field">
+                      <span>레이블</span>
+                      <input
+                        value={form.label}
+                        onChange={(e) => update("label", e.target.value)}
+                        placeholder="Blue Note, ECM..."
+                      />
+                    </label>
                   </div>
-                ))}
-                <button type="button" className="t-add" onClick={addTrack}>
-                  ＋ 트랙 추가
-                </button>
-              </div>
-            </div>
 
-            <div className="field-section">
-              <h3>메모</h3>
-              <label className="field">
-                <textarea
-                  value={form.note}
-                  onChange={(e) => update("note", e.target.value)}
-                  placeholder="이 LP에 대한 개인적인 메모..."
-                  rows={3}
-                />
-              </label>
-            </div>
+                  <div className="field-section">
+                    <h3>장르</h3>
+                    <div className="genre-chips">
+                      {GENRES.map((g) => (
+                        <button
+                          type="button"
+                          key={g}
+                          className={`genre-chip ${form.genre.includes(g) ? "is-on" : ""}`}
+                          onClick={() => toggleGenre(g)}
+                        >
+                          {g}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
-            <div className="field-section">
-              <h3>왜 골랐어요? (선택)</h3>
-              <label className="field">
-                <input
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  placeholder="고른 이유 한 줄 — 나중에 다시 마주칠 거예요"
-                  maxLength={80}
-                />
-              </label>
+                  <div className="field-section">
+                    <h3>표지 디자인</h3>
+                    <div className="cover-kinds">
+                      {COVER_KINDS.map((ck) => (
+                        <button
+                          type="button"
+                          key={ck.id}
+                          className={`cover-kind ${form.cover.kind === ck.id ? "is-on" : ""}`}
+                          onClick={() => updateCover("kind", ck.id)}
+                        >
+                          {ck.label}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="field-row">
+                      <label className="field">
+                        <span>배경색</span>
+                        <ColorInput
+                          value={form.cover.a}
+                          onChange={(v) => updateCover("a", v)}
+                        />
+                      </label>
+                      <label className="field">
+                        <span>대비색</span>
+                        <ColorInput
+                          value={form.cover.b}
+                          onChange={(v) => updateCover("b", v)}
+                        />
+                      </label>
+                      <label className="field">
+                        <span>강조색</span>
+                        <ColorInput
+                          value={form.cover.accent}
+                          onChange={(v) => updateCover("accent", v)}
+                        />
+                      </label>
+                    </div>
+                    <div className="field-row">
+                      <label className="field">
+                        <span>책등 색</span>
+                        <ColorInput
+                          value={form.spineColor}
+                          onChange={(v) => update("spineColor", v)}
+                        />
+                      </label>
+                      <label className="field">
+                        <span>책등 글자색</span>
+                        <ColorInput
+                          value={form.spineInk}
+                          onChange={(v) => update("spineInk", v)}
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="field-section">
+                    <h3>셋리스트</h3>
+                    <div className="tracks-edit">
+                      {form.tracks.map((t, i) => (
+                        <div key={i} className="track-row">
+                          <input
+                            className="t-n-i"
+                            value={t.n}
+                            onChange={(e) =>
+                              updateTrack(i, "n", e.target.value)
+                            }
+                            placeholder="A1"
+                          />
+                          <input
+                            className="t-t-i"
+                            value={t.title}
+                            onChange={(e) =>
+                              updateTrack(i, "title", e.target.value)
+                            }
+                            placeholder="곡명"
+                          />
+                          <input
+                            className="t-l-i"
+                            value={t.len}
+                            onChange={(e) =>
+                              updateTrack(i, "len", e.target.value)
+                            }
+                            placeholder="0:00"
+                          />
+                          <button
+                            type="button"
+                            className="t-x"
+                            onClick={() => removeTrack(i)}
+                            aria-label="삭제"
+                          >
+                            −
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        className="t-add"
+                        onClick={addTrack}
+                      >
+                        ＋ 트랙 추가
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="field-section">
+                    <h3>메모</h3>
+                    <label className="field">
+                      <textarea
+                        value={form.note}
+                        onChange={(e) => update("note", e.target.value)}
+                        placeholder="이 LP에 대한 개인적인 메모..."
+                        rows={3}
+                      />
+                    </label>
+                  </div>
+
+                  <div className="field-section">
+                    <h3>왜 골랐어요? (선택)</h3>
+                    <label className="field">
+                      <input
+                        value={reason}
+                        onChange={(e) => setReason(e.target.value)}
+                        placeholder="고른 이유 한 줄 — 나중에 다시 마주칠 거예요"
+                        maxLength={80}
+                      />
+                    </label>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>

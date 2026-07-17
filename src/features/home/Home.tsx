@@ -7,20 +7,40 @@ import { getEntry, greeting, monthlyReflection } from "../../lib/journal";
 import { HeroCard } from "../hero/Hero";
 import { Cover } from "../cover/Cover";
 import { Shelf } from "../shelf/Shelf";
+import { DiscoveryRow, useCardActions } from "../explore/cards";
+import { DISCOVERY_BUNDLES } from "../explore/discovery";
 
 export function Home({
   lps,
   userName = "익명",
+  collectionIds,
+  wantIds,
   onPick,
+  onAddToCollection,
+  onAddToWantlist,
   onGoToShelf,
   onGoToExplore,
+  onManualAdd,
 }: {
   lps: LP[];
   userName?: string;
+  collectionIds: Set<string>;
+  wantIds: Set<string>;
   onPick: (lp: LP) => void;
+  onAddToCollection: (lp: LP) => void;
+  onAddToWantlist: (lp: LP) => void;
   onGoToShelf: () => void;
   onGoToExplore: () => void;
+  onManualAdd: () => void;
 }) {
+  // Shared save/open plumbing for the empty-state discovery strip.
+  const cardActions = useCardActions({
+    collectionIds,
+    wantIds,
+    onOpenDetail: onPick,
+    onAddToCollection,
+    onAddToWantlist,
+  });
   // 최근 담은 — 저널의 addedAt 기준 내림차순. addedAt이 없는 옛 항목은 뒤로.
   const recent = React.useMemo(
     () =>
@@ -56,10 +76,23 @@ export function Home({
               비어 있는 책장도 좋은 시작이에요. 마음이 가는 한 장을 만나러
               가볼까요.
             </p>
-            <button className="btn-primary" onClick={onGoToExplore}>
-              첫 LP 만나러 가기
-            </button>
+            <div className="home-empty-cta">
+              <button className="btn-primary" onClick={onGoToExplore}>
+                첫 LP 만나러 가기
+              </button>
+              <button className="btn-ghost" onClick={onManualAdd}>
+                직접 등록
+              </button>
+            </div>
           </div>
+        </section>
+
+        {/* 빈 책장이라도 표지부터 만나도록 — record-shop 디깅처럼 추천 한 줄. */}
+        <section className="home-section home-empty-discover">
+          <DiscoveryRow bundle={DISCOVERY_BUNDLES[0]} actions={cardActions} />
+          <button className="home-section-link" onClick={onGoToExplore}>
+            탐색에서 더 둘러보기 →
+          </button>
         </section>
       </div>
     );

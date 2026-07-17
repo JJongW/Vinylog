@@ -12,8 +12,16 @@ import {
 } from "../../lib/discogs";
 import { EditionBadge } from "../../components/EditionBadge";
 
-export function DiscogsImportField({ onImport }: { onImport: (lp: LP) => void }) {
-  const [open, setOpen] = React.useState(false);
+export function DiscogsImportField({
+  onImport,
+  variant,
+}: {
+  onImport: (lp: LP) => void;
+  // "primary": the form's first step — open by default, larger heading.
+  variant?: "primary";
+}) {
+  const primary = variant === "primary";
+  const [open, setOpen] = React.useState(primary);
   const [query, setQuery] = React.useState("");
   const [results, setResults] = React.useState<LP[]>([]);
   const [loading, setLoading] = React.useState(false);
@@ -28,9 +36,15 @@ export function DiscogsImportField({ onImport }: { onImport: (lp: LP) => void })
     setError("");
     try {
       const res = await searchReleases(q, { perPage: 8 });
-      setResults(res.results.filter((r) => r.type === "release").map(searchResultToPartialLP));
+      setResults(
+        res.results
+          .filter((r) => r.type === "release")
+          .map(searchResultToPartialLP),
+      );
     } catch (err) {
-      setError(err instanceof DiscogsError ? err.message : "검색에 실패했습니다.");
+      setError(
+        err instanceof DiscogsError ? err.message : "검색에 실패했습니다.",
+      );
       setResults([]);
     } finally {
       setLoading(false);
@@ -51,11 +65,22 @@ export function DiscogsImportField({ onImport }: { onImport: (lp: LP) => void })
   };
 
   return (
-    <div className="field-section dg-import">
-      <button type="button" className="dg-import-toggle" onClick={() => setOpen((o) => !o)}>
-        <h3>Discogs에서 가져오기</h3>
+    <div
+      className={`field-section dg-import${primary ? " dg-import-primary" : ""}`}
+    >
+      <button
+        type="button"
+        className="dg-import-toggle"
+        onClick={() => setOpen((o) => !o)}
+      >
+        <h3>{primary ? "Discogs에서 찾아서 담기" : "Discogs에서 가져오기"}</h3>
         <span className="dg-import-chev">{open ? "−" : "＋"}</span>
       </button>
+      {primary && (
+        <p className="dg-import-lead">
+          음반을 검색해 표지·연도·수록곡까지 한 번에 가져오세요.
+        </p>
+      )}
 
       {open && (
         <>
@@ -72,7 +97,12 @@ export function DiscogsImportField({ onImport }: { onImport: (lp: LP) => void })
               }}
               placeholder="아티스트 · 앨범명으로 검색"
             />
-            <button type="button" className="btn-ghost" onClick={() => search()} disabled={loading}>
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={() => search()}
+              disabled={loading}
+            >
               {loading ? "검색 중…" : "검색"}
             </button>
           </div>
@@ -83,9 +113,19 @@ export function DiscogsImportField({ onImport }: { onImport: (lp: LP) => void })
             <ul className="dg-import-results">
               {results.map((lp) => (
                 <li key={lp.id}>
-                  <button type="button" className="dg-import-row" onClick={() => pick(lp)} disabled={busyId === lp.id}>
+                  <button
+                    type="button"
+                    className="dg-import-row"
+                    onClick={() => pick(lp)}
+                    disabled={busyId === lp.id}
+                  >
                     {lp.thumb ? (
-                      <img className="dg-import-thumb" src={lp.thumb} alt="" loading="lazy" />
+                      <img
+                        className="dg-import-thumb"
+                        src={lp.thumb}
+                        alt=""
+                        loading="lazy"
+                      />
                     ) : (
                       <span className="dg-import-thumb dg-import-thumb-empty" />
                     )}
@@ -98,7 +138,9 @@ export function DiscogsImportField({ onImport }: { onImport: (lp: LP) => void })
                       </span>
                     </span>
                     <EditionBadge edition={lp.edition} />
-                    <span className="dg-import-pick">{busyId === lp.id ? "…" : "가져오기"}</span>
+                    <span className="dg-import-pick">
+                      {busyId === lp.id ? "…" : "가져오기"}
+                    </span>
                   </button>
                 </li>
               ))}

@@ -181,6 +181,27 @@ export default function App() {
       /* ignore */
     }
   };
+  // First-visit gate: hold the profile/login banners until the visitor has felt
+  // value (saved their first LP). A fresh empty screen shouldn't nag to "set up".
+  const [firstSaveDone, setFirstSaveDone] = React.useState(() => {
+    try {
+      return localStorage.getItem("lp-first-save-done") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const markFirstSave = () => {
+    setFirstSaveDone((done) => {
+      if (!done) {
+        try {
+          localStorage.setItem("lp-first-save-done", "1");
+        } catch {
+          /* ignore */
+        }
+      }
+      return true;
+    });
+  };
 
   // Save/remove feedback toast (auto-dismiss).
   const [toast, setToast] = React.useState<{
@@ -204,14 +225,16 @@ export default function App() {
   // A new visitor shows as "익명" until they set a name. Nudge them to the
   // profile (where both name and theme live) first; the login notice waits its
   // turn so the two banners never stack.
-  const showProfileHint = userName === "익명" && !profileHintDismissed;
-  // Show the "log in or your data may be lost" notice only when cloud sync is
+  const showProfileHint =
+    userName === "익명" && !profileHintDismissed && firstSaveDone;
+  // Show the "your shelf lives in this browser" notice only when cloud sync is
   // configured and the user is resolved-but-logged-out, hasn't dismissed it,
-  // and the profile hint isn't currently taking the slot.
+  // has saved at least once, and the profile hint isn't taking the slot.
   const showLoginNotice =
     auth.enabled &&
     auth.session === null &&
     !noticeDismissed &&
+    firstSaveDone &&
     !showProfileHint;
 
   const saveProfile = (name: string, nextTheme: PaletteId) => {
@@ -351,6 +374,7 @@ export default function App() {
     setLps((prev) => (prev.some((p) => p.id === lp.id) ? prev : [lp, ...prev]));
     setWantlist((prev) => prev.filter((p) => p.id !== lp.id));
     stampAddedAt(lp);
+    markFirstSave();
     notify("책장에 담았어요", {
       label: "책장 보기",
       run: () => {
@@ -366,6 +390,7 @@ export default function App() {
     );
     setLps((prev) => prev.filter((p) => p.id !== lp.id));
     stampAddedAt(lp);
+    markFirstSave();
     notify("갖고 싶은 목록에 담았어요", {
       label: "목록 보기",
       run: () => {
@@ -502,8 +527,8 @@ export default function App() {
       {showLoginNotice && (
         <div className="login-notice" role="status">
           <span className="login-notice-msg">
-            로그인하지 않으면 책장이 이 브라우저에만 저장돼, 캐시를 지우거나
-            다른 기기에서 열면 사라질 수 있어요.
+            방금 담은 책장은 <strong>이 브라우저에 저장돼요</strong>. 다른
+            기기에서도 보고 싶다면 로그인해 두면 안전해요.
           </span>
           <div className="login-notice-actions">
             <button
@@ -664,12 +689,17 @@ export default function App() {
             key={journalTick}
             lps={lps}
             userName={userName}
+            collectionIds={collectionIds}
+            wantIds={wantIds}
             onPick={(lp) => setSelectedLp(lp)}
+            onAddToCollection={(lp) => addToCollection(lp)}
+            onAddToWantlist={(lp) => addToWantlist(lp)}
             onGoToShelf={() => {
               setView("shelf");
               setShelfTab("owned");
             }}
             onGoToExplore={() => setView("explore")}
+            onManualAdd={() => setFormMode({ mode: "new" })}
           />
         )}
         {view === "explore" && (
