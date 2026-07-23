@@ -1,0 +1,82 @@
+// 한 슬롯의 오브젝트 옵션을 보여주고 선택으로 교체하는 패널(모달 시트).
+
+import React from "react";
+import type { SlotId } from "../../types";
+import { SLOTS, objectsForSlot } from "../../data/roomCatalog";
+
+export function SwapPanel({
+  slot,
+  current,
+  onPick,
+  onClear,
+  onClose,
+}: {
+  slot: SlotId;
+  current?: string;
+  onPick: (objectId: string) => void;
+  onClear: () => void;
+  onClose: () => void;
+}) {
+  const meta = SLOTS.find((s) => s.id === slot)!;
+  const options = objectsForSlot(slot);
+  return (
+    <div className="swap-backdrop" onClick={onClose}>
+      <div
+        className="swap-panel"
+        role="dialog"
+        aria-label={`${meta.label} 고르기`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="swap-head">
+          <span className="swap-title">{meta.label}</span>
+          <button className="swap-close" aria-label="닫기" onClick={onClose}>
+            ×
+          </button>
+        </div>
+        <div className="swap-grid">
+          {meta.optional && (
+            <button
+              type="button"
+              className={`swap-opt ${!current ? "is-current" : ""}`}
+              onClick={() => {
+                onClear();
+                onClose();
+              }}
+            >
+              <span className="swap-opt-empty">비우기</span>
+              <span className="swap-opt-label">없음</span>
+            </button>
+          )}
+          {options.map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              className={`swap-opt ${current === o.id ? "is-current" : ""}`}
+              onClick={() => {
+                onPick(o.id);
+                onClose();
+              }}
+            >
+              <SwapThumb src={o.src} label={o.label} />
+              <span className="swap-opt-label">{o.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SwapThumb({ src, label }: { src: string; label: string }) {
+  const [failed, setFailed] = React.useState(false);
+  if (failed) return <span className="swap-opt-empty">{label}</span>;
+  return (
+    <img
+      className="swap-opt-img"
+      src={src}
+      alt={label}
+      onError={() => setFailed(true)}
+      draggable={false}
+    />
+  );
+}
