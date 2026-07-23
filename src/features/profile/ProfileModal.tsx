@@ -1,10 +1,8 @@
-// Profile editor — edit the display name and the wood theme. The display name
-// drives the shelf title, greeting, and avatar letter; the theme repaints the
-// whole app (persisted to localStorage by App).
+// Profile editor — edit the display name. The display name drives the shelf
+// title, greeting, and avatar letter. (App color now comes from the room
+// composition, not a manual theme pick.)
 
 import React from "react";
-import type { PaletteId } from "../../types";
-import { PALETTES, PALETTE_ORDER } from "../../theme/palettes";
 
 interface Account {
   /** signed-in email, or null when logged out */
@@ -17,26 +15,23 @@ interface Account {
 
 export function ProfileModal({
   name,
-  theme,
   onSave,
   onClearCollection,
   onClose,
   account,
 }: {
   name: string;
-  theme: PaletteId;
-  onSave: (name: string, theme: PaletteId) => void;
+  onSave: (name: string) => void;
   onClearCollection?: () => void;
   onClose: () => void;
   account?: Account;
 }) {
   const [draft, setDraft] = React.useState(name);
-  const [pick, setPick] = React.useState<PaletteId>(theme);
   const initial = (draft.trim()[0] || "나").toUpperCase();
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave(draft.trim() || "나", pick);
+    onSave(draft.trim() || "나");
   };
 
   return (
@@ -65,14 +60,7 @@ export function ProfileModal({
           </button>
         </header>
         <div className="form-body profile-body">
-          <div
-            className="profile-avatar"
-            aria-hidden
-            style={{
-              background: PALETTES[pick].wood1,
-              color: PALETTES[pick].paper,
-            }}
-          >
+          <div className="profile-avatar" aria-hidden>
             {initial}
           </div>
           <label className="field">
@@ -86,44 +74,7 @@ export function ProfileModal({
             />
           </label>
 
-          <div className="field-section">
-            <h3>나무 테마</h3>
-            <div className="theme-grid">
-              {PALETTE_ORDER.map((id) => {
-                const p = PALETTES[id];
-                return (
-                  <button
-                    type="button"
-                    key={id}
-                    className={`theme-swatch ${pick === id ? "is-on" : ""}`}
-                    onClick={() => setPick(id)}
-                    title={p.name}
-                    aria-pressed={pick === id}
-                    style={{ background: p.bg }}
-                  >
-                    <span
-                      className="theme-swatch-wood"
-                      style={{ background: p.wood1 }}
-                    />
-                    <span
-                      className="theme-swatch-ink"
-                      style={{ background: p.ink }}
-                    />
-                    <span
-                      className="theme-swatch-name"
-                      style={{ color: p.ink }}
-                    >
-                      {p.name}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <p className="profile-hint">
-            이름은 책장 제목·인사·아바타에, 테마는 앱 전체 색에 적용됩니다.
-          </p>
+          <p className="profile-hint">이름은 책장 제목·인사·아바타에 적용됩니다.</p>
 
           {account && (
             <div className="field-section profile-account">

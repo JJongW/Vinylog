@@ -1,9 +1,8 @@
 // Main app — state, search/filter, header, integrates Shelf/Detail/Form/Tweaks.
 
 import React from "react";
-import type { LP, PaletteId, RoomState, SlotId } from "./types";
+import type { LP, RoomState, SlotId } from "./types";
 import { SAMPLE_LPS } from "./data/lps";
-import { Room } from "./features/room/Room";
 import { getRoom, setSlot as roomSetSlot, clearSlot as roomClearSlot } from "./lib/room";
 import { deriveAtmosphere } from "./lib/atmosphere";
 import { ALL_MOODS, deriveMoods, getEntry, updateEntry } from "./lib/journal";
@@ -48,14 +47,6 @@ export default function App() {
   // Shelf density / vinyl speed use fixed defaults (the old dev Tweaks panel
   // was unreachable in the real app, so its controls are gone).
   const t = TWEAK_DEFAULTS;
-  // Theme is a user-facing profile setting (persisted), no longer a dev tweak.
-  const [theme, setTheme] = React.useState<PaletteId>(() => {
-    try {
-      return (localStorage.getItem("lp-theme") as PaletteId) || "walnut";
-    } catch {
-      return "walnut";
-    }
-  });
   const [room, setRoom] = React.useState<RoomState>(() => getRoom());
   const atmosphere = React.useMemo(() => deriveAtmosphere(room), [room]);
 
@@ -128,8 +119,6 @@ export default function App() {
         setLps(c ? (JSON.parse(c) as LP[]) : []);
         const w = localStorage.getItem("lp-wantlist");
         setWantlist(w ? (JSON.parse(w) as LP[]) : []);
-        const th = localStorage.getItem("lp-theme") as PaletteId | null;
-        if (th) setTheme(th);
         const u = localStorage.getItem("lp-username");
         if (u) setUserName(u);
         setRoom(getRoom());
@@ -234,8 +223,8 @@ export default function App() {
   });
 
   // A new visitor shows as "익명" until they set a name. Nudge them to the
-  // profile (where both name and theme live) first; the login notice waits its
-  // turn so the two banners never stack.
+  // profile first; the login notice waits its turn so the two banners never
+  // stack.
   const showProfileHint =
     userName === "익명" && !profileHintDismissed && firstSaveDone;
   // Show the "your shelf lives in this browser" notice only when cloud sync is
@@ -248,13 +237,11 @@ export default function App() {
     firstSaveDone &&
     !showProfileHint;
 
-  const saveProfile = (name: string, nextTheme: PaletteId) => {
+  const saveProfile = (name: string) => {
     const n = name.trim() || "나";
     setUserName(n);
-    setTheme(nextTheme);
     try {
       localStorage.setItem("lp-username", n);
-      localStorage.setItem("lp-theme", nextTheme);
       emitStoreChange();
     } catch {
       /* ignore */
@@ -505,8 +492,8 @@ export default function App() {
       {showProfileHint && (
         <div className="login-notice" role="status">
           <span className="login-notice-msg">
-            지금은 <strong>익명</strong>으로 표시돼요. 이름과 테마 색은 오른쪽
-            위 프로필(아바타)에서 바꿀 수 있어요.
+            지금은 <strong>익명</strong>으로 표시돼요. 이름은 오른쪽 위
+            프로필(아바타)에서 바꿀 수 있어요.
           </span>
           <div className="login-notice-actions">
             <button
@@ -877,7 +864,6 @@ export default function App() {
       {profileOpen && (
         <ProfileModal
           name={userName}
-          theme={theme}
           onSave={saveProfile}
           onClearCollection={clearCollection}
           onClose={() => setProfileOpen(false)}
