@@ -1,9 +1,11 @@
 // Main app — state, search/filter, header, integrates Shelf/Detail/Form/Tweaks.
 
 import React from "react";
-import type { LP, PaletteId } from "./types";
-import { PALETTES } from "./theme/palettes";
+import type { LP, PaletteId, RoomState, SlotId } from "./types";
 import { SAMPLE_LPS } from "./data/lps";
+import { Room } from "./features/room/Room";
+import { getRoom, setSlot as roomSetSlot, clearSlot as roomClearSlot } from "./lib/room";
+import { deriveAtmosphere } from "./lib/atmosphere";
 import { ALL_MOODS, deriveMoods, getEntry, updateEntry } from "./lib/journal";
 import { Select } from "./components/Select";
 import { Shelf } from "./features/shelf/Shelf";
@@ -54,7 +56,15 @@ export default function App() {
       return "walnut";
     }
   });
-  const palette = PALETTES[theme] || PALETTES.walnut;
+  const [room, setRoom] = React.useState<RoomState>(() => getRoom());
+  const atmosphere = React.useMemo(() => deriveAtmosphere(room), [room]);
+
+  const handleSetSlot = (slot: SlotId, objectId: string) => {
+    setRoom(roomSetSlot(slot, objectId));
+  };
+  const handleClearSlot = (slot: SlotId) => {
+    setRoom(roomClearSlot(slot));
+  };
 
   const auth = useAuth();
   // Bumped after a cloud snapshot is applied, to force stores that read
@@ -122,6 +132,7 @@ export default function App() {
         if (th) setTheme(th);
         const u = localStorage.getItem("lp-username");
         if (u) setUserName(u);
+        setRoom(getRoom());
       } catch {
         /* ignore */
       }
@@ -432,18 +443,18 @@ export default function App() {
     });
   };
 
-  // Apply CSS vars to the root from palette only — typography is unified Pretendard.
+  // Apply CSS vars to the root from the room-derived atmosphere — typography is unified Pretendard.
   const themeVars = {
-    "--bg": palette.bg,
-    "--paper": palette.paper,
-    "--ink": palette.ink,
-    "--ink-soft": palette.inkSoft,
-    "--wood-1": palette.wood1,
-    "--wood-2": palette.wood2,
-    "--wood-high": palette.woodHigh,
-    "--wood-low": palette.woodLow,
-    "--accent": palette.accent,
-    "--rule": palette.rule,
+    "--bg": atmosphere.bg,
+    "--paper": atmosphere.paper,
+    "--ink": atmosphere.ink,
+    "--ink-soft": atmosphere.inkSoft,
+    "--wood-1": atmosphere.wood1,
+    "--wood-2": atmosphere.wood2,
+    "--wood-high": atmosphere.woodHigh,
+    "--wood-low": atmosphere.woodLow,
+    "--accent": atmosphere.accent,
+    "--rule": atmosphere.rule,
     "--shelf-h": `${t.shelfHeight}px`,
   } as React.CSSProperties;
 
@@ -700,6 +711,14 @@ export default function App() {
             }}
             onGoToExplore={() => setView("explore")}
             onManualAdd={() => setFormMode({ mode: "new" })}
+            room={room}
+            onSetSlot={handleSetSlot}
+            onClearSlot={handleClearSlot}
+            onPlayTurntable={() => {
+              // 턴테이블 탭 → '오늘의 한 장'을 꺼낸다(있으면). 없으면 최근 담은 첫 장.
+              const pick = lps[0];
+              if (pick) setSelectedLp(pick);
+            }}
           />
         )}
         {view === "explore" && (
