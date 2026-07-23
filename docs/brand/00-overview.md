@@ -33,3 +33,22 @@ Users are building their LP shelf.
 Users are not using a service.
 
 Users are visiting their own LP shelf.
+
+## Brand Execution Standard
+
+The brand is successful only when users can feel the planned intention inside
+the product without reading these documents.
+
+Every product surface should translate the brand values into a concrete
+experience:
+
+- Affection: the user feels why a record matters.
+- Preservation: the user feels that the record is kept close, not merely saved.
+- Taste: the user feels that the shelf says something about them.
+
+Use these execution documents when designing or reviewing screens:
+
+- `18-brand-to-product-surface.md`: how each screen should express the brand.
+- `19-copy-before-after.md`: how to turn functional UI language into Vinylog language.
+- `20-first-session-brand-journey.md`: what a new user should feel in the first session.
+- `21-brand-qa-checklist.md`: final review checklist before shipping.
