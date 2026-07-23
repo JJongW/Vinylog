@@ -4,7 +4,6 @@
 // the cloud is a copy of this snapshot, pushed/pulled when logged in.
 
 import type { Curation, JournalEntry, LP, PaletteId, RoomState } from "../types";
-import { ROOM_KEY } from "./room";
 
 export const KEYS = {
   collection: "lp-collection",
@@ -13,7 +12,7 @@ export const KEYS = {
   curations: "lp-curations-v1",
   username: "lp-username",
   theme: "lp-theme",
-  room: ROOM_KEY,
+  room: "lp-room-v1",
 } as const;
 
 export interface Snapshot {

@@ -3,9 +3,9 @@
 
 import type { RoomState, SlotId } from "../types";
 import { DEFAULT_ROOM } from "../data/roomCatalog";
-import { emitStoreChange } from "./snapshot";
+import { KEYS, emitStoreChange } from "./snapshot";
 
-export const ROOM_KEY = "lp-room-v1";
+export const ROOM_KEY = KEYS.room;
 
 export function getRoom(): RoomState {
   try {
