@@ -2,13 +2,13 @@
 // 책장(Shelf)이 "내 공간(Pride)"이라면, 홈은 매번 돌아오고 싶은 "입구"다.
 
 import React from "react";
-import type { LP } from "../../types";
+import type { LP, RoomState, SlotId } from "../../types";
 import { getEntry, greeting, monthlyReflection } from "../../lib/journal";
-import { HeroCard } from "../hero/Hero";
 import { Cover } from "../cover/Cover";
 import { Shelf } from "../shelf/Shelf";
 import { DiscoveryRow, useCardActions } from "../explore/cards";
 import { DISCOVERY_BUNDLES } from "../explore/discovery";
+import { Room } from "../room/Room";
 
 export function Home({
   lps,
@@ -21,6 +21,10 @@ export function Home({
   onGoToShelf,
   onGoToExplore,
   onManualAdd,
+  room,
+  onSetSlot,
+  onClearSlot,
+  onPlayTurntable,
 }: {
   lps: LP[];
   userName?: string;
@@ -32,6 +36,10 @@ export function Home({
   onGoToShelf: () => void;
   onGoToExplore: () => void;
   onManualAdd: () => void;
+  room: RoomState;
+  onSetSlot: (slot: SlotId, objectId: string) => void;
+  onClearSlot: (slot: SlotId) => void;
+  onPlayTurntable: () => void;
 }) {
   // Shared save/open plumbing for the empty-state discovery strip.
   const cardActions = useCardActions({
@@ -59,6 +67,15 @@ export function Home({
     const g = greeting();
     return (
       <div className="home">
+        <section className="home-room">
+          <Room
+            room={room}
+            onSetSlot={onSetSlot}
+            onClearSlot={onClearSlot}
+            onPlayTurntable={onPlayTurntable}
+          />
+        </section>
+
         <section className="hero">
           <div className="hero-head">
             <div className="hero-meta">
@@ -100,7 +117,14 @@ export function Home({
 
   return (
     <div className="home">
-      <HeroCard lps={lps} userName={userName} onPick={onPick} />
+      <section className="home-room">
+        <Room
+          room={room}
+          onSetSlot={onSetSlot}
+          onClearSlot={onClearSlot}
+          onPlayTurntable={onPlayTurntable}
+        />
+      </section>
 
       {recent.length > 0 && (
         <section className="home-section">
