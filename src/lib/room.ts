@@ -15,6 +15,11 @@ export function getRoom(): RoomState {
     if (!parsed || typeof parsed !== "object" || !parsed.slots) {
       return { slots: { ...DEFAULT_ROOM.slots } };
     }
+    // 빈 slots({})는 스냅샷 병합 과정에서 만들어질 수 있는 유실 상태다
+    // (console/turntable은 필수 슬롯이라 UI로는 절대 도달하지 않음) — 미저장과 동일하게 취급.
+    if (Object.keys(parsed.slots).length === 0) {
+      return { slots: { ...DEFAULT_ROOM.slots } };
+    }
     return { slots: { ...parsed.slots } };
   } catch {
     return { slots: { ...DEFAULT_ROOM.slots } };

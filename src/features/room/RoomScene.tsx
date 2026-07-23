@@ -51,21 +51,11 @@ export function RoomScene({
                 <span className="room-slot-empty">＋ {slot.label}</span>
               )}
             </button>
-            {!isTurntable && obj && (
+            {(isTurntable || obj) && (
               <button
                 type="button"
                 className="room-slot-edit"
-                aria-label={`${slot.label} 바꾸기`}
-                onClick={() => onEditSlot(slot.id)}
-              >
-                바꾸기
-              </button>
-            )}
-            {isTurntable && (
-              <button
-                type="button"
-                className="room-slot-edit"
-                aria-label="턴테이블 바꾸기"
+                aria-label={isTurntable ? "턴테이블 바꾸기" : `${slot.label} 바꾸기`}
                 onClick={() => onEditSlot(slot.id)}
               >
                 바꾸기

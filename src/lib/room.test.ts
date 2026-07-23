@@ -27,4 +27,9 @@ describe("room store", () => {
     localStorage.setItem(ROOM_KEY, "{not json");
     expect(getRoom().slots).toEqual(DEFAULT_ROOM.slots);
   });
+
+  it("slots가 빈 객체이면 DEFAULT_ROOM으로 복구 (첫 로그인 스냅샷 병합 유실 방지)", () => {
+    localStorage.setItem(ROOM_KEY, JSON.stringify({ slots: {} }));
+    expect(getRoom().slots).toEqual(DEFAULT_ROOM.slots);
+  });
 });

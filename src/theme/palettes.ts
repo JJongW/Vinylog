@@ -84,16 +84,6 @@ export const PALETTES: Record<PaletteId, Palette> = {
   },
 };
 
-/** Ordered light → dark, for the profile theme picker. */
-export const PALETTE_ORDER: PaletteId[] = [
-  "oak",
-  "walnut",
-  "teak",
-  "rosewood",
-  "ebony",
-  "midnight",
-];
-
 export const TYPE_SETS: Record<string, TypeSet> = {
   modern: {
     name: "Modern",
