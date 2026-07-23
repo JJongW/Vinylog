@@ -45,6 +45,10 @@ export async function pullRemote(userId: string): Promise<Snapshot | null> {
     curations: row.curations ?? [],
     username: row.username,
     theme: (row.theme as PaletteId | null) ?? null,
+    // The cloud `user_data` row has no `room` column yet (see supabase/schema.sql),
+    // so remote room data doesn't exist to pull. mergeSnapshots prefers a
+    // non-empty local room, so this only matters when local is also empty.
+    room: { slots: {} },
   };
 }
 

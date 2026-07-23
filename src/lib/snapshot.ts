@@ -3,7 +3,8 @@
 // read snapshot ⇄ write snapshot. The app keeps using localStorage as before;
 // the cloud is a copy of this snapshot, pushed/pulled when logged in.
 
-import type { Curation, JournalEntry, LP, PaletteId } from "../types";
+import type { Curation, JournalEntry, LP, PaletteId, RoomState } from "../types";
+import { ROOM_KEY } from "./room";
 
 export const KEYS = {
   collection: "lp-collection",
@@ -12,6 +13,7 @@ export const KEYS = {
   curations: "lp-curations-v1",
   username: "lp-username",
   theme: "lp-theme",
+  room: ROOM_KEY,
 } as const;
 
 export interface Snapshot {
@@ -21,6 +23,7 @@ export interface Snapshot {
   curations: Curation[];
   username: string | null;
   theme: PaletteId | null;
+  room: RoomState;
 }
 
 function readJSON<T>(key: string, fallback: T): T {
@@ -49,6 +52,7 @@ export function getLocalSnapshot(): Snapshot {
     curations: readJSON<Curation[]>(KEYS.curations, []),
     username,
     theme,
+    room: readJSON<RoomState>(KEYS.room, { slots: {} }),
   };
 }
 
@@ -65,6 +69,7 @@ export function applySnapshot(snap: Snapshot): void {
       localStorage.setItem(KEYS.curations, JSON.stringify(snap.curations));
       if (snap.username) localStorage.setItem(KEYS.username, snap.username);
       if (snap.theme) localStorage.setItem(KEYS.theme, snap.theme);
+      localStorage.setItem(KEYS.room, JSON.stringify(snap.room ?? { slots: {} }));
     } catch {
       /* ignore quota / privacy-mode errors */
     }
@@ -85,6 +90,10 @@ export function mergeSnapshots(local: Snapshot, remote: Snapshot): Snapshot {
     journal: mergeJournal(local.journal, remote.journal),
     username: local.username || remote.username,
     theme: local.theme || remote.theme,
+    room:
+      local.room && Object.keys(local.room.slots || {}).length
+        ? local.room
+        : remote.room ?? { slots: {} },
   };
 }
 
