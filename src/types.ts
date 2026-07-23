@@ -121,3 +121,36 @@ export interface Curation {
   /** optional designed sleeve (cover engine); absent = stacked member covers */
   cover?: Cover;
 }
+
+/** 청음장 슬롯(구역). 사용자가 각 구역의 요소를 골라 바꾼다. */
+export type SlotId =
+  | "floor"
+  | "wall"
+  | "console"
+  | "seat"
+  | "lighting"
+  | "props"
+  | "turntable";
+
+/** 슬롯에 배치할 수 있는 인테리어 오브젝트. */
+export interface RoomObject {
+  id: string;
+  slot: SlotId;
+  label: string;
+  /** 투명 PNG의 public 경로(자산은 나중에 주입) */
+  src: string;
+  /** 이 오브젝트가 앱 전체 분위기에 주는 기여값 */
+  atmosphere: {
+    /** 포인트 색(hex) */
+    accent?: string;
+    /** 어둠→밝음 편향, -1..1 */
+    value?: number;
+    /** 차가움→따뜻함 편향, -1..1 (데이터로 보존, v1 파생에선 예약) */
+    warmth?: number;
+  };
+}
+
+/** 사용자의 방 구성: 각 슬롯을 어떤 오브젝트가 채우는지. */
+export interface RoomState {
+  slots: Partial<Record<SlotId, string>>;
+}
