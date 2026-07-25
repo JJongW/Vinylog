@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vinylog · 디자인 시스템</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" />
+<style>
+  /* 앱과 동일한 토큰(기본: Warm Walnut) */
+  :root {
+    --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", sans-serif;
+    --font-display: "Instrument Serif", "EB Garamond", "Times New Roman", serif;
+    --bg: #ece3d4; --paper: #f8f1e3; --ink: #2a1f14; --ink-soft: #6a5944;
+    --wood-1: #7a4a2a; --accent: #7a4a2a; --rule: rgba(42,31,20,.14);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font: 400 15px/1.6 var(--font);
+    color: var(--ink); background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    padding: 64px 40px 120px;
+  }
+  .wrap { max-width: 940px; margin: 0 auto; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* 헤더 */
+  .mast { display: flex; align-items: baseline; gap: 16px; padding-bottom: 22px; border-bottom: .5px solid var(--rule); }
+  .wordmark { font: 400 40px/1 var(--font-display); letter-spacing: .01em; }
+  .mast .sub { color: var(--ink-soft); font-size: 13.5px; }
+
+  section { padding: 40px 0; border-bottom: .5px solid var(--rule); }
+  .eyebrow { font: 600 11px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 20px; }
+  h2 { font: 600 20px/1.3 var(--font); margin-bottom: 6px; letter-spacing: -.01em; }
+  .lead { color: var(--ink-soft); font-size: 14px; max-width: 62ch; margin-bottom: 26px; }
+
+  /* 타입 스케일 */
+  .scale-row { display: grid; grid-template-columns: 1fr 180px; gap: 20px; align-items: baseline; padding: 16px 0; border-top: .5px solid var(--rule); }
+  .scale-row:first-of-type { border-top: none; }
+  .spec { text-align: right; color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
+  .spec b { color: var(--ink); font-weight: 600; }
+
+  /* 웨이트 */
+  .weights { display: flex; flex-wrap: wrap; gap: 26px; }
+  .weights div { font-size: 30px; letter-spacing: -.01em; }
+  .weights span { display: block; font-size: 11px; color: var(--ink-soft); letter-spacing: .04em; margin-top: 4px; }
+
+  /* 팔레트 */
+  .palettes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .pal { border: .5px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--paper); }
+  .pal .bar { display: flex; height: 46px; }
+  .pal .bar i { flex: 1; }
+  .pal .body { padding: 10px 12px 12px; }
+  .pal .nm { font-weight: 600; font-size: 13px; }
+  .pal .hexes { margin-top: 6px; font-size: 10.5px; color: var(--ink-soft); line-height: 1.7; font-variant-numeric: tabular-nums; }
+
+  /* 토큰 */
+  .tokens { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 30px; }
+  .tok { display: flex; align-items: center; gap: 12px; font-size: 13px; padding: 7px 0; border-bottom: .5px solid var(--rule); }
+  .tok i { width: 22px; height: 22px; border-radius: 5px; border: .5px solid var(--rule); flex: none; }
+  .tok code { font-size: 11.5px; color: var(--ink-soft); margin-left: auto; }
+
+  /* 원칙 */
+  ul.rules { list-style: none; display: grid; gap: 12px; }
+  ul.rules li { padding-left: 20px; position: relative; font-size: 14px; max-width: 74ch; }
+  ul.rules li::before { content: "·"; position: absolute; left: 6px; color: var(--wood-1); font-weight: 700; }
+  .yes { color: var(--ink); } .no { color: var(--ink-soft); text-decoration: line-through solid var(--rule); }
+
+  .chip { display: inline-block; padding: 2px 9px; border: .5px solid var(--wood-1); border-radius: 4px; font-size: 11px; color: var(--wood-1); letter-spacing: .02em; }
+  .foot { margin-top: 40px; color: var(--ink-soft); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="mast">
+    <span class="wordmark">Vinylog</span>
+    <span class="sub">디자인 시스템 · 코드에서 추출 · <span class="num">2026-07-25</span></span>
+  </header>
+
+  <section>
+    <div class="eyebrow">Typeface</div>
+    <h2>한 계열, 두 역할</h2>
+    <p class="lead">모든 텍스트는 <b>Pretendard Variable</b> 하나로. <b>Instrument Serif</b>는 오직 Vinylog 워드마크에만. 한글에 이탤릭은 쓰지 않는다. 연도·수량엔 tabular-nums.</p>
+    <div class="scale-row"><div class="wordmark">Vinylog</div><div class="spec"><b>Instrument Serif</b><br>400 · 40px/1<br>워드마크 전용</div></div>
+    <div class="scale-row"><div style="font:700 44px/1.05 var(--font);letter-spacing:-.02em;">아직 꽂힌 LP가 없어요</div><div class="spec"><b>Hero</b><br>700 · 44px/1.05</div></div>
+    <div class="scale-row"><div style="font:600 20px/1.3 var(--font);">이번 주의 청음</div><div class="spec"><b>Section</b><br>600 · 20px/1.3</div></div>
+    <div class="scale-row"><div style="font:600 16px/1.25 var(--font);">Kind of Blue · Miles Davis</div><div class="spec"><b>Detail</b><br>600 · 16px/1.25</div></div>
+    <div class="scale-row"><div style="font:500 13.5px/1.3 var(--font);">홈 · 책장 · 탐색</div><div class="spec"><b>Nav</b><br>500 · 13.5px/1.3</div></div>
+    <div class="scale-row"><div style="font:400 15px/1.6 var(--font);">퇴근길 저녁, 위로가 되는 한 장. 마음이 가는 LP를 만나러 가요.</div><div class="spec"><b>Body</b><br>400 · 14–15px/1.5</div></div>
+    <div class="scale-row"><div style="font:500 11.5px/1.3 var(--font);letter-spacing:.02em;color:var(--ink-soft);">토요일 저녁 · <span class="num">1982</span> 프레스</div><div class="spec"><b>Meta</b><br>500 · 11.5px/1.3</div></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Weight</div>
+    <h2>웨이트 스케일</h2>
+    <p class="lead">Pretendard Variable의 400 / 500 / 600 / 700 / 800. 강조는 색·굵기로만, 이탤릭·밑줄 장식은 지양.</p>
+    <div class="weights">
+      <div style="font-weight:400;">청음<span>Regular 400</span></div>
+      <div style="font-weight:500;">청음<span>Medium 500</span></div>
+      <div style="font-weight:600;">청음<span>SemiBold 600</span></div>
+      <div style="font-weight:700;">청음<span>Bold 700</span></div>
+      <div style="font-weight:800;">청음<span>ExtraBold 800</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Palette</div>
+    <h2>6가지 우드 톤</h2>
+    <p class="lead">방 구성이 앱 테마를 지배한다 — 밝기 평균이 팔레트(oak→midnight)를 고르고, 조명 색이 accent가 된다. 어떤 컴포넌트도 hex를 직접 쓰지 않고 이 토큰만 읽는다.</p>
+    <div class="palettes">
+      <div class="pal"><div class="bar"><i style="background:#c89464"></i><i style="background:#8a5a3a"></i><i style="background:#e4b888"></i><i style="background:#a8794a"></i></div><div class="body"><div class="nm">Oak Cream <span style="color:var(--ink-soft);font-weight:400;">· 밝음</span></div><div class="hexes">bg #f5ecd9 · ink #3a2818<br>accent #a8794a</div></div></div>
+      <div class="pal"><div class="bar"><i style="background:#7a4a2a"></i><i style="background:#4a2a1a"></i><i style="background:#a8794a"></i><i style="background:#7a4a2a"></i></div><div class="body"><div class="nm">Warm Walnut <span style="color:var(--ink-soft);font-weight:400;">· 기본</span></div><div class="hexes">bg #ece3d4 · ink #2a1f14<br>accent #7a4a2a</div></div></div>
+      <div class="pal"><div class="bar"><i style="background:#9c6a30"></i><i style="background:#6a451f"></i><i style="background:#c89a52"></i><i style="background:#9c6a30"></i></div><div class="body"><div class="nm">Golden Teak</div><div class="hexes">bg #ece0c8 · ink #322415<br>accent #9c6a30</div></div></div>
+      <div class="pal"><div class="bar"><i style="background:#8a3f2c"></i><i style="background:#4e2118"></i><i style="background:#b3624a"></i><i style="background:#c87a5a"></i></div><div class="body"><div class="nm">Deep Rosewood <span style="color:var(--ink-soft);font-weight:400;">· 어두움</span></div><div class="hexes">bg #241413 · ink #ecdacb<br>accent #c87a5a</div></div></div>
+      <div class="pal"><div class="bar"><i style="background:#4a3526"></i><i style="background:#281a12"></i><i style="background:#6a4a32"></i><i style="background:#b89366"></i></div><div class="body"><div class="nm">Dark Ebony</div><div class="hexes">bg #181210 · ink #ddd0c0<br>accent #b89366</div></div></div>
+      <div class="pal"><div class="bar"><i style="background:#5a3a24"></i><i style="background:#2a1810"></i><i style="background:#7a4a2a"></i><i style="background:#c89464"></i></div><div class="body"><div class="nm">Midnight Listening</div><div class="hexes">bg #1a1410 · ink #e4d4b8<br>accent #c89464</div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Tokens</div>
+    <h2>시맨틱 토큰 (Warm Walnut 기준)</h2>
+    <p class="lead">각 팔레트는 아래 슬롯을 채운다. 컴포넌트는 색이 아니라 역할을 읽는다.</p>
+    <div class="tokens">
+      <div class="tok"><i style="background:#ece3d4"></i>배경 <code>--bg</code></div>
+      <div class="tok"><i style="background:#f8f1e3"></i>지면(카드/모달) <code>--paper</code></div>
+      <div class="tok"><i style="background:#2a1f14"></i>본문 잉크 <code>--ink</code></div>
+      <div class="tok"><i style="background:#6a5944"></i>보조 잉크 <code>--ink-soft</code></div>
+      <div class="tok"><i style="background:#7a4a2a"></i>우드/포인트 <code>--wood-1 · --accent</code></div>
+      <div class="tok"><i style="background:#d9cfbe"></i>헤어라인 <code>--rule .5px</code></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Principles</div>
+    <h2>“AI 티” 없는 규칙</h2>
+    <ul class="rules">
+      <li><span class="yes">헤어라인</span>(<code style="font-size:12px">.5px solid var(--rule)</code>)으로 구획. 카드·박스 채우기는 <span class="no">모달 안에서만</span>.</li>
+      <li><span class="yes">우드 그라데이션은 신성함</span> — 오직 선반 프레임 안에서만. 페이지 크롬엔 절대 안 씀.</li>
+      <li>그라데이션 크롬 <span class="no">없음</span>, 이모지 <span class="no">없음</span>, 알약·색채움 칩 <span class="no">없음</span>, 펄스·글로우 <span class="no">없음</span>, 데이터 슬롭 통계 <span class="no">없음</span>.</li>
+      <li>한국어 카피는 담백하게 — 마케팅 톤 없이, 구분자는 가운뎃점 <span class="chip">·</span>, 전진 액션은 화살표 <span class="chip">→</span>.</li>
+      <li>아이콘 라이브러리 없음 — 손으로 그린 인라인 SVG 10–14px, <code style="font-size:12px">stroke-width 1.2–1.5</code>.</li>
+      <li>한정반 배지는 채움이 아니라 <span class="chip">한정반</span> 헤어라인 아웃라인(우드 accent).</li>
+    </ul>
+  </section>
+
+  <p class="foot num">소스: index.html(폰트) · src/theme/palettes.ts(팔레트) · src/styles/global.css(타입·토큰) · README.md / SKILL.md(규칙)</p>
+
+</div>
+</body>
+</html>
