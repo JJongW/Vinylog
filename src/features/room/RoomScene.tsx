@@ -2,7 +2,7 @@
 // 자산(PNG)이 아직 없으면 onError로 이미지를 숨기고 라벨 칩 폴백을 보여준다.
 
 import React from "react";
-import type { RoomState, SlotId } from "../../types";
+import type { RoomObject, RoomState, SlotId } from "../../types";
 import { SLOTS, getObject } from "../../data/roomCatalog";
 
 export function RoomScene({
@@ -47,7 +47,9 @@ export function RoomScene({
                 isTurntable ? onPlayTurntable() : onEditSlot(slot.id)
               }
             >
-              {obj ? (
+              {obj?.posters ? (
+                <RoomGallery posters={obj.posters} />
+              ) : obj ? (
                 <RoomObjImg src={obj.src} label={obj.label} />
               ) : (
                 <span className="room-slot-empty">＋ {slot.label}</span>
@@ -66,6 +68,28 @@ export function RoomScene({
           </div>
         );
       })}
+    </div>
+  );
+}
+
+// 코드 렌더 포스터 갤러리(벽 슬롯). 이미지 에셋 없이 미니 포스터 3장을 그린다.
+function RoomGallery({
+  posters,
+}: {
+  posters: NonNullable<RoomObject["posters"]>;
+}) {
+  return (
+    <div className="room-gallery">
+      {posters.map((p, i) => (
+        <div
+          key={i}
+          className="room-poster"
+          style={{ background: p.bg, color: p.ink }}
+        >
+          <span className="room-poster-title">{p.title}</span>
+          {p.sub && <span className="room-poster-sub">{p.sub}</span>}
+        </div>
+      ))}
     </div>
   );
 }

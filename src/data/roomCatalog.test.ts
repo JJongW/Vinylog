@@ -33,4 +33,23 @@ describe("roomCatalog", () => {
       expect(obj!.slot).toBe(slot);
     }
   });
+
+  it("벽 갤러리 variant는 포스터 3장을 가진다", () => {
+    const walls = objectsForSlot("wall").filter((o) => o.posters);
+    expect(walls.length).toBeGreaterThan(0);
+    for (const w of walls) {
+      expect(w.posters!.length).toBe(3);
+      expect(w.src).toBe(""); // 렌더형이라 이미지 경로 없음
+      for (const p of w.posters!) {
+        expect(p.title.length).toBeGreaterThan(0);
+        expect(p.bg).toMatch(/^#/);
+        expect(p.ink).toMatch(/^#/);
+      }
+    }
+  });
+
+  it("DEFAULT_ROOM.wall은 포스터 갤러리다", () => {
+    const w = getObject(DEFAULT_ROOM.slots.wall!);
+    expect(w?.posters?.length).toBe(3);
+  });
 });

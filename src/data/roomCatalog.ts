@@ -32,6 +32,27 @@ export const ROOM_OBJECTS: RoomObject[] = [
   // wall
   { id: "wall-poster", slot: "wall", label: "에디토리얼 포스터", src: "/room/wall-poster.png", atmosphere: { value: 0.2 } },
   { id: "wall-mirror", slot: "wall", label: "아치 거울", src: "/room/wall-mirror.png", atmosphere: { value: 0.3 } },
+  // 코드 렌더 포스터 갤러리(3장 밴드) — 레퍼런스의 주인공
+  {
+    id: "wall-editorial", slot: "wall", label: "에디토리얼 3면", src: "",
+    layout: { top: "42%", width: "46%" },
+    posters: [
+      { title: "DO IT\nFOR\nTHE PLOT", bg: "#e9e2d0", ink: "#274b8a", sub: "MAIN CHARACTER" },
+      { title: "coffee, yes\nyou, maybe", bg: "#f2ede2", ink: "#c0472e" },
+      { title: "vibe", bg: "#3f7fb8", ink: "#e8c33a" },
+    ],
+    atmosphere: { value: 0.2, accent: "#c0472e" },
+  },
+  {
+    id: "wall-mono", slot: "wall", label: "모노 3면", src: "",
+    layout: { top: "42%", width: "46%" },
+    posters: [
+      { title: "SIDE\nA", bg: "#ede8dd", ink: "#20201c" },
+      { title: "33⅓", bg: "#20201c", ink: "#ede8dd" },
+      { title: "SIDE\nB", bg: "#ede8dd", ink: "#20201c" },
+    ],
+    atmosphere: { value: 0.15 },
+  },
   // console
   { id: "console-wood", slot: "console", label: "원목 콘솔", src: "/room/console-wood.png", atmosphere: { value: 0.1, warmth: 0.5, accent: "#9c6a30" } },
   { id: "console-metal", slot: "console", label: "메탈 랙", src: "/room/console-metal.png", layout: { width: "16%" }, atmosphere: { value: 0.2, warmth: -0.4 } },
@@ -64,6 +85,7 @@ export function getObject(id: string): RoomObject | undefined {
 export const DEFAULT_ROOM: RoomState = {
   slots: {
     floor: "floor-persian",
+    wall: "wall-editorial",
     console: "console-wood",
     lighting: "lighting-nesso",
     props: "props-monstera",

@@ -2741,6 +2741,36 @@
       display: block;
       user-select: none;
     }
+    /* 벽 포스터 갤러리(코드 렌더) */
+    .room-gallery {
+      display: flex;
+      gap: 7%;
+      width: 100%;
+    }
+    .room-poster {
+      flex: 1;
+      aspect-ratio: 3 / 4;
+      border: 0.5px solid rgba(0, 0, 0, 0.28);
+      border-radius: 2px;
+      padding: 9% 8%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(30, 20, 8, 0.18);
+    }
+    .room-poster-title {
+      font-weight: 800;
+      font-size: clamp(9px, 1.5vw, 18px);
+      line-height: 1.03;
+      letter-spacing: -0.01em;
+      white-space: pre-line;
+    }
+    .room-poster-sub {
+      margin-top: auto;
+      font-size: clamp(6px, 0.7vw, 9px);
+      letter-spacing: 0.06em;
+      opacity: 0.85;
+    }
     .room-slot-empty,
     .room-slot-fallback {
       display: inline-block;
