@@ -56,6 +56,7 @@ export const ROOM_OBJECTS: RoomObject[] = [
   // console
   { id: "console-wood", slot: "console", label: "원목 콘솔", src: "/room/console-wood.png", atmosphere: { value: 0.1, warmth: 0.5, accent: "#9c6a30" } },
   { id: "console-metal", slot: "console", label: "메탈 랙", src: "/room/console-metal.png", layout: { width: "16%" }, atmosphere: { value: 0.2, warmth: -0.4 } },
+  { id: "console-oak", slot: "console", label: "오크 콘솔", src: "/room/console-oak.png", layout: { width: "32%" }, atmosphere: { value: 0.25, warmth: 0.7, accent: "#c79a5e" } },
   // seat
   { id: "seat-green", slot: "seat", label: "그린 체어", src: "/room/seat-green.png", layout: { width: "12%" }, atmosphere: { accent: "#2f6a4a" } },
   { id: "seat-eames", slot: "seat", label: "소파", src: "/room/seat-eames.png", layout: { left: "22%", width: "22%" }, atmosphere: { warmth: 0.4 } },
@@ -86,7 +87,7 @@ export const DEFAULT_ROOM: RoomState = {
   slots: {
     floor: "floor-persian",
     wall: "wall-editorial",
-    console: "console-wood",
+    console: "console-oak",
     lighting: "lighting-nesso",
     props: "props-monstera",
     turntable: "turntable-classic",
