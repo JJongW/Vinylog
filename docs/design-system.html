@@ -60,6 +60,18 @@
   .tok i { width: 22px; height: 22px; border-radius: 5px; border: .5px solid var(--rule); flex: none; }
   .tok code { font-size: 11.5px; color: var(--ink-soft); margin-left: auto; }
 
+  /* 색 사용 비중 */
+  .usebar { display: flex; height: 60px; border-radius: 8px; overflow: hidden; border: .5px solid var(--rule); margin-bottom: 24px; }
+  .usebar span { display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; font-variant-numeric: tabular-nums; min-width: 0; overflow: hidden; white-space: nowrap; padding: 0 4px; }
+  .usegrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 34px; }
+  .usecard { display: flex; align-items: center; gap: 13px; padding: 11px 0; border-bottom: .5px solid var(--rule); }
+  .usecard i { width: 36px; height: 36px; border-radius: 7px; border: .5px solid var(--rule); flex: none; }
+  .usecard .role { display: flex; flex-direction: column; }
+  .usecard .role b { font-weight: 600; font-size: 13.5px; }
+  .usecard .role b code { font-weight: 400; font-size: 11px; color: var(--ink-soft); margin-left: 7px; }
+  .usecard .role .meta { font-size: 11.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .usecard .pct { margin-left: auto; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+
   /* 원칙 */
   ul.rules { list-style: none; display: grid; gap: 12px; }
   ul.rules li { padding-left: 20px; position: relative; font-size: 14px; max-width: 74ch; }
@@ -119,17 +131,30 @@
   </section>
 
   <section>
-    <div class="eyebrow">Tokens</div>
-    <h2>시맨틱 토큰 (Warm Walnut 기준)</h2>
-    <p class="lead">각 팔레트는 아래 슬롯을 채운다. 컴포넌트는 색이 아니라 역할을 읽는다.</p>
-    <div class="tokens">
-      <div class="tok"><i style="background:#ece3d4"></i>배경 <code>--bg</code></div>
-      <div class="tok"><i style="background:#f8f1e3"></i>지면(카드/모달) <code>--paper</code></div>
-      <div class="tok"><i style="background:#2a1f14"></i>본문 잉크 <code>--ink</code></div>
-      <div class="tok"><i style="background:#6a5944"></i>보조 잉크 <code>--ink-soft</code></div>
-      <div class="tok"><i style="background:#7a4a2a"></i>우드/포인트 <code>--wood-1 · --accent</code></div>
-      <div class="tok"><i style="background:#d9cfbe"></i>헤어라인 <code>--rule .5px</code></div>
+    <div class="eyebrow">Color Usage</div>
+    <h2>색 사용 비중 · Warm Walnut</h2>
+    <p class="lead">서비스 화면에서 각 색이 차지하는 비중(면적·빈도 가중 근사). 컴포넌트는 hex가 아니라 토큰 역할을 읽는다 — 팔레트를 바꾸면 아래 hex가 통째로 갈린다.</p>
+
+    <div class="usebar">
+      <span style="flex:38;background:#ece3d4;color:#2a1f14">배경 38%</span>
+      <span style="flex:18;background:#f8f1e3;color:#2a1f14">지면 18%</span>
+      <span style="flex:16;background:#2a1f14;color:#ece3d4">본문 16%</span>
+      <span style="flex:13;background:#6a5944;color:#f8f1e3">보조 13%</span>
+      <span style="flex:8;background:#7a4a2a;color:#f8f1e3">우드 8%</span>
+      <span style="flex:5;background:#dbd4c6;color:#2a1f14">라인 5%</span>
+      <span style="flex:2;background:#4a2a1a;color:#ece3d4">기타</span>
     </div>
+
+    <div class="usegrid">
+      <div class="usecard"><i style="background:#ece3d4"></i><div class="role"><b>배경<code>--bg</code></b><span class="meta">#ece3d4 · 페이지 전체 지면</span></div><span class="pct">38%</span></div>
+      <div class="usecard"><i style="background:#f8f1e3"></i><div class="role"><b>지면<code>--paper</code></b><span class="meta">#f8f1e3 · 카드/모달/입력면</span></div><span class="pct">18%</span></div>
+      <div class="usecard"><i style="background:#2a1f14"></i><div class="role"><b>본문 잉크<code>--ink</code></b><span class="meta">#2a1f14 · 제목·본문 텍스트</span></div><span class="pct">16%</span></div>
+      <div class="usecard"><i style="background:#6a5944"></i><div class="role"><b>보조 잉크<code>--ink-soft</code></b><span class="meta">#6a5944 · 메타·설명 텍스트</span></div><span class="pct">13%</span></div>
+      <div class="usecard"><i style="background:#7a4a2a"></i><div class="role"><b>우드·포인트<code>--wood-1 · --accent</code></b><span class="meta">#7a4a2a · 배지·워드마크·활성</span></div><span class="pct">8%</span></div>
+      <div class="usecard"><i style="background:#dbd4c6"></i><div class="role"><b>헤어라인<code>--rule</code></b><span class="meta">rgba(42,31,20,.14) · .5px 구획선</span></div><span class="pct">5%</span></div>
+      <div class="usecard"><i style="background:#4a2a1a"></i><div class="role"><b>쉘프 우드<code>--wood-2 / -high / -low</code></b><span class="meta">#4a2a1a 외 · 선반 프레임 그라데이션</span></div><span class="pct">2%</span></div>
+    </div>
+    <p class="foot num" style="margin-top:18px">비중은 화면 점유 면적 + `global.css` 토큰 선언 빈도(--ink-soft 82 · --ink/--rule 64 · --wood-1 52 · --paper 35 · --bg 9)를 가중한 근사치. 정밀 측정값 아님.</p>
   </section>
 
   <section>
