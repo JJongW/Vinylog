@@ -78,7 +78,42 @@
   ul.rules li::before { content: "·"; position: absolute; left: 6px; color: var(--wood-1); font-weight: 700; }
   .yes { color: var(--ink); } .no { color: var(--ink-soft); text-decoration: line-through solid var(--rule); }
 
-  .chip { display: inline-block; padding: 2px 9px; border: .5px solid var(--wood-1); border-radius: 4px; font-size: 11px; color: var(--wood-1); letter-spacing: .02em; }
+  .kbd { display: inline-block; padding: 2px 9px; border: .5px solid var(--wood-1); border-radius: 4px; font-size: 11px; color: var(--wood-1); letter-spacing: .02em; }
+
+  /* Components — 앱 실제 클래스 재현 */
+  .comp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; padding: 18px 0; border-top: .5px solid var(--rule); }
+  .comp-row:first-of-type { border-top: none; }
+  .comp-tag { width: 150px; flex: none; }
+  .comp-tag b { display: block; font-size: 13px; font-weight: 600; }
+  .comp-tag code { font-size: 10.5px; color: var(--ink-soft); }
+  .comp-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+
+  .btn-ghost, .btn-primary { appearance: none; border: .5px solid var(--rule); background: transparent; color: var(--ink); padding: 9px 16px; font-size: 12.5px; letter-spacing: -.01em; border-radius: 2px; cursor: pointer; white-space: nowrap; font-family: var(--font); }
+  .btn-primary { background: var(--wood-1); color: var(--paper); border-color: var(--wood-1); }
+  .hero-cta { appearance: none; border: 0; background: transparent; color: var(--ink); padding: 4px 0; font: 600 13px/1 var(--font); letter-spacing: -.012em; border-bottom: 1.5px solid var(--ink); cursor: pointer; }
+  .t-add { appearance: none; border: .5px dashed var(--rule); background: transparent; padding: 8px 12px; font-family: var(--font); font-size: 12px; color: var(--ink-soft); border-radius: 2px; cursor: pointer; }
+
+  .hdr-nav { display: flex; gap: 22px; }
+  .hdr-nav a { position: relative; color: var(--ink-soft); font: 500 13.5px/1.3 var(--font); letter-spacing: -.012em; padding: 4px 0 9px; text-decoration: none; }
+  .hdr-nav a.is-active { color: var(--ink); }
+  .hdr-nav a.is-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--ink); }
+
+  .toolbar-search { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--paper); border: .5px solid var(--rule); color: var(--ink-soft); border-radius: 2px; font-size: 13px; min-width: 210px; }
+  .toolbar-search input { border: 0; background: transparent; font: inherit; color: var(--ink); outline: none; width: 100%; }
+  .clear-search { border: 0; background: transparent; color: var(--ink-soft); font-size: 17px; line-height: 1; cursor: pointer; }
+  .tb-select { display: inline-flex; align-items: center; gap: 6px; background: var(--paper); border: .5px solid var(--rule); padding: 7px 10px 7px 12px; font-size: 12.5px; color: var(--ink); border-radius: 2px; }
+
+  .edition-badge { font-family: var(--font); font-size: 9.5px; letter-spacing: .12em; color: var(--ink-soft); padding: 3px 7px; border: .5px solid var(--rule); border-radius: 2px; white-space: nowrap; }
+  .edition-limited { color: var(--wood-1); border-color: color-mix(in oklab, var(--wood-1) 45%, var(--rule)); }
+  .chip { font-family: var(--font); font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-soft); padding: 3px 8px; border: .5px solid var(--rule); border-radius: 2px; white-space: nowrap; }
+
+  .toast { display: inline-flex; align-items: center; gap: 14px; padding: 11px 18px; background: var(--ink); color: var(--paper); border-radius: 100px; box-shadow: 0 8px 28px rgba(0,0,0,.32); font-size: 13.5px; letter-spacing: -.01em; }
+  .toast-action { border: 0; background: transparent; color: var(--paper); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
+  .comp-empty { border: .5px solid var(--rule); border-radius: 8px; padding: 22px 24px; background: var(--paper); max-width: 360px; }
+  .comp-empty h4 { font: 700 19px/1.1 var(--font); margin-bottom: 7px; }
+  .comp-empty p { font-size: 13px; color: var(--ink-soft); margin-bottom: 15px; }
+  .comp-note { font-size: 11.5px; color: var(--ink-soft); margin-top: 4px; }
   .foot { margin-top: 40px; color: var(--ink-soft); font-size: 12px; }
 </style>
 </head>
@@ -158,15 +193,77 @@
   </section>
 
   <section>
+    <div class="eyebrow">Components</div>
+    <h2>컴포넌트 라이브러리</h2>
+    <p class="lead">앱에서 실제로 쓰는 UI 조각들. 전부 헤어라인 · 2px 라운드 · Pretendard 기반이고, 색은 토큰을 읽는다. (Warm Walnut 기준 렌더)</p>
+
+    <div class="comp-row">
+      <div class="comp-tag"><b>버튼</b><code>.btn-primary · .btn-ghost</code></div>
+      <div class="comp-demo">
+        <button class="btn-primary">첫 LP 만나러 가기</button>
+        <button class="btn-ghost">직접 등록</button>
+      </div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-tag"><b>인라인 액션</b><code>.hero-cta · .t-add</code></div>
+      <div class="comp-demo">
+        <button class="hero-cta">내 컬렉션에 추가 →</button>
+        <button class="t-add">＋ 벽 아트</button>
+      </div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-tag"><b>내비게이션</b><code>.hdr-nav</code></div>
+      <div class="comp-demo">
+        <nav class="hdr-nav"><a class="is-active">홈</a><a>책장</a><a>탐색</a></nav>
+      </div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-tag"><b>검색 · 정렬</b><code>.toolbar-search · .tb-select</code></div>
+      <div class="comp-demo">
+        <span class="toolbar-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input value="Miles Davis" readonly /><button class="clear-search">×</button></span>
+        <span class="tb-select">최근 추가순 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 9l6 6 6-6"/></svg></span>
+      </div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-tag"><b>배지 · 칩</b><code>.edition-badge · .chip</code></div>
+      <div class="comp-demo">
+        <span class="edition-badge">오리지널 프레스</span>
+        <span class="edition-badge edition-limited">한정반</span>
+        <span class="chip">NEW PRESS</span>
+      </div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-tag"><b>토스트</b><code>.toast · .toast-action</code></div>
+      <div class="comp-demo">
+        <span class="toast">내 컬렉션에 담았어요<button class="toast-action">실행취소</button></span>
+      </div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-tag"><b>빈 상태</b><code>.home-empty</code></div>
+      <div class="comp-demo">
+        <div class="comp-empty">
+          <h4>아직 꽂힌 LP가 없어요.</h4>
+          <p>비어 있는 책장도 좋은 시작이에요. 마음이 가는 한 장을 만나러 가볼까요.</p>
+          <div style="display:flex;gap:12px;align-items:center;">
+            <button class="btn-primary">첫 LP 만나러 가기</button>
+            <button class="btn-ghost">직접 등록</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="comp-note">배지 · 칩은 채움 없는 헤어라인 아웃라인 — 한정반만 우드 accent. 아이콘은 라이브러리 없이 손으로 그린 인라인 SVG(10–14px · stroke 1.2–1.5).</p>
+  </section>
+
+  <section>
     <div class="eyebrow">Principles</div>
     <h2>“AI 티” 없는 규칙</h2>
     <ul class="rules">
       <li><span class="yes">헤어라인</span>(<code style="font-size:12px">.5px solid var(--rule)</code>)으로 구획. 카드·박스 채우기는 <span class="no">모달 안에서만</span>.</li>
       <li><span class="yes">우드 그라데이션은 신성함</span> — 오직 선반 프레임 안에서만. 페이지 크롬엔 절대 안 씀.</li>
       <li>그라데이션 크롬 <span class="no">없음</span>, 이모지 <span class="no">없음</span>, 알약·색채움 칩 <span class="no">없음</span>, 펄스·글로우 <span class="no">없음</span>, 데이터 슬롭 통계 <span class="no">없음</span>.</li>
-      <li>한국어 카피는 담백하게 — 마케팅 톤 없이, 구분자는 가운뎃점 <span class="chip">·</span>, 전진 액션은 화살표 <span class="chip">→</span>.</li>
+      <li>한국어 카피는 담백하게 — 마케팅 톤 없이, 구분자는 가운뎃점 <span class="kbd">·</span>, 전진 액션은 화살표 <span class="kbd">→</span>.</li>
       <li>아이콘 라이브러리 없음 — 손으로 그린 인라인 SVG 10–14px, <code style="font-size:12px">stroke-width 1.2–1.5</code>.</li>
-      <li>한정반 배지는 채움이 아니라 <span class="chip">한정반</span> 헤어라인 아웃라인(우드 accent).</li>
+      <li>한정반 배지는 채움이 아니라 <span class="kbd">한정반</span> 헤어라인 아웃라인(우드 accent).</li>
     </ul>
   </section>
 
