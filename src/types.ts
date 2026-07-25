@@ -143,6 +143,8 @@ export interface RoomObject {
   layout?: { left?: string; top?: string; width?: string };
   /** 벽 슬롯 전용: 렌더링되는 포스터 갤러리(있으면 <img> 대신 포스터 밴드로 그림) */
   posters?: { title: string; bg: string; ink: string; sub?: string }[];
+  /** 턴테이블 전용: 회전 레코드 오버레이 위치(슬롯 박스 대비 %) */
+  platter?: { left: string; top: string; size: string };
   /** 이 오브젝트가 앱 전체 분위기에 주는 기여값 */
   atmosphere: {
     /** 포인트 색(hex) */

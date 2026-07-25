@@ -2727,6 +2727,28 @@
       );
       filter: blur(3px);
     }
+    /* 턴테이블 회전 레코드 오버레이 */
+    .room-disc {
+      position: absolute;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(
+        circle,
+        #d8b25a 0 11%,
+        #17140f 11% 46%,
+        #cf9f4a 46% 50%,
+        #17140f 50%
+      );
+      z-index: 1;
+      pointer-events: none;
+      animation: room-spin 2.6s linear infinite;
+    }
+    @keyframes room-spin {
+      to {
+        transform: translate(-50%, -50%) rotate(360deg);
+      }
+    }
     .room-slot-hit {
       background: none;
       border: none;

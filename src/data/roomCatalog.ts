@@ -69,8 +69,8 @@ export const ROOM_OBJECTS: RoomObject[] = [
   { id: "props-monstera", slot: "props", label: "몬스테라", src: "/room/props-monstera.png", atmosphere: { accent: "#3a5a34", value: 0.0 } },
   { id: "props-books", slot: "props", label: "책 스택", src: "/room/props-books.png", atmosphere: { value: 0.1 } },
   // turntable (항상 존재; 변형 두 종)
-  { id: "turntable-classic", slot: "turntable", label: "클래식 턴테이블", src: "/room/turntable-classic.png", atmosphere: { warmth: 0.2 } },
-  { id: "turntable-white", slot: "turntable", label: "화이트 턴테이블", src: "/room/turntable-white.png", atmosphere: { value: 0.3 } },
+  { id: "turntable-classic", slot: "turntable", label: "클래식 턴테이블", src: "/room/turntable-classic.png", platter: { left: "50%", top: "42%", size: "34%" }, atmosphere: { warmth: 0.2 } },
+  { id: "turntable-white", slot: "turntable", label: "화이트 턴테이블", src: "/room/turntable-white.png", platter: { left: "50%", top: "42%", size: "34%" }, atmosphere: { value: 0.3 } },
 ];
 
 export function objectsForSlot(slot: SlotId): RoomObject[] {

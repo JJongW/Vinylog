@@ -1,5 +1,6 @@
 // 2.5D 청음장 장면(프레젠테이셔널). 슬롯별로 선택된 오브젝트 PNG를 배치한다.
 // 자산(PNG)이 아직 없으면 onError로 이미지를 숨기고 라벨 칩 폴백을 보여준다.
+// 벽 슬롯의 코드 렌더 포스터 갤러리와 턴테이블의 회전 레코드 오버레이도 여기서 그린다.
 
 import React from "react";
 import type { RoomObject, RoomState, SlotId } from "../../types";
@@ -55,6 +56,17 @@ export function RoomScene({
                 <span className="room-slot-empty">＋ {slot.label}</span>
               )}
             </button>
+            {isTurntable && obj?.platter && (
+              <span
+                className="room-disc"
+                aria-hidden="true"
+                style={{
+                  left: obj.platter.left,
+                  top: obj.platter.top,
+                  width: obj.platter.size,
+                }}
+              />
+            )}
             {(isTurntable || obj) && (
               <button
                 type="button"
