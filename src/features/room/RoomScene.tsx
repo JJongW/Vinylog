@@ -22,15 +22,17 @@ export function RoomScene({
         const objId = room.slots[slot.id];
         const obj = objId ? getObject(objId) : undefined;
         const isTurntable = slot.id === "turntable";
+        // 오브젝트가 자기 배치를 덮어쓸 수 있다(탁상 램프 vs 플로어 램프).
+        const layout = { ...slot.layout, ...obj?.layout };
         return (
           <div
             key={slot.id}
             className={`room-slot ${activeSlot === slot.id ? "is-active" : ""}`}
             style={{
-              left: slot.layout.left,
-              top: slot.layout.top,
-              width: slot.layout.width,
-              zIndex: slot.layout.z,
+              left: layout.left,
+              top: layout.top,
+              width: layout.width,
+              zIndex: layout.z,
             }}
           >
             <button

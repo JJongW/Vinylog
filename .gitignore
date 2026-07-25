@@ -16,6 +16,12 @@ dist-ssr
 skills-lock.json
 .claude/skills/
 
+# Brainstorming visual-companion output
+.superpowers/
+
+# Design source sheets (object PNGs are cropped from these; not app runtime)
+Vinylog_image_refe/
+
 # Editor / tooling
 .vscode/*
 !.vscode/extensions.json

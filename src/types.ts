@@ -139,6 +139,8 @@ export interface RoomObject {
   label: string;
   /** 투명 PNG의 public 경로(자산은 나중에 주입) */
   src: string;
+  /** 슬롯 기본 배치를 덮어쓴다(예: 탁상 램프는 콘솔 위에 선다) */
+  layout?: { left?: string; top?: string; width?: string };
   /** 이 오브젝트가 앱 전체 분위기에 주는 기여값 */
   atmosphere: {
     /** 포인트 색(hex) */

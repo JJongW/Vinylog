@@ -2647,21 +2647,85 @@
     .room-scene {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 3;
-      max-height: 62vh;
+      aspect-ratio: 16 / 9;
+      max-height: 56vh;
       margin: 0 auto;
       border-radius: 10px;
       overflow: hidden;
-      background: var(--paper);
+      isolation: isolate; /* 햇살/비네트 레이어 스택 기준 */
+      /* 벽/바닥 두 평면 — 오후 크림 톤으로 웜하게(88% 하드 스톱 유지) */
+      background: linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--paper) 82%, #f6cf8a) 0 88%,
+        color-mix(in oklab, var(--paper) 62%, #7a5326) 88% 100%
+      );
       border: 0.5px solid var(--rule);
+    }
+    /* 오후 햇살 — 사선 빔 + 상단 웜 워시를 겹쳐 레퍼런스처럼 강하게 */
+    .room-scene::before {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(
+          118deg,
+          transparent 22%,
+          rgba(255, 236, 190, 0.85) 40%,
+          rgba(255, 224, 160, 0.5) 52%,
+          transparent 64%
+        ),
+        radial-gradient(
+          90% 70% at 62% 0%,
+          rgba(255, 240, 200, 0.7),
+          transparent 60%
+        );
+      mix-blend-mode: screen;
+      animation: room-sun 34s ease-in-out infinite;
+    }
+    /* 웜 비네트 — 전체 위에 아주 옅게 얹어 깊이감 */
+    .room-scene::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background: radial-gradient(
+        130% 100% at 28% 14%,
+        transparent 52%,
+        rgba(60, 38, 16, 0.16) 100%
+      );
+    }
+    @keyframes room-sun {
+      0%, 100% { transform: translate(0, 0); opacity: 0.9; }
+      50% { transform: translate(2.5%, 1.5%); opacity: 1; }
     }
     .room-slot {
       position: absolute;
-      transform: translate(-50%, -50%);
+      /* 밑변 기준 배치: 오브젝트가 바닥선 위에 선다 */
+      transform: translate(-50%, -100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
+    }
+    /* 접지 그림자 — 오브젝트 발밑에 소프트 타원(공간에 앉음) */
+    .room-slot::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      z-index: -1;
+      width: 82%;
+      height: 16px;
+      transform: translate(-50%, 50%);
+      background: radial-gradient(
+        ellipse at center,
+        rgba(38, 24, 8, 0.3),
+        transparent 72%
+      );
+      filter: blur(3px);
     }
     .room-slot-hit {
       background: none;
@@ -2688,6 +2752,9 @@
       background: color-mix(in oklab, var(--paper) 80%, transparent);
     }
     .room-slot-edit {
+      /* 흐름에서 빼둔다 — 아니면 오브젝트가 바닥선 위로 밀려 떠 보인다 */
+      position: absolute;
+      top: 100%;
       opacity: 0;
       font-size: 11px;
       color: var(--ink-soft);
