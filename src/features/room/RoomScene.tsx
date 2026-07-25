@@ -28,7 +28,7 @@ export function RoomScene({
         return (
           <div
             key={slot.id}
-            className={`room-slot ${activeSlot === slot.id ? "is-active" : ""}`}
+            className={`room-slot ${obj && slot.id !== "wall" ? "has-shadow" : ""} ${activeSlot === slot.id ? "is-active" : ""}`}
             style={{
               left: layout.left,
               top: layout.top,

@@ -1,7 +1,7 @@
 // 한 슬롯의 오브젝트 옵션을 보여주고 선택으로 교체하는 패널(모달 시트).
 
 import React from "react";
-import type { SlotId } from "../../types";
+import type { RoomObject, SlotId } from "../../types";
 import { SLOTS, objectsForSlot } from "../../data/roomCatalog";
 
 export function SwapPanel({
@@ -57,7 +57,7 @@ export function SwapPanel({
                 onClose();
               }}
             >
-              <SwapThumb src={o.src} label={o.label} />
+              <SwapThumb obj={o} />
               <span className="swap-opt-label">{o.label}</span>
             </button>
           ))}
@@ -67,14 +67,24 @@ export function SwapPanel({
   );
 }
 
-function SwapThumb({ src, label }: { src: string; label: string }) {
+function SwapThumb({ obj }: { obj: RoomObject }) {
   const [failed, setFailed] = React.useState(false);
-  if (failed) return <span className="swap-opt-empty">{label}</span>;
+  // 코드 렌더 포스터 갤러리(벽)는 이미지가 없으므로 미니 밴드로 미리보기.
+  if (obj.posters) {
+    return (
+      <span className="swap-opt-band" aria-hidden="true">
+        {obj.posters.map((p, i) => (
+          <span key={i} style={{ background: p.bg }} />
+        ))}
+      </span>
+    );
+  }
+  if (failed) return <span className="swap-opt-empty">{obj.label}</span>;
   return (
     <img
       className="swap-opt-img"
-      src={src}
-      alt={label}
+      src={obj.src}
+      alt={obj.label}
       onError={() => setFailed(true)}
       draggable={false}
     />
