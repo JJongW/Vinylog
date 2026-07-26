@@ -8,7 +8,7 @@ import { Cover } from "../cover/Cover";
 import { Shelf } from "../shelf/Shelf";
 import { DiscoveryRow, useCardActions } from "../explore/cards";
 import { DISCOVERY_BUNDLES } from "../explore/discovery";
-import { Room } from "../room/Room";
+import { PhotoStage } from "../room/PhotoStage";
 
 export function Home({
   lps,
@@ -68,8 +68,10 @@ export function Home({
     return (
       <div className="home">
         <section className="home-room">
-          <Room
+          <PhotoStage
+            lps={lps}
             room={room}
+            onPick={onPick}
             onSetSlot={onSetSlot}
             onClearSlot={onClearSlot}
             onPlayTurntable={onPlayTurntable}
@@ -118,8 +120,10 @@ export function Home({
   return (
     <div className="home">
       <section className="home-room">
-        <Room
+        <PhotoStage
+          lps={lps}
           room={room}
+          onPick={onPick}
           onSetSlot={onSetSlot}
           onClearSlot={onClearSlot}
           onPlayTurntable={onPlayTurntable}

@@ -5,7 +5,7 @@ import type { LP } from "../../types";
 import { getEntry } from "../../lib/journal";
 import { recall } from "../../lib/companion";
 
-function Spine({
+export function Spine({
   lp,
   onClick,
   isSelected,

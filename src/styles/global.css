@@ -2913,5 +2913,100 @@
     }
 
     .home-room {
-      margin-bottom: 28px;
+      margin-bottom: 0;
+      position: sticky;
+      top: 0;
+      z-index: 0;
     }
+    /* 스크롤 시 콘텐츠 시트가 사진 위로 올라온다(사진은 sticky로 뒤에 남음) */
+    .home > .hero,
+    .home > .home-section,
+    .home > .home-reflection {
+      position: relative;
+      z-index: 1;
+      background: var(--bg);
+    }
+    .home-room + section {
+      margin-top: -34px;
+      border-radius: 18px 18px 0 0;
+      padding-top: 26px;
+    }
+
+    /* ── Photo Stage ─────────────────────────────────────────── */
+    .stage { width: 100%; display: flex; justify-content: center; }
+    .stage-frame {
+      position: relative;
+      width: 100%;
+      max-width: 1120px;
+      aspect-ratio: 4 / 5;      /* refe_1 = 1200×1500 */
+      max-height: 84vh;
+      margin: 0 auto;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    /* 콘텐츠로의 하단 전환 페이드(슬롯은 z-index 위라 덮이지 않음) */
+    .stage-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(to bottom, transparent 86%, var(--bg));
+    }
+    .stage-plate {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      user-select: none;
+    }
+    /* 레코드 줄 영역 — refe_1의 서있는 LP 자리(초기 근사, 스크린샷 튜닝) */
+    .stage-shelf-slot {
+      position: absolute;
+      left: 26.5%; right: 50%;
+      top: 55%;                 /* 레코드 상단 */
+      bottom: 20.5%;            /* 밑변이 크레덴자 상판선(≈79%)에 닿게 */
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+    }
+    .stage-shelf {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      width: 100%;
+      height: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+    }
+    .stage-shelf::-webkit-scrollbar { display: none; }
+    .stage-shelf .spine { height: 100%; }
+
+    .stage-slot { position: absolute; transform: translate(-50%, -100%); }
+    .stage-slot-hit { background: none; border: 0; padding: 0; cursor: pointer; display: block; width: 100%; }
+    .stage-obj-img { width: 100%; height: auto; display: block; user-select: none; }
+    .stage-slot-edit {
+      position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+      opacity: 0; font-size: 11px; color: var(--ink-soft);
+      background: color-mix(in oklab, var(--paper) 86%, transparent);
+      border: .5px solid var(--rule); border-radius: 5px; padding: 2px 8px;
+      cursor: pointer; transition: opacity .15s;
+    }
+    .stage-slot:hover .stage-slot-edit { opacity: 1; }
+
+    .stage-disc {
+      position: absolute; aspect-ratio: 1; border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: #17140f;
+      box-shadow: 0 1px 6px rgba(0,0,0,.35);
+      z-index: 1; pointer-events: none;
+      animation: stage-spin 3.4s linear infinite;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .stage-disc-label {
+      width: 34%; height: 34%; border-radius: 50%;
+      background-size: cover; background-position: center;
+      box-shadow: 0 0 0 .5px rgba(0,0,0,.4);
+    }
+    @keyframes stage-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
