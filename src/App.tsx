@@ -4,7 +4,7 @@ import React from "react";
 import type { LP, RoomState, SlotId } from "./types";
 import { SAMPLE_LPS } from "./data/lps";
 import { getRoom, setSlot as roomSetSlot, clearSlot as roomClearSlot } from "./lib/room";
-import { deriveAtmosphere } from "./lib/atmosphere";
+import { PALETTES } from "./theme/palettes";
 import { ALL_MOODS, deriveMoods, getEntry, updateEntry } from "./lib/journal";
 import { Select } from "./components/Select";
 import { Shelf } from "./features/shelf/Shelf";
@@ -48,7 +48,8 @@ export default function App() {
   // was unreachable in the real app, so its controls are gone).
   const t = TWEAK_DEFAULTS;
   const [room, setRoom] = React.useState<RoomState>(() => getRoom());
-  const atmosphere = React.useMemo(() => deriveAtmosphere(room), [room]);
+  // 사진 무대가 미감을 지배 — 앱 테마 파생(오브젝트→팔레트)은 은퇴, 고정 웜 팔레트.
+  const atmosphere = PALETTES.walnut;
 
   const handleSetSlot = (slot: SlotId, objectId: string) => {
     setRoom(roomSetSlot(slot, objectId));
