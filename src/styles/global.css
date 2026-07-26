@@ -2925,7 +2925,7 @@
       position: relative;
       width: 100vw;
       margin-left: calc(50% - 50vw);   /* 컨테이너 패딩 밖 풀블리드 */
-      height: 88vh;
+      height: 84vh;
       overflow: hidden;
       background: var(--bg);
     }
@@ -2934,8 +2934,8 @@
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: max(100%, 71vh);          /* 4:5 박스로 88vh 프레임을 cover(88*0.8=70.4→71) */
-      aspect-ratio: 4 / 5;             /* refe_1 = 1200×1500 */
+      width: max(100%, 114vh);         /* 4:3 박스로 84vh 프레임을 cover(84*4/3=112→114) */
+      aspect-ratio: 1448 / 1086;       /* back_1 = 가로 룸 씬 */
     }
     /* 조용한 인사말 — 벽 빈 공간. 박스 없이 옅은 라이트 헤일로로 가독만 확보 */
     .stage-greeting {
@@ -2972,9 +2972,9 @@
     /* 레코드 줄 영역 — refe_1의 서있는 LP 자리(초기 근사, 스크린샷 튜닝) */
     .stage-shelf-slot {
       position: absolute;
-      left: 26.5%; right: 47%;
-      top: 55.5%;               /* 레코드 줄 상단 */
-      bottom: 28%;              /* 밑변이 크레덴자 상판선(≈72%)에 닿게(레코드 줄 높이) */
+      left: 36.5%; right: 51%;   /* back_1 레코드 줄(턴테이블 왼쪽, 턴테이블과 안 겹치게) */
+      top: 57.5%;                /* 레코드 줄 상단 */
+      bottom: 28.5%;             /* 밑변이 크레덴자 상판선(≈71.5%)에 닿게 */
       z-index: 2;
       display: flex;
       align-items: flex-end;
@@ -2991,7 +2991,7 @@
     }
     .stage-shelf::-webkit-scrollbar { display: none; }
     /* 히어로 스케일: Spine의 인라인 폭(캐비닛용 7–12px)을 레코드 줄에 맞게 확대 */
-    .stage-shelf .spine { height: 100%; width: clamp(20px, 2.1vw, 32px) !important; }
+    .stage-shelf .spine { height: 100%; width: clamp(15px, 1.5vw, 24px) !important; }
     .stage-shelf .spine-text { font-size: 9px; }
 
     .stage-slot { position: absolute; transform: translate(-50%, -100%); perspective: 800px; }
