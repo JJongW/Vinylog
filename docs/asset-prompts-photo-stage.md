@@ -6,7 +6,7 @@
 
 ## 1. 클린 플레이트 (배경) → `public/room/stage/plate.jpg` 교체
 
-입력: `Vinylog_image_refe/refe/refe_1.jpg`
+입력: `Vinylog_image_refe/back_1.png` (현재 배경. 가로 룸 씬 — 벽 상단 여백/인사말 자리는 이미 확보돼 있어 "extend wall"은 불필요, **상판 물체 제거만** 하면 됨)
 
 > From this interior photograph, remove every object resting on the sideboard top — the standing vinyl records, the briefcase turntable, the potted plant, and the propped album — and cleanly reconstruct the empty wooden sideboard surface and the wall directly behind them. Keep everything else exactly as-is: the wall, the three framed posters, the sideboard furniture itself, the herringbone floor, and the natural sunlight. **Extend the empty cream wall upward to add generous clear headroom above the posters** (open wall space for a quiet greeting line, editorial-hero style). Photorealistic, identical camera angle, same framing style. Do not add any new objects, text, or watermarks.
 
