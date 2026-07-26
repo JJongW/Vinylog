@@ -6,35 +6,38 @@ import { SLOTS, objectsForSlot } from "../../data/roomCatalog";
 
 export function SwapPanel({
   slot,
+  options,
   current,
   onPick,
   onClear,
   onClose,
 }: {
   slot: SlotId;
+  options?: RoomObject[];
   current?: string;
   onPick: (objectId: string) => void;
   onClear: () => void;
   onClose: () => void;
 }) {
-  const meta = SLOTS.find((s) => s.id === slot)!;
-  const options = objectsForSlot(slot);
+  const meta = SLOTS.find((s) => s.id === slot);
+  const label = meta?.label ?? slot;
+  const opts = options ?? objectsForSlot(slot);
   return (
     <div className="swap-backdrop" onClick={onClose}>
       <div
         className="swap-panel"
         role="dialog"
-        aria-label={`${meta.label} 고르기`}
+        aria-label={`${label} 고르기`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="swap-head">
-          <span className="swap-title">{meta.label}</span>
+          <span className="swap-title">{label}</span>
           <button className="swap-close" aria-label="닫기" onClick={onClose}>
             ×
           </button>
         </div>
         <div className="swap-grid">
-          {meta.optional && (
+          {meta?.optional && (
             <button
               type="button"
               className={`swap-opt ${!current ? "is-current" : ""}`}
@@ -47,7 +50,7 @@ export function SwapPanel({
               <span className="swap-opt-label">없음</span>
             </button>
           )}
-          {options.map((o) => (
+          {opts.map((o) => (
             <button
               key={o.id}
               type="button"

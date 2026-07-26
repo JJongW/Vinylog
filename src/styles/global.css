@@ -2936,3 +2936,14 @@
       object-fit: cover;
       user-select: none;
     }
+    .stage-slot { position: absolute; transform: translate(-50%, -100%); }
+    .stage-slot-hit { background: none; border: 0; padding: 0; cursor: pointer; display: block; width: 100%; }
+    .stage-obj-img { width: 100%; height: auto; display: block; user-select: none; }
+    .stage-slot-edit {
+      position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+      opacity: 0; font-size: 11px; color: var(--ink-soft);
+      background: color-mix(in oklab, var(--paper) 86%, transparent);
+      border: .5px solid var(--rule); border-radius: 5px; padding: 2px 8px;
+      cursor: pointer; transition: opacity .15s;
+    }
+    .stage-slot:hover .stage-slot-edit { opacity: 1; }
