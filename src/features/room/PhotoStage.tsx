@@ -5,6 +5,7 @@ import type { LP, RoomState, SlotId } from "../../types";
 import { STAGE_SLOTS, getObject, objectsForSlot, DEFAULT_STAGE } from "../../data/stageCatalog";
 import { SwapPanel } from "./SwapPanel";
 import { PhotoShelf } from "./PhotoShelf";
+import { StageDisc } from "./StageDisc";
 
 export function PhotoStage({
   lps,
@@ -62,6 +63,9 @@ export function PhotoStage({
                        draggable={false} />
                 )}
               </button>
+              {isTt && obj?.platter && (
+                <StageDisc lp={lps[0]} platter={obj.platter} />
+              )}
               {obj && (
                 <button type="button" className="stage-slot-edit"
                         onClick={() => setActiveSlot(slot.id)}>바꾸기</button>

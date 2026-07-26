@@ -2970,3 +2970,19 @@
       cursor: pointer; transition: opacity .15s;
     }
     .stage-slot:hover .stage-slot-edit { opacity: 1; }
+
+    .stage-disc {
+      position: absolute; aspect-ratio: 1; border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: #17140f;
+      box-shadow: 0 1px 6px rgba(0,0,0,.35);
+      z-index: 1; pointer-events: none;
+      animation: stage-spin 3.4s linear infinite;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .stage-disc-label {
+      width: 34%; height: 34%; border-radius: 50%;
+      background-size: cover; background-position: center;
+      box-shadow: 0 0 0 .5px rgba(0,0,0,.4);
+    }
+    @keyframes stage-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
