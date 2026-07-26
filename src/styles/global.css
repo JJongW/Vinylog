@@ -2913,7 +2913,23 @@
     }
 
     .home-room {
-      margin-bottom: 28px;
+      margin-bottom: 0;
+      position: sticky;
+      top: 0;
+      z-index: 0;
+    }
+    /* 스크롤 시 콘텐츠 시트가 사진 위로 올라온다(사진은 sticky로 뒤에 남음) */
+    .home > .hero,
+    .home > .home-section,
+    .home > .home-reflection {
+      position: relative;
+      z-index: 1;
+      background: var(--bg);
+    }
+    .home-room + section {
+      margin-top: -34px;
+      border-radius: 18px 18px 0 0;
+      padding-top: 26px;
     }
 
     /* ── Photo Stage ─────────────────────────────────────────── */
@@ -2927,6 +2943,14 @@
       margin: 0 auto;
       border-radius: 10px;
       overflow: hidden;
+    }
+    /* 콘텐츠로의 하단 전환 페이드(슬롯은 z-index 위라 덮이지 않음) */
+    .stage-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(to bottom, transparent 86%, var(--bg));
     }
     .stage-plate {
       position: absolute;
