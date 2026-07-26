@@ -2936,6 +2936,29 @@
       object-fit: cover;
       user-select: none;
     }
+    /* 레코드 줄 영역 — refe_1의 서있는 LP 자리(초기 근사, 스크린샷 튜닝) */
+    .stage-shelf-slot {
+      position: absolute;
+      left: 21%; right: 45%;
+      top: 54%;                 /* 밑변이 상판 라인에 닿게 */
+      bottom: 30%;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+    }
+    .stage-shelf {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      width: 100%;
+      height: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+    }
+    .stage-shelf::-webkit-scrollbar { display: none; }
+    .stage-shelf .spine { height: 100%; }
+
     .stage-slot { position: absolute; transform: translate(-50%, -100%); }
     .stage-slot-hit { background: none; border: 0; padding: 0; cursor: pointer; display: block; width: 100%; }
     .stage-obj-img { width: 100%; height: auto; display: block; user-select: none; }

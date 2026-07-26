@@ -4,6 +4,7 @@ import React from "react";
 import type { LP, RoomState, SlotId } from "../../types";
 import { STAGE_SLOTS, getObject, objectsForSlot, DEFAULT_STAGE } from "../../data/stageCatalog";
 import { SwapPanel } from "./SwapPanel";
+import { PhotoShelf } from "./PhotoShelf";
 
 export function PhotoStage({
   lps,
@@ -31,7 +32,10 @@ export function PhotoStage({
           aria-hidden="true"
           draggable={false}
         />
-        {/* Task 3: LP 책장 · Task 4: 도는 레코드 */}
+        <div className="stage-shelf-slot">
+          <PhotoShelf lps={lps} onPick={onPick} />
+        </div>
+        {/* Task 4: 도는 레코드 */}
         {STAGE_SLOTS.map((slot) => {
           // room.slots[id]가 있어도 옛 room 카탈로그(예: turntable-classic)에서 온
           // 값일 수 있어 이 스테이지 카탈로그엔 없는 id일 수 있다 — 그 경우도 기본값으로.
