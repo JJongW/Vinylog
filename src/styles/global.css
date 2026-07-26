@@ -2967,7 +2967,7 @@
     .stage-shelf::-webkit-scrollbar { display: none; }
     .stage-shelf .spine { height: 100%; }
 
-    .stage-slot { position: absolute; transform: translate(-50%, -100%); }
+    .stage-slot { position: absolute; transform: translate(-50%, -100%); perspective: 800px; }
     .stage-slot-hit { background: none; border: 0; padding: 0; cursor: pointer; display: block; width: 100%; }
     .stage-obj-img { width: 100%; height: auto; display: block; user-select: none; }
     .stage-slot-edit {
@@ -2979,18 +2979,25 @@
     }
     .stage-slot:hover .stage-slot-edit { opacity: 1; }
 
+    /* 원근 보정: 플래터 각도만큼 rotateX로 눕혀 타원으로 보이게 + 평면내 rotateZ 회전 */
     .stage-disc {
       position: absolute; aspect-ratio: 1; border-radius: 50%;
-      transform: translate(-50%, -50%);
-      background: #17140f;
-      box-shadow: 0 1px 6px rgba(0,0,0,.35);
+      transform: translate(-50%, -50%) rotateX(58deg);
+      transform-style: preserve-3d;
+      background:
+        repeating-radial-gradient(circle, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+        radial-gradient(circle, #1d1913 0 30%, #0d0b09 30% 100%);
+      box-shadow: 0 6px 14px rgba(0,0,0,.45);
       z-index: 1; pointer-events: none;
       animation: stage-spin 3.4s linear infinite;
       display: flex; align-items: center; justify-content: center;
     }
     .stage-disc-label {
-      width: 34%; height: 34%; border-radius: 50%;
+      width: 32%; height: 32%; border-radius: 50%;
       background-size: cover; background-position: center;
       box-shadow: 0 0 0 .5px rgba(0,0,0,.4);
     }
-    @keyframes stage-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+    @keyframes stage-spin {
+      from { transform: translate(-50%, -50%) rotateX(58deg) rotateZ(0deg); }
+      to   { transform: translate(-50%, -50%) rotateX(58deg) rotateZ(360deg); }
+    }
