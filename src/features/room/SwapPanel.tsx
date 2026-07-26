@@ -7,6 +7,8 @@ import { SLOTS, objectsForSlot } from "../../data/roomCatalog";
 export function SwapPanel({
   slot,
   options,
+  label: labelProp,
+  optional,
   current,
   onPick,
   onClear,
@@ -14,13 +16,18 @@ export function SwapPanel({
 }: {
   slot: SlotId;
   options?: RoomObject[];
+  /** 슬롯 라벨(스테이지 슬롯은 roomCatalog.SLOTS에 없으므로 명시 전달) */
+  label?: string;
+  /** 비울 수 있는가(스테이지 슬롯은 명시 전달) */
+  optional?: boolean;
   current?: string;
   onPick: (objectId: string) => void;
   onClear: () => void;
   onClose: () => void;
 }) {
   const meta = SLOTS.find((s) => s.id === slot);
-  const label = meta?.label ?? slot;
+  const label = labelProp ?? meta?.label ?? slot;
+  const canClear = optional ?? meta?.optional ?? false;
   const opts = options ?? objectsForSlot(slot);
   return (
     <div className="swap-backdrop" onClick={onClose}>
@@ -37,7 +44,7 @@ export function SwapPanel({
           </button>
         </div>
         <div className="swap-grid">
-          {meta?.optional && (
+          {canClear && (
             <button
               type="button"
               className={`swap-opt ${!current ? "is-current" : ""}`}

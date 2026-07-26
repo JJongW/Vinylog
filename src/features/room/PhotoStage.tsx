@@ -78,6 +78,8 @@ export function PhotoStage({
         <SwapPanel
           slot={activeSlot}
           options={objectsForSlot(activeSlot)}
+          label={STAGE_SLOTS.find((s) => s.id === activeSlot)?.label}
+          optional
           current={room.slots[activeSlot]}
           onPick={(oid) => { onSetSlot(activeSlot, oid); setActiveSlot(null); }}
           onClear={() => { onClearSlot(activeSlot); setActiveSlot(null); }}
