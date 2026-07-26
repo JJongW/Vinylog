@@ -1,0 +1,34 @@
+# Photo Stage — 에셋 생성 프롬프트
+
+코드는 이미 완성돼 있고, 아래 에셋을 생성해 `public/room/stage/`에 드롭하면 **자동 반영**됩니다. 지금은 `plate.jpg`가 임시로 원본 `refe_1.jpg`라 사진 속 원래 물체가 그대로 보이지만, 클린 플레이트로 교체하면 내 LP·모형만 깔끔하게 남습니다.
+
+기존 워크플로(`Vinylog_image_refe/refe_prompt.md`, `object_prompt.md`)와 동일하게 AI 이미지 툴에 원본 사진 + 아래 프롬프트를 넣어 생성하세요.
+
+## 1. 클린 플레이트 (배경) → `public/room/stage/plate.jpg` 교체
+
+입력: `Vinylog_image_refe/refe/refe_1.jpg`
+
+> From this interior photograph, remove every object resting on the sideboard top — the standing vinyl records, the briefcase turntable, the potted plant, and the propped album — and cleanly reconstruct the empty wooden sideboard surface and the wall directly behind them. Keep everything else exactly as-is: the wall, the three framed posters, the sideboard furniture itself, the herringbone floor, and the natural sunlight. Photorealistic, identical camera angle, identical framing and resolution (1200×1500). Do not add any new objects, text, or watermarks.
+
+- 결과를 `plate.jpg`로 저장해 기존 임시 파일을 덮어씁니다. 프레임/해상도가 원본과 같아야 오버레이 좌표가 그대로 맞습니다.
+
+## 2. 오브젝트 컷아웃 (투명 PNG) → `public/room/stage/`
+
+`object_prompt.md` 방식(단일 오브젝트, 투명 배경, 그림자 없음, 중앙 정렬, 원본 재질·색·조명 보존, 텍스트/라벨/테두리 없음). 각 파일명은 코드(`src/data/stageCatalog.ts`)가 기대하는 정확한 이름이어야 합니다:
+
+| 파일명 | 무엇 | 소스 |
+|---|---|---|
+| `turntable-classic.png` | 브리프케이스 턴테이블(refe_1의 그것) | refe_1 |
+| `turntable-white.png` | 화이트/밝은 톤 턴테이블 변형 | 임의 레퍼런스 |
+| `plant-monstera.png` | 몬스테라 화분(refe_1의 그것) | refe_1 |
+| `plant-fern.png` | 고사리 등 다른 화분 변형 | 임의 레퍼런스 |
+| `album-green.png` | 세워둔 그린/크림 앨범(refe_1의 그것) | refe_1 |
+| `album-mono.png` | 모노톤 앨범 스탠드 변형 | 임의 레퍼런스 |
+
+- 없는 파일은 코드가 `<img onError>`로 조용히 숨깁니다(깨지지 않음). 최소 `turntable-classic` / `plant-monstera` / `album-green`(기본값)만 있어도 무대가 채워집니다.
+
+## 3. 에셋 반영 후 미세 조정 (선택)
+
+실제 컷아웃이 들어오면 오브젝트가 크기를 가지므로:
+- `stageCatalog.ts`의 각 슬롯 `layout`(left/top/width)과 턴테이블 `platter`(left/top/size)를 스크린샷 보며 미세 조정.
+- `global.css`의 `.stage-shelf-slot`(LP 책장)은 이미 refe_1 기준으로 보정됨 — 클린 플레이트도 동일 프레임이라 그대로 맞습니다.
