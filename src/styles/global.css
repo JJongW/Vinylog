@@ -2970,9 +2970,9 @@
     /* 레코드 줄 영역 — refe_1의 서있는 LP 자리(초기 근사, 스크린샷 튜닝) */
     .stage-shelf-slot {
       position: absolute;
-      left: 26.5%; right: 50%;
-      top: 55%;                 /* 레코드 상단 */
-      bottom: 20.5%;            /* 밑변이 크레덴자 상판선(≈79%)에 닿게 */
+      left: 26.5%; right: 47%;
+      top: 55.5%;               /* 레코드 줄 상단 */
+      bottom: 28%;              /* 밑변이 크레덴자 상판선(≈72%)에 닿게(레코드 줄 높이) */
       z-index: 2;
       display: flex;
       align-items: flex-end;
@@ -2988,7 +2988,9 @@
       scrollbar-width: none;
     }
     .stage-shelf::-webkit-scrollbar { display: none; }
-    .stage-shelf .spine { height: 100%; }
+    /* 히어로 스케일: Spine의 인라인 폭(캐비닛용 7–12px)을 레코드 줄에 맞게 확대 */
+    .stage-shelf .spine { height: 100%; width: clamp(20px, 2.1vw, 32px) !important; }
+    .stage-shelf .spine-text { font-size: 9px; }
 
     .stage-slot { position: absolute; transform: translate(-50%, -100%); perspective: 800px; }
     .stage-slot-hit { background: none; border: 0; padding: 0; cursor: pointer; display: block; width: 100%; }
