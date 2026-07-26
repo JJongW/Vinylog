@@ -36,6 +36,7 @@
       flex-direction: column;
       background: var(--bg);
       transition: background .4s, color .4s;
+      overflow-x: clip; /* 히어로의 100vw 풀블리드 브레이크아웃이 가로 스크롤바를 만들지 않게(clip=스크롤 컨테이너 미생성) */
     }
 
     /* ───────────────────────────────────────────── Header */
@@ -2933,7 +2934,7 @@
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: max(100%, 70vh);          /* 4:5 박스로 프레임을 cover */
+      width: max(100%, 71vh);          /* 4:5 박스로 88vh 프레임을 cover(88*0.8=70.4→71) */
       aspect-ratio: 4 / 5;             /* refe_1 = 1200×1500 */
     }
     /* 조용한 인사말 — 벽 빈 공간. 박스 없이 옅은 라이트 헤일로로 가독만 확보 */
@@ -2947,17 +2948,18 @@
       text-shadow: 0 1px 12px rgba(246, 239, 226, 0.7),
         0 0 2px rgba(246, 239, 226, 0.6);
     }
+    /* 플레이트는 팔레트와 무관하게 항상 크림 벽이라 잉크를 다크 리터럴로 고정(테마 결합 X) */
     .stage-greeting-eyebrow {
       display: block;
       font: 500 12px/1.3 var(--font);
       letter-spacing: 0.01em;
-      color: var(--ink-soft);
+      color: #6a5944;
     }
     .stage-greeting-line {
       margin-top: 7px;
       font: 400 20px/1.35 var(--font);
       letter-spacing: -0.012em;
-      color: var(--ink);
+      color: #241a10;
     }
     .stage-plate {
       position: absolute;
@@ -3008,7 +3010,6 @@
     .stage-disc {
       position: absolute; aspect-ratio: 1; border-radius: 50%;
       transform: translate(-50%, -50%) rotateX(58deg);
-      transform-style: preserve-3d;
       background:
         repeating-radial-gradient(circle, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
         radial-gradient(circle, #1d1913 0 30%, #0d0b09 30% 100%);
