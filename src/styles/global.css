@@ -2939,9 +2939,9 @@
     /* 레코드 줄 영역 — refe_1의 서있는 LP 자리(초기 근사, 스크린샷 튜닝) */
     .stage-shelf-slot {
       position: absolute;
-      left: 21%; right: 45%;
-      top: 54%;                 /* 밑변이 상판 라인에 닿게 */
-      bottom: 30%;
+      left: 26.5%; right: 50%;
+      top: 55%;                 /* 레코드 상단 */
+      bottom: 20.5%;            /* 밑변이 크레덴자 상판선(≈79%)에 닿게 */
       z-index: 2;
       display: flex;
       align-items: flex-end;
