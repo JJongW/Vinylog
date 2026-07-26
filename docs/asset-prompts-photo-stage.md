@@ -8,7 +8,9 @@
 
 입력: `Vinylog_image_refe/refe/refe_1.jpg`
 
-> From this interior photograph, remove every object resting on the sideboard top — the standing vinyl records, the briefcase turntable, the potted plant, and the propped album — and cleanly reconstruct the empty wooden sideboard surface and the wall directly behind them. Keep everything else exactly as-is: the wall, the three framed posters, the sideboard furniture itself, the herringbone floor, and the natural sunlight. Photorealistic, identical camera angle, identical framing and resolution (1200×1500). Do not add any new objects, text, or watermarks.
+> From this interior photograph, remove every object resting on the sideboard top — the standing vinyl records, the briefcase turntable, the potted plant, and the propped album — and cleanly reconstruct the empty wooden sideboard surface and the wall directly behind them. Keep everything else exactly as-is: the wall, the three framed posters, the sideboard furniture itself, the herringbone floor, and the natural sunlight. **Extend the empty cream wall upward to add generous clear headroom above the posters** (open wall space for a quiet greeting line, editorial-hero style). Photorealistic, identical camera angle, same framing style. Do not add any new objects, text, or watermarks.
+
+- **v2 여백 요구:** 인사말(`.stage-greeting`)이 벽 빈 공간에 조용히 얹히려면 포스터 위에 **깔끔한 벽 여백**이 있어야 합니다("extend the empty wall upward"가 그 여백을 만듦). 여백이 생기면 `global.css`의 `.stage-greeting` 위치를 그 빈 벽으로 미세조정하세요(현재는 임시배경 기준 상단-좌측).
 
 - 결과를 `plate.jpg`로 저장해 기존 임시 파일을 덮어씁니다. 프레임/해상도가 원본과 같아야 오버레이 좌표가 그대로 맞습니다.
 
