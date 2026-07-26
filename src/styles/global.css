@@ -2936,6 +2936,29 @@
       width: max(100%, 70vh);          /* 4:5 박스로 프레임을 cover */
       aspect-ratio: 4 / 5;             /* refe_1 = 1200×1500 */
     }
+    /* 조용한 인사말 — 벽 빈 공간. 박스 없이 옅은 라이트 헤일로로 가독만 확보 */
+    .stage-greeting {
+      position: absolute;
+      top: 6.5%;
+      left: 5%;
+      max-width: 32ch;
+      z-index: 5;
+      pointer-events: none;
+      text-shadow: 0 1px 12px rgba(246, 239, 226, 0.7),
+        0 0 2px rgba(246, 239, 226, 0.6);
+    }
+    .stage-greeting-eyebrow {
+      display: block;
+      font: 500 12px/1.3 var(--font);
+      letter-spacing: 0.01em;
+      color: var(--ink-soft);
+    }
+    .stage-greeting-line {
+      margin-top: 7px;
+      font: 400 20px/1.35 var(--font);
+      letter-spacing: -0.012em;
+      color: var(--ink);
+    }
     .stage-plate {
       position: absolute;
       inset: 0;

@@ -6,10 +6,12 @@ import { STAGE_SLOTS, getObject, objectsForSlot, DEFAULT_STAGE } from "../../dat
 import { SwapPanel } from "./SwapPanel";
 import { PhotoShelf } from "./PhotoShelf";
 import { StageDisc } from "./StageDisc";
+import { greeting } from "../../lib/journal";
 
 export function PhotoStage({
   lps,
   room,
+  userName = "익명",
   onPick,
   onSetSlot,
   onClearSlot,
@@ -17,12 +19,14 @@ export function PhotoStage({
 }: {
   lps: LP[];
   room: RoomState;
+  userName?: string;
   onPick: (lp: LP) => void;
   onSetSlot: (slot: SlotId, objectId: string) => void;
   onClearSlot: (slot: SlotId) => void;
   onPlayTurntable: () => void;
 }) {
   const [activeSlot, setActiveSlot] = React.useState<SlotId | null>(null);
+  const g = greeting();
   return (
     <div className="stage">
       <div className="stage-frame">
@@ -74,6 +78,13 @@ export function PhotoStage({
             </div>
           );
         })}
+       </div>
+       {/* 조용한 인사말 — 벽 빈 공간(프레임 기준이라 크롭돼도 항상 보임). 마케팅 헤드라인 아님 */}
+       <div className="stage-greeting">
+         <span className="stage-greeting-eyebrow">
+           {userName}님의 책장 · {g.day}요일 {g.period}
+         </span>
+         <p className="stage-greeting-line">{g.message}</p>
        </div>
       </div>
       {activeSlot && (

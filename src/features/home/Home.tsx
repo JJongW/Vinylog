@@ -3,7 +3,7 @@
 
 import React from "react";
 import type { LP, RoomState, SlotId } from "../../types";
-import { getEntry, greeting, monthlyReflection } from "../../lib/journal";
+import { getEntry, monthlyReflection } from "../../lib/journal";
 import { Cover } from "../cover/Cover";
 import { Shelf } from "../shelf/Shelf";
 import { DiscoveryRow, useCardActions } from "../explore/cards";
@@ -64,13 +64,13 @@ export function Home({
 
   // 빈 책장 — 입구에서 바로 첫 한 장을 만나러 가도록.
   if (lps.length === 0) {
-    const g = greeting();
     return (
       <div className="home">
         <section className="home-room">
           <PhotoStage
             lps={lps}
             room={room}
+            userName={userName}
             onPick={onPick}
             onSetSlot={onSetSlot}
             onClearSlot={onClearSlot}
@@ -79,16 +79,6 @@ export function Home({
         </section>
 
         <section className="hero">
-          <div className="hero-head">
-            <div className="hero-meta">
-              <span>{userName}님의 책장</span>
-              <span className="hero-meta-dot">·</span>
-              <span>
-                {g.day}요일 {g.period}
-              </span>
-            </div>
-            <p className="hero-greeting">{g.message}</p>
-          </div>
           <div className="home-empty">
             <p className="home-empty-title">아직 꽂힌 LP가 없어요.</p>
             <p className="home-empty-copy">
@@ -123,6 +113,7 @@ export function Home({
         <PhotoStage
           lps={lps}
           room={room}
+          userName={userName}
           onPick={onPick}
           onSetSlot={onSetSlot}
           onClearSlot={onClearSlot}
