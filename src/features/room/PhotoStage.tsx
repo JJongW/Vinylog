@@ -26,6 +26,7 @@ export function PhotoStage({
   return (
     <div className="stage">
       <div className="stage-frame">
+       <div className="stage-photo">
         <img
           className="stage-plate"
           src="/room/stage/plate.jpg"
@@ -73,6 +74,7 @@ export function PhotoStage({
             </div>
           );
         })}
+       </div>
       </div>
       {activeSlot && (
         <SwapPanel

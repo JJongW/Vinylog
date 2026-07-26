@@ -2913,44 +2913,28 @@
     }
 
     .home-room {
-      margin-bottom: 0;
-      position: sticky;
-      top: 0;
-      z-index: 0;
-    }
-    /* 스크롤 시 콘텐츠 시트가 사진 위로 올라온다(사진은 sticky로 뒤에 남음) */
-    .home > .hero,
-    .home > .home-section,
-    .home > .home-reflection {
-      position: relative;
-      z-index: 1;
-      background: var(--bg);
-    }
-    .home-room + section {
-      margin-top: -34px;
-      border-radius: 18px 18px 0 0;
-      padding-top: 26px;
+      margin-bottom: 44px;
     }
 
-    /* ── Photo Stage ─────────────────────────────────────────── */
-    .stage { width: 100%; display: flex; justify-content: center; }
+    /* ── Photo Stage (풀블리드 에디토리얼 히어로) ─────────────── */
+    /* 프레임은 뷰포트 폭 끝까지 클립하고, 사진 좌표 레이어(.stage-photo)가
+       프레임을 cover한다 — 오버레이 %는 사진 레이어 기준이라 크롭돼도 특징에 고정. */
+    .stage { width: 100%; }
     .stage-frame {
       position: relative;
-      width: 100%;
-      max-width: 1120px;
-      aspect-ratio: 4 / 5;      /* refe_1 = 1200×1500 */
-      max-height: 84vh;
-      margin: 0 auto;
-      border-radius: 10px;
+      width: 100vw;
+      margin-left: calc(50% - 50vw);   /* 컨테이너 패딩 밖 풀블리드 */
+      height: 88vh;
       overflow: hidden;
+      background: var(--bg);
     }
-    /* 콘텐츠로의 하단 전환 페이드(슬롯은 z-index 위라 덮이지 않음) */
-    .stage-frame::after {
-      content: "";
+    .stage-photo {
       position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: linear-gradient(to bottom, transparent 86%, var(--bg));
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: max(100%, 70vh);          /* 4:5 박스로 프레임을 cover */
+      aspect-ratio: 4 / 5;             /* refe_1 = 1200×1500 */
     }
     .stage-plate {
       position: absolute;
