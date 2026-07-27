@@ -6,6 +6,7 @@ import { STAGE_SLOTS, getObject, objectsForSlot, DEFAULT_STAGE } from "../../dat
 import { SwapPanel } from "./SwapPanel";
 import { PhotoShelf } from "./PhotoShelf";
 import { StageDisc } from "./StageDisc";
+import { StageFrames } from "./StageFrames";
 import { greeting } from "../../lib/journal";
 
 export function PhotoStage({
@@ -38,6 +39,7 @@ export function PhotoStage({
           aria-hidden="true"
           draggable={false}
         />
+        <StageFrames />
         <div className="stage-shelf-slot">
           <PhotoShelf lps={lps} onPick={onPick} />
         </div>
