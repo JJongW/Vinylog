@@ -132,7 +132,11 @@ export type SlotId =
   | "props"
   | "turntable"
   | "plant"
-  | "album";
+  | "album"
+  | "top-left"
+  | "top-right"
+  | "floor-left"
+  | "floor-right";
 
 /** 슬롯에 배치할 수 있는 인테리어 오브젝트. */
 export interface RoomObject {

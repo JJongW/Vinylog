@@ -5,7 +5,7 @@ import type { LP, RoomState, SlotId } from "../../types";
 import { STAGE_SLOTS, getObject, objectsForSlot, DEFAULT_STAGE } from "../../data/stageCatalog";
 import { SwapPanel } from "./SwapPanel";
 import { PhotoShelf } from "./PhotoShelf";
-import { StageDisc } from "./StageDisc";
+import { StageFrames } from "./StageFrames";
 import { greeting } from "../../lib/journal";
 
 export function PhotoStage({
@@ -38,6 +38,7 @@ export function PhotoStage({
           aria-hidden="true"
           draggable={false}
         />
+        <StageFrames />
         <div className="stage-shelf-slot">
           <PhotoShelf lps={lps} onPick={onPick} />
         </div>
@@ -48,7 +49,7 @@ export function PhotoStage({
           const savedId = room.slots[slot.id];
           const objId = (savedId && getObject(savedId)) ? savedId : DEFAULT_STAGE.slots[slot.id];
           const obj = objId ? getObject(objId) : undefined;
-          const isTt = slot.id === "turntable";
+          const isPlay = slot.playOnly;
           const layout = { ...slot.layout, ...obj?.layout };
           return (
             <div
@@ -59,19 +60,16 @@ export function PhotoStage({
               <button
                 type="button"
                 className="stage-slot-hit"
-                aria-label={isTt ? "레코드 재생" : `${slot.label} 바꾸기`}
-                onClick={() => (isTt ? onPlayTurntable() : setActiveSlot(slot.id))}
+                aria-label={isPlay ? "레코드 재생" : `${slot.label} 바꾸기`}
+                onClick={() => (isPlay ? onPlayTurntable() : setActiveSlot(slot.id))}
               >
-                {obj && (
+                {!isPlay && obj && (
                   <img className="stage-obj-img" src={obj.src} alt={obj.label}
                        onError={(e) => ((e.target as HTMLImageElement).style.visibility = "hidden")}
                        draggable={false} />
                 )}
               </button>
-              {isTt && obj?.platter && (
-                <StageDisc lp={lps[0]} platter={obj.platter} />
-              )}
-              {obj && (
+              {!isPlay && (
                 <button type="button" className="stage-slot-edit"
                         onClick={() => setActiveSlot(slot.id)}>바꾸기</button>
               )}
