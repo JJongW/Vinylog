@@ -1,5 +1,7 @@
 // 벽 액자(wallpaper) 사진 저장 — 액자 3개에 사용자가 올린 사진을 담는다.
-// 업로드 시 캔버스로 자동 축소(최대 변 ~900px, JPEG)해 localStorage 용량을 아낀다.
+// 업로드 시 캔버스로 자동 축소(최대 변 ~800px, JPEG)해 localStorage 용량을 아낀다.
+// 클라우드 동기화(snapshot.ts) 제외: 액자 사진은 큰 base64 blob이라 동기화 스냅샷을
+// 부풀리므로 의도적으로 기기-로컬로 둔다(로그인/기기 전환 시 따라오지 않음).
 
 const KEY = "lp-stage-frames-v1";
 const COUNT = 3;
@@ -31,7 +33,7 @@ export function setFrame(i: number, dataUrl: string | null): (string | null)[] {
 }
 
 /** 업로드 파일 → 자동 축소된 JPEG data URL(최대 변 max px). */
-export function fileToResizedDataUrl(file: File, max = 900): Promise<string> {
+export function fileToResizedDataUrl(file: File, max = 800): Promise<string> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();

@@ -58,7 +58,7 @@ export function StageFrames() {
       <input
         ref={fileRef}
         type="file"
-        accept="image/*"
+        accept="image/png,image/jpeg,image/webp"
         onChange={onFile}
         style={{ display: "none" }}
       />
