@@ -18,8 +18,8 @@ export const STAGE_SLOTS: StageSlot[] = [
   { id: "top-left", label: "소품(좌)", layout: { left: "33%", top: "64.5%", width: "8%", z: 3 } },
   { id: "top-right", label: "소품(우)", layout: { left: "68%", top: "66.5%", width: "8.5%", z: 3 } },
   // 바닥 대형 물품 — 크레덴자 좌·우(안쪽을 바라봄)
-  { id: "floor-left", label: "가구(좌)", layout: { left: "12%", top: "89%", width: "15%", z: 3 } },
-  { id: "floor-right", label: "가구(우)", layout: { left: "88%", top: "89%", width: "15%", z: 3 } },
+  { id: "floor-left", label: "가구(좌)", layout: { left: "12.5%", top: "90%", width: "12.5%", z: 3 } },
+  { id: "floor-right", label: "가구(우)", layout: { left: "87.5%", top: "90%", width: "12.5%", z: 3 } },
 ];
 
 // 오브젝트는 사용자가 /room/stage/ 에 넣는 컷아웃 PNG. 파일이 없으면 onError로 숨김.
