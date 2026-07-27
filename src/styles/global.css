@@ -2972,9 +2972,9 @@
     /* 레코드 줄 영역 — refe_1의 서있는 LP 자리(초기 근사, 스크린샷 튜닝) */
     .stage-shelf-slot {
       position: absolute;
-      left: 36.5%; right: 51%;   /* back_1 레코드 줄(턴테이블 왼쪽, 턴테이블과 안 겹치게) */
-      top: 57.5%;                /* 레코드 줄 상단 */
-      bottom: 28.5%;             /* 밑변이 크레덴자 상판선(≈71.5%)에 닿게 */
+      left: 25.5%; right: 26%;   /* back_clear_final: 문 열린 4칸 캐비닛 내부 폭 */
+      top: 66.5%;                /* 칸 안쪽 상단 */
+      bottom: 20.5%;             /* 밑변이 칸 바닥(≈79.5%)에 닿게 */
       z-index: 2;
       display: flex;
       align-items: flex-end;

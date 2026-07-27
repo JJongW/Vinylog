@@ -16,8 +16,8 @@ export const STAGE_SLOTS: StageSlot[] = [
 ];
 
 export const STAGE_OBJECTS: RoomObject[] = [
-  { id: "tt-classic", slot: "turntable", label: "클래식 턴테이블", src: "/room/stage/turntable-classic.png", platter: { left: "50%", top: "38%", size: "46%" }, atmosphere: {} },
-  { id: "tt-white", slot: "turntable", label: "화이트 턴테이블", src: "/room/stage/turntable-white.png", platter: { left: "50%", top: "38%", size: "46%" }, atmosphere: {} },
+  { id: "tt-classic", slot: "turntable", label: "클래식 턴테이블", src: "/room/stage/turntable-classic.png", atmosphere: {} },
+  { id: "tt-white", slot: "turntable", label: "화이트 턴테이블", src: "/room/stage/turntable-white.png", atmosphere: {} },
   { id: "plant-monstera", slot: "plant", label: "몬스테라", src: "/room/stage/plant-monstera.png", atmosphere: {} },
   { id: "plant-fern", slot: "plant", label: "고사리", src: "/room/stage/plant-fern.png", atmosphere: {} },
   { id: "album-green", slot: "album", label: "그린 앨범", src: "/room/stage/album-green.png", atmosphere: {} },
