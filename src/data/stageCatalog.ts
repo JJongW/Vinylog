@@ -16,7 +16,7 @@ export const STAGE_SLOTS: StageSlot[] = [
   { id: "turntable", label: "턴테이블", layout: { left: "51%", top: "62.5%", width: "20%", z: 3 }, playOnly: true },
   // 상판 소형 물품 — 턴테이블 좌·우
   { id: "top-left", label: "소품(좌)", layout: { left: "33%", top: "64.5%", width: "8%", z: 3 } },
-  { id: "top-right", label: "소품(우)", layout: { left: "68%", top: "64.5%", width: "9%", z: 3 } },
+  { id: "top-right", label: "소품(우)", layout: { left: "68%", top: "66.5%", width: "8.5%", z: 3 } },
   // 바닥 대형 물품 — 크레덴자 좌·우(안쪽을 바라봄)
   { id: "floor-left", label: "가구(좌)", layout: { left: "12%", top: "89%", width: "15%", z: 3 } },
   { id: "floor-right", label: "가구(우)", layout: { left: "88%", top: "89%", width: "15%", z: 3 } },
@@ -25,10 +25,10 @@ export const STAGE_SLOTS: StageSlot[] = [
 // 오브젝트는 사용자가 /room/stage/ 에 넣는 컷아웃 PNG. 파일이 없으면 onError로 숨김.
 // 방향: 바닥 슬롯은 안쪽을 바라보게 — 좌측은 *-left, 우측은 *-right 파일.
 export const STAGE_OBJECTS: RoomObject[] = [
-  { id: "top-left-candle", slot: "top-left", label: "촛대", src: "/room/stage/obj-top-left.png", atmosphere: {} },
-  { id: "top-right-cup", slot: "top-right", label: "컵", src: "/room/stage/obj-top-right.png", atmosphere: {} },
-  { id: "floor-left-plant", slot: "floor-left", label: "화분(좌)", src: "/room/stage/obj-floor-left.png", atmosphere: {} },
-  { id: "floor-right-lamp", slot: "floor-right", label: "조명(우)", src: "/room/stage/obj-floor-right.png", atmosphere: {} },
+  { id: "top-left-candle", slot: "top-left", label: "촛대", src: "/room/stage/obj-top-left-1.png", atmosphere: {} },
+  { id: "top-right-cup", slot: "top-right", label: "컵", src: "/room/stage/obj-top-right-1.png", atmosphere: {} },
+  { id: "floor-left-plant", slot: "floor-left", label: "화분(좌)", src: "/room/stage/obj-floor-left-1.png", atmosphere: {} },
+  { id: "floor-right-lamp", slot: "floor-right", label: "조명(우)", src: "/room/stage/obj-floor-right-1.png", atmosphere: {} },
 ];
 
 export function objectsForSlot(slot: SlotId): RoomObject[] {
