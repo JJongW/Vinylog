@@ -1,27 +1,34 @@
-// 실사 무대 슬롯 메타 + 교체 오브젝트. 좌표는 refe_1(1200×1500) 픽셀에서 %환산.
-// 초기값은 근사치 — Task 검증 스크린샷에서 미세 조정.
+// 실사 무대(back_clear_final) 슬롯 + 배치 오브젝트. 좌표는 사진 레이어(%) 기준.
+// 턴테이블은 사진에 baked(재생 전용). 나머지 슬롯에 사용자 컷아웃 PNG를 얹는다.
 import type { RoomObject, RoomState, SlotId } from "../types";
 
 export interface StageSlot {
   id: SlotId;
   label: string;
+  /** top = 오브젝트 밑변이 닿는 지점(밑변 기준) */
   layout: { left: string; top: string; width: string; z: number };
+  /** 사진에 baked라 교체 불가, 클릭은 재생 */
+  playOnly?: boolean;
 }
 
-// top = 오브젝트 밑변이 닿는 지점(밑변 기준). 좌표는 크레덴자 상판 라인 근처.
 export const STAGE_SLOTS: StageSlot[] = [
-  { id: "turntable", label: "턴테이블", layout: { left: "51%", top: "63%", width: "26%", z: 3 } },
-  { id: "plant", label: "화분", layout: { left: "14%", top: "70%", width: "16%", z: 3 } },
-  { id: "album", label: "앨범", layout: { left: "82%", top: "70%", width: "16%", z: 3 } },
+  // 상판 턴테이블 — baked, 클릭 시 재생
+  { id: "turntable", label: "턴테이블", layout: { left: "51%", top: "62.5%", width: "20%", z: 3 }, playOnly: true },
+  // 상판 소형 물품 — 턴테이블 좌·우
+  { id: "top-left", label: "소품(좌)", layout: { left: "33%", top: "64.5%", width: "8%", z: 3 } },
+  { id: "top-right", label: "소품(우)", layout: { left: "68%", top: "64.5%", width: "9%", z: 3 } },
+  // 바닥 대형 물품 — 크레덴자 좌·우(안쪽을 바라봄)
+  { id: "floor-left", label: "가구(좌)", layout: { left: "12%", top: "89%", width: "15%", z: 3 } },
+  { id: "floor-right", label: "가구(우)", layout: { left: "88%", top: "89%", width: "15%", z: 3 } },
 ];
 
+// 오브젝트는 사용자가 /room/stage/ 에 넣는 컷아웃 PNG. 파일이 없으면 onError로 숨김.
+// 방향: 바닥 슬롯은 안쪽을 바라보게 — 좌측은 *-left, 우측은 *-right 파일.
 export const STAGE_OBJECTS: RoomObject[] = [
-  { id: "tt-classic", slot: "turntable", label: "클래식 턴테이블", src: "/room/stage/turntable-classic.png", atmosphere: {} },
-  { id: "tt-white", slot: "turntable", label: "화이트 턴테이블", src: "/room/stage/turntable-white.png", atmosphere: {} },
-  { id: "plant-monstera", slot: "plant", label: "몬스테라", src: "/room/stage/plant-monstera.png", atmosphere: {} },
-  { id: "plant-fern", slot: "plant", label: "고사리", src: "/room/stage/plant-fern.png", atmosphere: {} },
-  { id: "album-green", slot: "album", label: "그린 앨범", src: "/room/stage/album-green.png", atmosphere: {} },
-  { id: "album-mono", slot: "album", label: "모노 앨범", src: "/room/stage/album-mono.png", atmosphere: {} },
+  { id: "top-left-candle", slot: "top-left", label: "촛대", src: "/room/stage/obj-top-left.png", atmosphere: {} },
+  { id: "top-right-cup", slot: "top-right", label: "컵", src: "/room/stage/obj-top-right.png", atmosphere: {} },
+  { id: "floor-left-plant", slot: "floor-left", label: "화분(좌)", src: "/room/stage/obj-floor-left.png", atmosphere: {} },
+  { id: "floor-right-lamp", slot: "floor-right", label: "조명(우)", src: "/room/stage/obj-floor-right.png", atmosphere: {} },
 ];
 
 export function objectsForSlot(slot: SlotId): RoomObject[] {
@@ -31,5 +38,10 @@ export function getObject(id: string): RoomObject | undefined {
   return STAGE_OBJECTS.find((o) => o.id === id);
 }
 export const DEFAULT_STAGE: RoomState = {
-  slots: { turntable: "tt-classic", plant: "plant-monstera", album: "album-green" },
+  slots: {
+    "top-left": "top-left-candle",
+    "top-right": "top-right-cup",
+    "floor-left": "floor-left-plant",
+    "floor-right": "floor-right-lamp",
+  },
 };
